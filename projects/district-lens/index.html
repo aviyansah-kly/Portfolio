@@ -8,8 +8,10 @@
   <link rel="stylesheet" href="/editorial.css">
   <link rel="stylesheet" href="/scenes.css">
   <link rel="stylesheet" href="/finish.css">
+  <link rel="stylesheet" href="/motion.css">
   <script type="module" src="/story.js"></script>
   <script type="module" src="/atlas.js"></script>
+  <script type="module" src="/motion.js"></script>
 </head>
 <body id="top">
 {{symbols}}
@@ -75,7 +77,7 @@
   </div>
   <section id="field" aria-labelledby="field-title">
     <div class="wrap">
-      <div class="field-intro"><h2 id="field-title">What’s within<br><em>walking distance?</em></h2><p>Three measures to check before you pick a district.</p></div>
+      <div class="field-intro" data-entrance><h2 id="field-title">What’s within<br><em>walking distance?</em></h2><p>Start with the daily walk: from the station to the places people actually use.</p></div>
       <div class="facts">
         <article>
           <h3><svg aria-hidden="true" class="icon"><use href="#train"/></svg>Transit access</h3>
@@ -98,16 +100,16 @@
   <section id="atlas" class="atlas atlas-layers scene-shell" aria-labelledby="layers-title">
     <div class="wrap">
       <div class="atlas-grid">
-        <div class="atlas-copy" data-rise>
+        <div class="atlas-copy" data-entrance>
           <h2 id="layers-title">Read the <em>map.</em></h2>
-          <p>Switch layers to see what each district offers.</p>
+          <p>Switch between rail, amenities, and land use. Each layer shows a different reason to visit first.</p>
           <div class="lens-controls" role="group" aria-label="Map lens" hidden>
             <button type="button" aria-pressed="true" data-lens="rail">Rail access</button>
             <button type="button" aria-pressed="false" data-lens="places">Amenities</button>
             <button type="button" aria-pressed="false" data-lens="land">Land use</button>
           </div>
         </div>
-        <figure class="lens-figure" data-rise data-mode="rail">
+        <figure class="lens-figure" data-mode="rail">
           <div class="lens-map">
             <img src="/maps/relief-1.webp" width="2400" height="1500" loading="lazy" alt="Illustrative model of two districts on opposite sides of Marlow’s river.">
             <div class="lens-marker lens-west" aria-hidden="true"><i></i><span>North Quay</span></div>
@@ -121,11 +123,11 @@
   <section id="tradeoffs" class="atlas atlas-comparison scene-shell" aria-labelledby="tradeoffs-title">
     <div class="wrap">
       <div class="atlas-grid">
-        <div class="atlas-copy" data-rise>
-          <h2 id="tradeoffs-title">Where to <em>start.</em></h2>
+        <div class="atlas-copy" data-entrance>
+          <h2 id="tradeoffs-title">Which district <em>first?</em></h2>
           <p>Start in North Quay for easier rail access. Choose Eastbank for more shops, services, and public spaces nearby.</p>
         </div>
-        <div class="meter-panel" data-rise>
+        <div class="meter-panel" data-entrance>
           <div class="meter-legend"><span>North Quay</span><span>Eastbank</span></div>
           <div class="meter-group">
             <h3>Walk to rail</h3><div class="meter-row"><meter min="0" max="15" value="{{aTime}}" aria-label="North Quay, minutes to station">{{aTime}}</meter><span>{{aTime}} min</span></div><div class="meter-row"><meter min="0" max="15" value="{{bTime}}" aria-label="Eastbank, minutes to station">{{bTime}}</meter><span>{{bTime}} min</span></div>
@@ -143,9 +145,9 @@
   <section id="visit" class="atlas atlas-visit scene-shell" aria-labelledby="visit-title">
     <div class="wrap">
       <div class="atlas-grid">
-        <figure class="visit-photo" data-rise><img src="/maps/relief-2.webp" width="2400" height="1500" loading="lazy" alt="Architectural model of the buildings and shopfronts on Block 07."></figure>
-        <div class="atlas-copy" data-rise>
-          <h2 id="visit-title">On the <em>ground.</em></h2>
+        <figure class="visit-photo"><img src="/maps/relief-2.webp" width="2400" height="1500" loading="lazy" alt="Architectural model of the buildings and shopfronts on Block 07."></figure>
+        <div class="atlas-copy" data-entrance>
+          <h2 id="visit-title">Walk <em>the block.</em></h2>
           <ol class="visit-list">
             <li><strong>Walk from Quay Central.</strong> Check the crossings and lighting.</li>
             <li><strong>Pause at the shopfronts.</strong> See where people stop.</li>
@@ -158,18 +160,18 @@
   <section id="method" class="atlas atlas-method scene-shell" aria-labelledby="method-title">
     <div class="wrap">
       <div class="atlas-grid">
-        <div class="atlas-copy" data-rise><h2 id="method-title">About the <em>data.</em></h2></div>
-        <div class="atlas-copy" data-rise><p>Marlow and its four districts are fictional. The demo uses sample walking times, amenity counts, and land-use figures.</p><button type="button" class="action" data-guide aria-haspopup="dialog">Open the data guide <svg aria-hidden="true" class="icon"><use href="#info"/></svg></button></div>
+        <div class="atlas-copy" data-entrance><h2 id="method-title">About the <em>data.</em></h2></div>
+        <div class="atlas-copy" data-entrance><p>Marlow and its four districts are fictional. The demo uses sample walking times, amenity counts, and land-use figures.</p><button type="button" class="action" data-guide aria-haspopup="dialog">Open the data guide <svg aria-hidden="true" class="icon"><use href="#info"/></svg></button></div>
       </div>
     </div>
   </section>
   <section id="team" class="crew scene-shell" aria-labelledby="team-title">
     <div class="wrap">
-      <div class="crew-intro">
+      <div class="crew-intro" data-entrance>
         <h2 id="team-title">The <em>team.</em></h2>
         <p>Meet the fictional team behind District Lens.</p>
       </div>
-      <div class="crew-grid" data-rise>
+      <div class="crew-grid">
         <details class="crew-card" name="district-team">
           <summary>
             <span class="crew-photo"><img src="/team/maya.webp" width="480" height="550" loading="lazy" alt=""></span>
@@ -197,11 +199,11 @@
 </main>
 <footer id="try" class="finale" aria-labelledby="finale-title">
   <div class="wrap finale-wrap">
-    <div class="finale-lead">
+    <div class="finale-lead" data-entrance>
       <h2 id="finale-title">Where will you<br><em>go first?</em></h2>
       <a class="finale-action" href="/demo/"><span>Compare districts</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     </div>
-    <div class="finale-bottom">
+    <div class="finale-bottom" data-entrance>
       <p>Self-initiated case study by Avi Yansah</p>
       <nav aria-label="Footer">
         <a href="#team">Team</a>
@@ -210,7 +212,7 @@
       </nav>
     </div>
   </div>
-  <div class="finale-word" aria-hidden="true">District Lens</div>
+  <div class="finale-word" data-entrance aria-hidden="true">District Lens</div>
 </footer>
 <dialog id="navigation" aria-label="Menu">
   <form method="dialog"><button class="round" aria-label="Close menu" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></form>
