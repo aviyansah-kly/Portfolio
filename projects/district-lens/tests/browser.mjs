@@ -151,16 +151,26 @@ try {
   await run('Mobile static story',mobile,staticStory);
   await run('Desktop reduced motion',desktop,staticStory,{reducedMotion:'reduce'});
   await run('Mobile reduced motion',mobile,staticStory,{reducedMotion:'reduce'});
-  await run('Mobile menu, field notes and closing CTA',mobile,async page=>{
+  await run('Mobile menu, team profiles and closing CTA',mobile,async page=>{
     await open(page,'/');
     await page.getByRole('button',{name:'Open menu'}).tap();
     await page.locator('#navigation a[href="#field"]').tap();
     await page.locator('#navigation').waitFor({state:'hidden'});
     assert.ok(await page.locator('#field-title').evaluate(node=>node.getBoundingClientRect().top<innerHeight));
-    await page.locator('#field [data-guide]').tap();
+    await page.getByRole('button',{name:'Open menu'}).tap();
+    await page.locator('#navigation a[href="#team"]').tap();
+    await page.locator('#navigation').waitFor({state:'hidden'});
+    const profiles = page.locator('#team details');
+    assert.equal(await profiles.count(),3);
+    await profiles.nth(0).locator('summary').tap();
+    await profiles.nth(0).locator('p').waitFor({state:'visible'});
+    await profiles.nth(1).locator('summary').tap();
+    await profiles.nth(0).locator('p').waitFor({state:'hidden'});
+    await profiles.nth(1).locator('p').waitFor({state:'visible'});
+    await page.getByRole('navigation',{name:'Footer'}).getByRole('button',{name:'Data guide'}).tap();
     await page.locator('#guide[open]').waitFor();
     await page.keyboard.press('Escape');
-    await page.locator('#try a').tap();
+    await page.locator('#try .finale-action').tap();
     await expectPair(page,north,east);
   });
   await run('WebGL and video failure fallback',desktop,async page=>{
