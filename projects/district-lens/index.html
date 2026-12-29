@@ -2,109 +2,120 @@
 <html lang="en">
 <head>
   {{head}}
-  <title>District Lens — Urban intelligence for site selection</title>
+  <title>District Lens — Where to visit first</title>
   <meta name="description" content="Compare transit, walkable amenities and land use before your next site visit. Explore four fictional districts in Marlow.">
-  <link rel="preload" href="/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/newsreader-medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/story.css">
-  <script src="/story.js" defer></script>
+  <script type="module" src="/story.js"></script>
 </head>
 <body id="top">
 {{symbols}}
 <a class="skip" href="/demo/">Skip to district comparison</a>
-<main id="story">
-  <div class="stage">
-    <header class="mast wrap">
-      {{brand}}
-      <nav aria-label="Main navigation">
-        <a href="#city" data-step="0" aria-current="location">Overview</a>
-        <a href="#districts" data-step="1">How it works</a>
-        <button data-guide aria-haspopup="dialog">Data guide</button>
-      </nav>
-      <a class="outline" href="/demo/">Open demo <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-    </header>
-    <section class="chapter active" id="city" aria-labelledby="hero">
-      <div class="copy">
-        <p class="eyebrow">Urban intelligence</p>
-        <h1 id="hero">Which district<br><em>stands out?</em></h1>
-        <p class="intro">Compare transit, walkable amenities, and land use to decide where to make your next site visit.</p>
-        <a class="action" href="/demo/">Compare two districts <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
-      </div>
-      <figure class="plate">
-        <picture>
-          <source media="(max-width: 820px)" srcset="/maps/small-0.webp">
-          <img width="1720" height="1520" src="/maps/plate-0.webp" fetchpriority="high" alt="A model of Marlow with North Quay highlighted in amber at a bend in the river.">
+<main>
+  <div id="story">
+    <div class="stage">
+      <header class="mast wrap">
+        {{brand}}
+        <nav class="main-menu" aria-label="Story">
+          <a href="#city" data-step="0" aria-current="location">Overview</a>
+          <a href="#districts" data-step="1">Districts</a>
+          <a href="#block" data-step="2">Street level</a>
+          <a href="#field">Field notes</a>
+          <button data-guide aria-haspopup="dialog">Data guide</button>
+        </nav>
+        <a class="demo-link" href="/demo/">Open demo <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+        <button class="menu-toggle" aria-label="Open menu" aria-haspopup="dialog"><i></i><i></i></button>
+      </header>
+      <div class="model" aria-hidden="true"><canvas></canvas><video muted playsinline preload="none" disablepictureinpicture></video></div>
+      <section class="chapter active" id="city" aria-labelledby="hero">
+        <picture class="plate">
+          <source media="(max-width: 820px)" srcset="/maps/pocket-0.webp">
+          <img width="2400" height="1500" src="/maps/relief-0.webp" fetchpriority="high" alt="A floating, three-dimensional model of Marlow. Blue columns trace buildings on both sides of the winding river.">
         </picture>
-        <figcaption>
-          <div class="pin quay"><span>North Quay</span></div>
-          <svg class="river" viewBox="0 0 860 760" aria-hidden="true">
-            <defs><path id="bend" d="M302 628 C365 514 415 511 512 462"/></defs>
-            <text><textPath href="#bend" startOffset="49%" text-anchor="middle">Marlow River</textPath></text>
-          </svg>
-        </figcaption>
-      </figure>
-    </section>
-    <section class="chapter" id="districts" aria-labelledby="two">
-      <div class="copy">
-        <p class="eyebrow">District comparison</p>
-        <h2 id="two">Two sides of<br><em>one river.</em></h2>
-        <p class="intro">North Quay puts you closer to rail. Across the bridge, Eastbank offers {{countDiff}} more places to eat, shop, and take care of daily needs.</p>
-        <table class="glance">
-          <caption>Sample data</caption>
-          <thead><tr><td></td><th scope="col"><i></i>North Quay</th><th scope="col"><i></i>Eastbank</th></tr></thead>
-          <tbody><tr><th scope="row">Walk to rail</th><td>{{aTime}} min</td><td>{{bTime}} min</td></tr>
-          <tr><th scope="row">Amenities in 10 min</th><td>{{aCount}}</td><td>{{bCount}}</td></tr></tbody>
-        </table>
-      </div>
-      <figure class="plate">
-        <picture>
-          <source media="(max-width: 820px)" srcset="/maps/small-1.webp">
-          <img width="1720" height="1520" src="/maps/plate-1.webp" fetchpriority="low" loading="lazy" alt="North Quay in amber on the west bank, opposite Eastbank in ink blue.">
+        <div class="copy wrap">
+          <h1 id="hero">Two districts.<br>One site visit.</h1>
+          <div class="invitation">
+            <p>Compare transit, amenities, and land use to decide which district to visit first.</p>
+            <a class="action" href="/demo/">Compare two districts <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
+          </div>
+        </div>
+      </section>
+      <section class="chapter" id="districts" aria-labelledby="two">
+        <picture class="plate">
+          <source media="(max-width: 820px)" srcset="/maps/pocket-1.webp">
+          <img width="2400" height="1500" src="/maps/relief-1.webp" loading="lazy" fetchpriority="low" alt="North Quay in amber on the west side of the river. Eastbank in pale blue to the east.">
         </picture>
-        <figcaption>
-          <div class="pin west"><span>North Quay</span></div>
-          <div class="pin east"><span>Eastbank</span></div>
-        </figcaption>
-      </figure>
-    </section>
-    <section class="chapter" id="block" aria-labelledby="three">
-      <div class="copy">
-        <p class="eyebrow">North Quay &nbsp; / &nbsp; Block 07</p>
-        <h2 id="three">At street<br><em>level.</em></h2>
-        <p class="intro">Shops line the foot of Quay Bridge, with offices above. On a site visit, watch how many people stop at the shops on their walk from the station.</p>
-        <a class="action" href="/demo/">Compare two districts <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
-      </div>
-      <figure class="plate">
-        <picture>
-          <source media="(max-width: 820px)" srcset="/maps/small-2.webp">
-          <img width="1720" height="1520" src="/maps/plate-2.webp" fetchpriority="low" loading="lazy" alt="The shops and offices of Block 07 next to the riverside promenade and Quay Bridge.">
+        <div class="points" aria-hidden="true"><span>North Quay</span><span>Eastbank</span></div>
+        <div class="copy wrap">
+          <h2 id="two">A bridge apart.</h2>
+          <p>North Quay is {{timeDiff}} minutes closer to rail. Across the river, Eastbank has {{countDiff}} more amenities within a ten-minute walk.</p>
+        </div>
+      </section>
+      <section class="chapter" id="block" aria-labelledby="three">
+        <picture class="plate">
+          <source media="(max-width: 820px)" srcset="/maps/pocket-2.webp">
+          <img width="2400" height="1500" src="/maps/relief-2.webp" loading="lazy" fetchpriority="low" alt="Four buildings on Block 07 in North Quay, with storefronts facing Quay Bridge.">
         </picture>
-        <figcaption>
-          <div class="pin office"><span>Block 07</span></div>
-          <div class="pin shops"><span>Shops</span></div>
-        </figcaption>
-      </figure>
-    </section>
-    <div class="film plate" aria-hidden="true"><video muted playsinline preload="none" disablepictureinpicture></video></div>
-    <div class="rail wrap">
-      <a class="explore" href="#districts" data-step="1"><span class="round"><svg class="icon" aria-hidden="true"><use href="#down"/></svg></span><span>Scroll to explore</span></a>
+        <div class="copy">
+          <span class="kicker">North Quay &nbsp; / &nbsp; Block 07</span>
+          <h2 id="three">At street <br>level.</h2>
+          <p>Offices sit above shops at the foot of Quay Bridge. On your visit, see how many people stop to shop on their walk from the station.</p>
+          <a class="action" href="/demo/">Compare two districts <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
+        </div>
+      </section>
+      <a href="#districts" class="explore" data-step="1"><svg class="icon" aria-hidden="true"><use href="#down"/></svg><span>Scroll to explore</span></a>
       <nav class="steps" aria-label="Map views">
-        <a href="#city" data-step="0" aria-current="step"><small>01</small>City</a>
-        <span></span><a href="#districts" data-step="1"><small>02</small>Districts</a>
-        <span></span><a href="#block" data-step="2"><small>03</small>Block</a>
+        <a href="#city" data-step="0" aria-current="step" aria-label="City view"><span>City</span></a>
+        <a href="#districts" data-step="1" aria-label="District view"><span>Districts</span></a>
+        <a href="#block" data-step="2" aria-label="Block view"><span>Block</span></a>
       </nav>
-      <div class="instrument" aria-hidden="true">
-        <div class="scale"><span>100 m</span><b></b></div>
-        <svg class="compass" viewBox="0 0 60 60">
-          <circle cx="30" cy="30" r="19" stroke="currentColor" stroke-opacity=".38" stroke-width=".8" fill="none"/>
-          <path d="M30 8v5m0 34v5M8 30h5m34 0h5" stroke="currentColor" fill="none"/>
-          <g><text x="30" y="8" text-anchor="middle">N</text><path d="M30 15 37 40 30 35 23 40z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M30 15v20l-7 5z" fill="currentColor"/></g>
-        </svg>
+    </div>
+  </div>
+  <section id="field" aria-labelledby="field-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Field notes &nbsp; / &nbsp; Marlow</span>
+        <button data-guide aria-haspopup="dialog">Sample data <svg aria-hidden="true" class="icon"><use href="#info"/></svg></button>
+      </div>
+      <h2 id="field-title">What matters most<br>for <em>your site?</em></h2>
+      <div class="facts">
+        <article>
+          <h3><svg aria-hidden="true" class="icon"><use href="#train"/></svg>Transit access</h3>
+          <p class="figure">{{aTime}} <span>min</span></p>
+          <p>Walk to Quay Central from North Quay, compared with {{bTime}} minutes to Eastbank Square.</p>
+        </article>
+        <article>
+          <h3><svg aria-hidden="true" class="icon"><use href="#shop"/></svg>Walkable amenities</h3>
+          <p class="figure">{{bCount}} <span>places</span></p>
+          <p>Shops, cafés, parks, and services within ten minutes on foot in Eastbank, compared with {{aCount}} in North Quay.</p>
+        </article>
+        <article>
+          <h3><svg aria-hidden="true" class="icon"><use href="#layers"/></svg>Land use</h3>
+          <p class="figure">{{aCommerce}}<span>%</span></p>
+          <p>Commercial land in North Quay, compared with {{bCommerce}}% in the more residential Eastbank.</p>
+        </article>
       </div>
     </div>
-    <button class="mobile-guide" data-guide aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#info"/></svg>Sample data <span>/</span> Data guide</button>
-  </div>
+  </section>
+  <section id="try" aria-label="Try District Lens">
+    <div class="wrap">
+      <h2>Where will you go first?</h2>
+      <a class="action" href="/demo/">Compare two districts <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+  </section>
 </main>
 {{footer}}
+<dialog id="navigation" aria-label="Menu">
+  <form method="dialog"><button class="round" aria-label="Close menu" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></form>
+  <nav aria-label="Mobile navigation">
+    <a href="#city">Overview</a>
+    <a href="#districts">Districts</a>
+    <a href="#block">Street level</a>
+    <a href="#field">Field notes</a>
+    <button data-guide>Data guide</button>
+    <a href="/demo/">Open demo <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+  </nav>
+</dialog>
 {{guide}}
 </body>
 </html>

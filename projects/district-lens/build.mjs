@@ -21,7 +21,7 @@ const parts = Object.fromEntries(await Promise.all(['head','brand','guide','foot
 const [a,b] = districts;
 Object.assign(parts, {
   aTime:a.minutes, bTime:b.minutes, aCount:amenities(a), bCount:amenities(b),
-  countDiff:amenities(b)-amenities(a), timeDiff:b.minutes-a.minutes
+  aCommerce:a.land[1], bCommerce:b.land[1], countDiff:amenities(b)-amenities(a), timeDiff:b.minutes-a.minutes
 });
 for (const page of ['index.html','demo/index.html']) {
   const source = await read(page);
@@ -29,6 +29,6 @@ for (const page of ['index.html','demo/index.html']) {
     if (!(key in parts)) throw Error('Unknown field '+key);
     return parts[key];
   });
-  await writeFile('dist/'+page, output);
+  await writeFile('dist/'+page, page === 'index.html' ? output.replace('#f6f5ef','#060b21') : output);
 }
 console.log('Verified district-lens • '+resolve('dist')+' • / and /demo/');

@@ -4,20 +4,22 @@ LDLIBS = -lembree4
 atlas: atlas.cpp
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(LDLIBS) -o $@
 
-.PHONY: plates maps motion draft
-plates maps motion draft: atlas
+.PHONY: buildings maps plates motion posters plans film
+buildings: atlas
+	./atlas ../public buildings
+maps: atlas
 	mkdir -p output
-	./atlas output $@
-
-.PHONY: posters plans film
-posters:
-	for i in 0 1 2; do \
-	  convert output/p$$i.ppm -quality 87 ../public/maps/plate-$$i.webp; \
-	  convert output/p$$i.ppm -resize 860x760 -quality 84 ../public/maps/small-$$i.webp; \
-	done
+	./atlas output maps
 plans:
 	for f in output/map*.ppm; do \
 	  convert $$f -quality 80 ../public/maps/$$(basename $$f .ppm).webp; \
 	done
+plates motion:
+	node record.mjs $@
+posters:
+	for i in 0 1 2; do \
+	  convert output/relief-$$i.png -quality 90 ../public/maps/relief-$$i.webp; \
+	  convert output/pocket-$$i.png -resize 1060x -quality 86 ../public/maps/pocket-$$i.webp; \
+	done
 film:
-	ffmpeg -y -loglevel error -framerate 24 -i output/f%03d.ppm -vf 'scale=860:760:flags=lanczos' -an -c:v libvpx-vp9 -crf 41 -b:v 0 -cpu-used 2 -row-mt 1 -threads 7 -g 9 -pix_fmt yuv420p ../public/maps/approach.webm
+	ffmpeg -y -loglevel error -framerate 24 -i output/f%03d.jpg -an -c:v libvpx-vp9 -pix_fmt yuv420p -crf 40 -b:v 0 -cpu-used 3 -threads 6 -row-mt 1 -g 8 ../public/maps/relief.webm

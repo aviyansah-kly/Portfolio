@@ -112,7 +112,7 @@ async function staticStory(page,requests) {
     await img.evaluate(i=>i.decode());
     assert.ok(await img.isVisible());
   }
-  assert.ok(!requests.some(u=>u.endsWith('.webm')));
+  assert.ok(!requests.some(u=>u.endsWith('.webm')||u.endsWith('/relief.js')));
   await page.locator('#block .action').click();
   await expectPair(page,north,east);
 }
@@ -128,9 +128,9 @@ try {
   });
   await run('Desktop scroll, 3D seek, chapter links and CTA',desktop,async page=>{
     await open(page,'/');
-    await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2);
+    await page.waitForFunction(()=>document.querySelector('.stage[data-mode=realtime]')||document.querySelector('video')?.readyState>=2);
     await page.evaluate(()=>scrollTo(0,innerHeight*.6));
-    await page.waitForFunction(()=>document.querySelector('.scrubbing video')?.currentTime>.3);
+    await page.waitForFunction(()=>document.querySelector('.scrubbing[data-mode=realtime]')||document.querySelector('.scrubbing video')?.currentTime>.3);
     await page.locator('.steps [data-step="1"]').click();
     await page.waitForFunction(()=>document.querySelector('#districts.active') && !document.querySelector('.scrubbing'));
     await page.locator('#districts img').evaluate(i=>i.decode());
@@ -151,8 +151,26 @@ try {
   await run('Mobile static story',mobile,staticStory);
   await run('Desktop reduced motion',desktop,staticStory,{reducedMotion:'reduce'});
   await run('Mobile reduced motion',mobile,staticStory,{reducedMotion:'reduce'});
-  await run('Video failure fallback',desktop,async page=>{
-    await page.route('**/maps/approach.webm',r=>r.abort());
+  await run('Mobile menu, field notes and closing CTA',mobile,async page=>{
+    await open(page,'/');
+    await page.getByRole('button',{name:'Open menu'}).tap();
+    await page.locator('#navigation a[href="#field"]').tap();
+    await page.locator('#navigation').waitFor({state:'hidden'});
+    assert.ok(await page.locator('#field-title').evaluate(node=>node.getBoundingClientRect().top<innerHeight));
+    await page.locator('#field [data-guide]').tap();
+    await page.locator('#guide[open]').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#try a').tap();
+    await expectPair(page,north,east);
+  });
+  await run('WebGL and video failure fallback',desktop,async page=>{
+    await page.addInitScript(()=>{
+      const get=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(name,...args){
+        return name==='webgl2'?null:get.call(this,name,...args);
+      };
+    });
+    await page.route('**/maps/relief.webm',r=>r.abort());
     await open(page,'/');
     await page.evaluate(()=>scrollTo(0,innerHeight*1.2));
     await page.locator('#districts.active img').evaluate(i=>i.decode());

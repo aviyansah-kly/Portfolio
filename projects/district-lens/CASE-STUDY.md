@@ -10,23 +10,26 @@ The design question was how to help the team choose where to go first and what t
 
 ## From city to street
 
-![Overview of North Quay at the bend in the Marlow River](public/maps/small-0.webp)
+![Marlow in relief, with the winding river between two clusters of towers](public/maps/pocket-0.webp)
 
-The river is a landmark across all three views. A warm stone palette keeps surrounding buildings legible. Amber marks North Quay and ink blue distinguishes the second district. Names and letters keep the comparison readable without relying on colour alone.
+In the opening view, blue columns form a scale model of Marlow against an ink-blue background. A river cuts a winding path through the city. The bridges give the eye a reference point as the camera turns. On desktop, a slight shift in light and perspective follows the pointer, making it easier to see the gaps between towers.
 
-![A comparison of North Quay and Eastbank](public/maps/small-1.webp)
+The camera then tilts towards a plan view. North Quay turns amber and Eastbank turns pale blue. The surrounding city dims. Place names keep the comparison readable without relying on colour alone.
 
-The camera rises to show both riverbanks at once. Quay Central is a four-minute walk from the North Quay starting point. Eastbank Square takes eight minutes to reach, while Eastbank has 56 amenities against North Quay’s 42. A team prioritising rail access would start with North Quay. One prioritising nearby services could start across the bridge.
+![A comparison of North Quay and Eastbank](public/maps/pocket-1.webp)
 
-![The shopfronts of Block 07 facing Quay Bridge](public/maps/small-2.webp)
+Quay Central is a four-minute walk from the North Quay starting point. Eastbank Square takes eight minutes to reach, while Eastbank has 56 amenities against North Quay’s 42. A team prioritising rail access would start with North Quay. One prioritising nearby services could start across the bridge.
 
-The last view follows the bridge to a block of shops and offices. The question becomes something a visitor can observe. Do people walking from the station stop at the shops?
+![The shopfronts of Block 07 facing Quay Bridge](public/maps/pocket-2.webp)
+
+As the camera descends towards Block 07, individual columns become buildings with distinct shopfronts and office floors. The question becomes something a visitor can observe. Do people walking from the station stop at the shops?
 
 ## Design decisions
 
 - An HTML link opens the comparison immediately. The map can finish loading independently.
 - Three camera compositions were reviewed before rendering the transitions. One procedural city supplies both the perspective views and the eight north-up comparison maps.
-- Desktop scroll position selects a frame from a silent, pre-rendered sequence. The controls also jump directly to each view. Smaller screens and reduced motion use static plates. A missing video leaves the plates in place.
+- Native scrolling drives the camera. Desktop WebGL renders the changing perspective and light in real time. A silent pre-rendered sequence covers slower desktop graphics. If both fail, the three still views remain. Smaller screens and reduced motion use static images in the reading order.
+- Field notes pair each highlighted figure with its counterpart across the river. The warm stone background at the final invitation leads into the lighter comparison workspace.
 - Two native selectors keep district names visible above the metrics. The same local records drive the highlighted maps, distances in minutes, category totals, land shares and summary. Swapping the columns preserves the conclusion. The address retains a chosen pair for a return visit.
 
 ## Scope and limits

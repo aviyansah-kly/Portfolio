@@ -91,7 +91,10 @@ void tree(float x,float y,float r,float z=1.1f){
     }
     warped=true;
 }
+FILE* footprints=nullptr;
 void building(float x,float y,float w,float d,float h,bool detail){
+    if(footprints && abs(x)<519 && abs(y)<552)
+        fprintf(footprints,"[%.2f,%.2f,%.2f,%.2f,%.2f,%d],\n",x,y,w,d,h,zone);
     float z=1.12f;
     if(zone==5){
         // Sheltered storefronts, awnings and columns on the promenade.
@@ -402,6 +405,13 @@ Camera between(Camera a,Camera b,float k){
 }
 int main(int argc,char**argv){
     if(argc!=3){fprintf(stderr,"atlas output-directory plates|motion|maps|draft\n");return 1;}
+    if(string(argv[2])=="buildings"){
+        footprints=fopen((string(argv[1])+"/buildings.js").c_str(),"w");
+        if(!footprints)return 2;
+        fputs("// Marlow in metres. Centre X, Y, width, depth, height, district.\nexport default [\n",footprints);
+        city();
+        fputs("];\n",footprints);fclose(footprints);return 0;
+    }
     city();bake();
     string mode=argv[2],out=string(argv[1])+"/";
     if(mode=="draft"||mode=="plates"){
