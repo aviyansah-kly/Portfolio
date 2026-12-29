@@ -29,6 +29,7 @@ for (const page of ['index.html','demo/index.html']) {
     if (!(key in parts)) throw Error('Unknown field '+key);
     return parts[key];
   });
+  await mkdir(dirname('dist/'+page), {recursive:true});
   await writeFile('dist/'+page, page === 'index.html' ? output.replace('#f6f5ef','#060b21') : output);
 }
 console.log('Verified district-lens • '+resolve('dist')+' • / and /demo/');

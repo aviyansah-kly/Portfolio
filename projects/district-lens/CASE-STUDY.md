@@ -37,3 +37,6 @@ As the camera descends towards Block 07, individual columns become buildings wit
 The sample covers four districts and six distinct pairs. Walking times and counts are assigned to representative starting points. The maps show illustrative blocks. They contain no calculated walking routes, live transit schedules, footfall measurements or verified parcel data. The comparison can guide a discussion about a visit. It cannot establish commercial performance or investment suitability.
 
 The checks for this project cover browser behaviour and arithmetic. No client engagement, user study or business outcome is claimed.
+
+## Extended landing page
+The atlas introduces rail, amenities and land use without sending visitors straight to the demo. Both example areas then appear side by side using the same local values as the demo. Below the charts, a Block 07 field checklist separates what the model shows from what a team should verify in person. Lower-page motion uses native scroll-linked reveals where supported; the information remains available without motion or WebGL.

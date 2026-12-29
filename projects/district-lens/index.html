@@ -7,6 +7,7 @@
   <link rel="preload" href="/fonts/newsreader-medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/story.css">
   <script type="module" src="/story.js"></script>
+  <script type="module" src="/atlas.js"></script>
 </head>
 <body id="top">
 {{symbols}}
@@ -97,9 +98,81 @@
       </div>
     </div>
   </section>
+  <section id="layers" class="atlas atlas-layers" aria-labelledby="layers-title">
+    <div class="wrap">
+      <div class="atlas-index"><span>01 / The Atlas</span><span>Marlow · Illustrative layers</span></div>
+      <div class="atlas-grid">
+        <div class="atlas-copy" data-rise>
+          <h2 id="layers-title">Same map.<br>Different answers.</h2>
+          <p>A station, a row of shops, and a cluster of homes tell different stories about the same block. Switch the lens to see what each signal can tell you before a visit.</p>
+          <div class="lens-controls" role="group" aria-label="Map lens" hidden>
+            <button type="button" aria-pressed="true" data-lens="rail">Rail access</button>
+            <button type="button" aria-pressed="false" data-lens="places">Amenities</button>
+            <button type="button" aria-pressed="false" data-lens="land">Land use</button>
+          </div>
+        </div>
+        <figure class="lens-figure" data-rise data-mode="rail">
+          <div class="lens-map">
+            <img src="/maps/relief-1.webp" width="2400" height="1500" loading="lazy" alt="Illustrative model of two districts on opposite sides of Marlow’s river.">
+            <div class="lens-marker lens-west" aria-hidden="true"><i></i><span>North Quay</span></div>
+            <div class="lens-marker lens-east" aria-hidden="true"><i></i><span>Eastbank</span></div>
+          </div>
+          <figcaption id="lens-note" aria-live="polite">Rail access: North Quay is {{aTime}} minutes from its station on foot; Eastbank takes {{bTime}}.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+  <section id="tradeoffs" class="atlas atlas-comparison" aria-labelledby="tradeoffs-title">
+    <div class="wrap">
+      <div class="atlas-index"><span>02 / The Trade-off</span><span>North Quay vs. Eastbank</span></div>
+      <div class="atlas-grid">
+        <div class="atlas-copy" data-rise>
+          <h2 id="tradeoffs-title">No single<br>best district.</h2>
+          <p>Start with North Quay if your brief depends on rail access. Start with Eastbank if you want to assess the mix of shops, services, and public spaces within a short walk.</p>
+        </div>
+        <div class="meter-panel" data-rise>
+          <div class="meter-legend"><span>North Quay</span><span>Eastbank</span></div>
+          <div class="meter-group">
+            <h3>Walk to rail</h3><div class="meter-row"><meter min="0" max="15" value="{{aTime}}" aria-label="North Quay, minutes to station">{{aTime}}</meter><span>{{aTime}} min</span></div><div class="meter-row"><meter min="0" max="15" value="{{bTime}}" aria-label="Eastbank, minutes to station">{{bTime}}</meter><span>{{bTime}} min</span></div>
+          </div>
+          <div class="meter-group">
+            <h3>Amenities within 10 minutes</h3><div class="meter-row"><meter min="0" max="70" value="{{aCount}}" aria-label="North Quay amenities">{{aCount}}</meter><span>{{aCount}}</span></div><div class="meter-row"><meter min="0" max="70" value="{{bCount}}" aria-label="Eastbank amenities">{{bCount}}</meter><span>{{bCount}}</span></div>
+          </div>
+          <div class="meter-group">
+            <h3>Commercial land share</h3><div class="meter-row"><meter min="0" max="100" value="{{aCommerce}}" aria-label="North Quay commercial land percent">{{aCommerce}}</meter><span>{{aCommerce}}%</span></div><div class="meter-row"><meter min="0" max="100" value="{{bCommerce}}" aria-label="Eastbank commercial land percent">{{bCommerce}}</meter><span>{{bCommerce}}%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="visit" class="atlas atlas-visit" aria-labelledby="visit-title">
+    <div class="wrap">
+      <div class="atlas-index"><span>03 / The Site Visit</span><span>Block 07 · North Quay</span></div>
+      <div class="atlas-grid">
+        <figure class="visit-photo" data-rise><img src="/maps/relief-2.webp" width="2400" height="1500" loading="lazy" alt="Architectural model of the buildings and shopfronts on Block 07."><figcaption>Model view / Quay Bridge frontage</figcaption></figure>
+        <div class="atlas-copy" data-rise>
+          <h2 id="visit-title">Take the map<br>to the street.</h2>
+          <ol class="visit-list">
+            <li><strong>Walk from Quay Central.</strong> Note the crossings, lighting, and any barriers to the site.</li>
+            <li><strong>Pause at the shopfronts.</strong> Watch whether people linger or walk straight through.</li>
+            <li><strong>Return at another hour.</strong> See whether activity changes when offices close.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="method" class="atlas atlas-method" aria-labelledby="method-title">
+    <div class="wrap">
+      <div class="atlas-index"><span>04 / About the Data</span><span>Self-initiated concept</span></div>
+      <div class="atlas-grid">
+        <div class="atlas-copy" data-rise><h2 id="method-title">A shortlist,<br>not a verdict.</h2></div>
+        <div class="atlas-copy" data-rise><p>Marlow and its four districts are fictional. Walking times, amenity counts, and land use are sample inputs, not live measurements. Use the demo to see how a shortlist changes with your priorities, not to evaluate a real investment.</p><button type="button" class="action" data-guide aria-haspopup="dialog">Open the data guide <svg aria-hidden="true" class="icon"><use href="#info"/></svg></button></div>
+      </div>
+    </div>
+  </section>
   <section id="try" aria-label="Try District Lens">
     <div class="wrap">
-      <h2>Where will you go first?</h2>
+      <h2 data-rise>Where will you go first?</h2>
       <a class="action" href="/demo/">Compare two districts <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     </div>
   </section>
@@ -112,6 +185,8 @@
     <a href="#districts">Districts</a>
     <a href="#block">Street level</a>
     <a href="#field">Field notes</a>
+    <a href="#layers">The atlas</a>
+    <a href="#visit">Site visit</a>
     <button data-guide>Data guide</button>
     <a href="/demo/">Open demo <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
   </nav>
