@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/story.css">
   <link rel="stylesheet" href="/editorial.css">
   <link rel="stylesheet" href="/scenes.css">
+  <link rel="stylesheet" href="/finish.css">
   <script type="module" src="/story.js"></script>
   <script type="module" src="/atlas.js"></script>
 </head>
@@ -22,7 +23,7 @@
           <a href="#city" data-step="0" aria-current="location">Overview</a>
           <a href="#districts" data-step="1">Districts</a>
           <a href="#block" data-step="2">Street level</a>
-          <a href="#field">Field notes</a>
+          <a href="#team">Team</a>
           <button data-guide aria-haspopup="dialog">Data guide</button>
         </nav>
         <a class="demo-link" href="/demo/">Open demo <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
@@ -35,7 +36,7 @@
           <img width="2400" height="1500" src="/maps/relief-0.webp" fetchpriority="high" alt="A floating, three-dimensional model of Marlow. Blue columns trace buildings on both sides of the winding river.">
         </picture>
         <div class="copy wrap">
-          <div class="hero-type"><p class="hero-index">MARLOW / FIELD ATLAS 01</p><h1 id="hero">Two districts.<br><em>One site visit.</em></h1></div>
+          <div class="hero-type"><h1 id="hero">Two districts.<br><em>One site visit.</em></h1></div>
           <div class="invitation">
             <p>Compare transit, amenities, and land use to decide which district to visit first.</p>
             <a class="action" href="/demo/">Compare two districts <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
@@ -59,8 +60,7 @@
           <img width="2400" height="1500" src="/maps/relief-2.webp" loading="lazy" fetchpriority="low" alt="Four buildings on Block 07 in North Quay, with storefronts facing Quay Bridge.">
         </picture>
         <div class="copy">
-          <span class="kicker">North Quay &nbsp; / &nbsp; Block 07</span>
-          <h2 id="three">At street <br><em>level.</em></h2>
+          <h2 id="three">Walk Block 07.</h2>
           <p>Offices sit above shops at the foot of Quay Bridge. On your visit, see how many people stop to shop on their walk from the station.</p>
           <a class="action" href="/demo/">Compare two districts <svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
         </div>
@@ -75,11 +75,7 @@
   </div>
   <section id="field" aria-labelledby="field-title">
     <div class="wrap">
-      <div class="section-head">
-        <span class="kicker">Field notes &nbsp; / &nbsp; Marlow</span>
-        <button data-guide aria-haspopup="dialog">Sample data <svg aria-hidden="true" class="icon"><use href="#info"/></svg></button>
-      </div>
-      <div class="field-intro"><h2 id="field-title">What matters most<br>for <em>your site?</em></h2><p>A station can be close while the places people need are far away. Read these three measures together before choosing where to go.</p></div>
+      <div class="field-intro"><h2 id="field-title">What’s within<br><em>walking distance?</em></h2><p>Three measures to check before you pick a district.</p></div>
       <div class="facts">
         <article>
           <h3><svg aria-hidden="true" class="icon"><use href="#train"/></svg>Transit access</h3>
@@ -101,18 +97,17 @@
   </section>
   <section id="atlas" class="atlas atlas-layers scene-shell" aria-labelledby="layers-title">
     <div class="wrap">
-      <div class="atlas-index"><span>01 / The Atlas</span><span>Marlow · Illustrative layers</span></div>
       <div class="atlas-grid">
         <div class="atlas-copy" data-rise>
-          <h2 id="layers-title">Same map.<br><em>Different answers.</em></h2>
-          <p>A station, a row of shops, and a cluster of homes tell different stories about the same block. Switch the lens to see what each signal can tell you before a visit.</p>
+          <h2 id="layers-title">Read the <em>map.</em></h2>
+          <p>Switch layers to see what each district offers.</p>
           <div class="lens-controls" role="group" aria-label="Map lens" hidden>
             <button type="button" aria-pressed="true" data-lens="rail">Rail access</button>
             <button type="button" aria-pressed="false" data-lens="places">Amenities</button>
             <button type="button" aria-pressed="false" data-lens="land">Land use</button>
           </div>
         </div>
-        <figure class="lens-figure" data-rise data-mode="rail"><div class="plate-tag"><span>FIG 01 / MARLOW RIVER</span><span>MODEL VIEW</span></div>
+        <figure class="lens-figure" data-rise data-mode="rail">
           <div class="lens-map">
             <img src="/maps/relief-1.webp" width="2400" height="1500" loading="lazy" alt="Illustrative model of two districts on opposite sides of Marlow’s river.">
             <div class="lens-marker lens-west" aria-hidden="true"><i></i><span>North Quay</span></div>
@@ -125,11 +120,10 @@
   </section>
   <section id="tradeoffs" class="atlas atlas-comparison scene-shell" aria-labelledby="tradeoffs-title">
     <div class="wrap">
-      <div class="atlas-index"><span>02 / The Trade-off</span><span>North Quay vs. Eastbank</span></div>
       <div class="atlas-grid">
         <div class="atlas-copy" data-rise>
-          <h2 id="tradeoffs-title">No single<br><em>best district.</em></h2>
-          <p>Start with North Quay if your brief depends on rail access. Start with Eastbank if you want to assess the mix of shops, services, and public spaces within a short walk.</p>
+          <h2 id="tradeoffs-title">Where to <em>start.</em></h2>
+          <p>Start in North Quay for easier rail access. Choose Eastbank for more shops, services, and public spaces nearby.</p>
         </div>
         <div class="meter-panel" data-rise>
           <div class="meter-legend"><span>North Quay</span><span>Eastbank</span></div>
@@ -148,15 +142,14 @@
   </section>
   <section id="visit" class="atlas atlas-visit scene-shell" aria-labelledby="visit-title">
     <div class="wrap">
-      <div class="atlas-index"><span>03 / The Site Visit</span><span>Block 07 · North Quay</span></div>
       <div class="atlas-grid">
-        <figure class="visit-photo" data-rise><div class="plate-tag"><span>FIG 02 / NORTH QUAY</span><span>BLOCK 07</span></div><img src="/maps/relief-2.webp" width="2400" height="1500" loading="lazy" alt="Architectural model of the buildings and shopfronts on Block 07."><figcaption>Model view / Quay Bridge frontage</figcaption></figure>
+        <figure class="visit-photo" data-rise><img src="/maps/relief-2.webp" width="2400" height="1500" loading="lazy" alt="Architectural model of the buildings and shopfronts on Block 07."></figure>
         <div class="atlas-copy" data-rise>
-          <h2 id="visit-title">Take the map<br><em>to the street.</em></h2>
+          <h2 id="visit-title">On the <em>ground.</em></h2>
           <ol class="visit-list">
-            <li><strong>Walk from Quay Central.</strong> Note the crossings, lighting, and any barriers to the site.</li>
-            <li><strong>Pause at the shopfronts.</strong> Watch whether people linger or walk straight through.</li>
-            <li><strong>Return at another hour.</strong> See whether activity changes when offices close.</li>
+            <li><strong>Walk from Quay Central.</strong> Check the crossings and lighting.</li>
+            <li><strong>Pause at the shopfronts.</strong> See where people stop.</li>
+            <li><strong>Return at another hour.</strong> Compare foot traffic after offices close.</li>
           </ol>
         </div>
       </div>
@@ -164,21 +157,61 @@
   </section>
   <section id="method" class="atlas atlas-method scene-shell" aria-labelledby="method-title">
     <div class="wrap">
-      <div class="atlas-index"><span>04 / About the Data</span><span>Self-initiated concept</span></div>
       <div class="atlas-grid">
-        <div class="atlas-copy" data-rise><h2 id="method-title">A shortlist,<br><em>not a verdict.</em></h2></div>
-        <div class="atlas-copy" data-rise><p>Marlow and its four districts are fictional. Walking times, amenity counts, and land use are sample inputs, not live measurements. Use the demo to see how a shortlist changes with your priorities, not to evaluate a real investment.</p><button type="button" class="action" data-guide aria-haspopup="dialog">Open the data guide <svg aria-hidden="true" class="icon"><use href="#info"/></svg></button></div>
+        <div class="atlas-copy" data-rise><h2 id="method-title">About the <em>data.</em></h2></div>
+        <div class="atlas-copy" data-rise><p>Marlow and its four districts are fictional. The demo uses sample walking times, amenity counts, and land-use figures.</p><button type="button" class="action" data-guide aria-haspopup="dialog">Open the data guide <svg aria-hidden="true" class="icon"><use href="#info"/></svg></button></div>
       </div>
     </div>
   </section>
-  <section id="try" aria-label="Try District Lens">
+  <section id="team" class="crew scene-shell" aria-labelledby="team-title">
     <div class="wrap">
-      <div class="closing-copy"><span class="closing-index">MARLOW / FIELD ATLAS 01</span><h2 data-rise>Where will you<br><em>go first?</em></h2></div>
-      <a class="action" href="/demo/">Compare two districts <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+      <div class="crew-intro">
+        <h2 id="team-title">The <em>team.</em></h2>
+        <p>Meet the fictional team behind District Lens.</p>
+      </div>
+      <div class="crew-grid" data-rise>
+        <details class="crew-card" name="district-team">
+          <summary>
+            <span class="crew-photo"><img src="/team/maya.webp" width="480" height="550" loading="lazy" alt=""></span>
+            <span class="crew-meta"><span><strong>Maya Tan</strong><span>Urban planning</span></span><span class="crew-toggle" aria-hidden="true"></span></span>
+          </summary>
+          <p>Maya looks at how homes, workplaces, and shops fit together on each block.</p>
+        </details>
+        <details class="crew-card" name="district-team">
+          <summary>
+            <span class="crew-photo"><img src="/team/jonah.webp" width="480" height="550" loading="lazy" alt=""></span>
+            <span class="crew-meta"><span><strong>Jonah Reed</strong><span>Spatial analysis</span></span><span class="crew-toggle" aria-hidden="true"></span></span>
+          </summary>
+          <p>Jonah builds the map layers and compares what each district puts within walking distance.</p>
+        </details>
+        <details class="crew-card" name="district-team">
+          <summary>
+            <span class="crew-photo"><img src="/team/leila.webp" width="480" height="550" loading="lazy" alt=""></span>
+            <span class="crew-meta"><span><strong>Leila Costa</strong><span>Field research</span></span><span class="crew-toggle" aria-hidden="true"></span></span>
+          </summary>
+          <p>Leila turns map observations into questions to check on a site visit.</p>
+        </details>
+      </div>
     </div>
   </section>
 </main>
-{{footer}}
+<footer id="try" class="finale" aria-labelledby="finale-title">
+  <div class="wrap finale-wrap">
+    <div class="finale-lead">
+      <h2 id="finale-title">Where will you<br><em>go first?</em></h2>
+      <a class="finale-action" href="/demo/"><span>Compare districts</span><svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+    <div class="finale-bottom">
+      <p>Self-initiated case study by Avi Yansah</p>
+      <nav aria-label="Footer">
+        <a href="#team">Team</a>
+        <button type="button" data-guide aria-haspopup="dialog">Data guide</button>
+        <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+      </nav>
+    </div>
+  </div>
+  <div class="finale-word" aria-hidden="true">District Lens</div>
+</footer>
 <dialog id="navigation" aria-label="Menu">
   <form method="dialog"><button class="round" aria-label="Close menu" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></form>
   <nav aria-label="Mobile navigation">
@@ -188,6 +221,7 @@
     <a href="#field">Field notes</a>
     <a href="#atlas">The atlas</a>
     <a href="#visit">Site visit</a>
+    <a href="#team">Team</a>
     <button data-guide>Data guide</button>
     <a href="/demo/">Open demo <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
   </nav>
