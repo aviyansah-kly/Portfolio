@@ -40,3 +40,5 @@ The checks for this project cover browser behaviour and arithmetic. No client en
 
 ## Extended landing page
 The atlas introduces rail, amenities and land use without sending visitors straight to the demo. Both example areas then appear side by side using the same local values as the demo. Below the charts, a Block 07 field checklist separates what the model shows from what a team should verify in person. Lower-page motion uses native scroll-linked reveals where supported; the information remains available without motion or WebGL.
+
+The editorial revision uses self-hosted Instrument Serif for headlines, with a paper-colored field report, a panoramic atlas, a ruled comparison panel, and an annotated field plate. These distinct layouts follow the change in task from reading the map to preparing a site visit.
