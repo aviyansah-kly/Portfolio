@@ -1,0 +1,28 @@
+{
+  "revision": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "files": {
+    "makehuman/data/3dobjs/base.obj": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "makehuman/data/rigs/default.mhskel": "b02cbecae00143856410d7561adf006d83bf9b3e",
+    "makehuman/data/rigs/default_weights.mhw": "66185806afacf87749be8e5cf6dbf66496b2a6b0",
+    "makehuman/data/targets/armslegs/l-lowerarm-muscle-incr.target": "92a959281fd60f90424d30f415f5f71a17194bce",
+    "makehuman/data/targets/armslegs/l-lowerleg-muscle-incr.target": "1bf7eec202cb0507761a45e31895e8b18b16891f",
+    "makehuman/data/targets/armslegs/l-upperarm-muscle-incr.target": "6d60be62441dddd428523bf1c1f01bb78a237631",
+    "makehuman/data/targets/armslegs/l-upperarm-shoulder-muscle-incr.target": "8b7a68ae1755075505aae515a367e9ba57312653",
+    "makehuman/data/targets/armslegs/l-upperleg-muscle-incr.target": "534e022f995865ebfe5ac6b8f03107c5dbf81e57",
+    "makehuman/data/targets/armslegs/r-lowerarm-muscle-incr.target": "444ab994bb2102f26baa867f1588febedea5d1de",
+    "makehuman/data/targets/armslegs/r-lowerleg-muscle-incr.target": "b9aa5ede5ae8571478692c0981b1915afe0fc9dc",
+    "makehuman/data/targets/armslegs/r-upperarm-muscle-incr.target": "3c312e445189d836bf6413903207542955a15ca5",
+    "makehuman/data/targets/armslegs/r-upperarm-shoulder-muscle-incr.target": "99375b9747b8b0578035aa9315c33f28aef6dce9",
+    "makehuman/data/targets/armslegs/r-upperleg-muscle-incr.target": "82555abf562bbda689187f655060ee80d0ed1816",
+    "makehuman/data/targets/macrodetails/african-male-young.target": "dd5743e48700267d76596f575bf17b4b5cc3b3e0",
+    "makehuman/data/targets/macrodetails/asian-male-young.target": "8cd3ef3e9ddb06ee2d166f75f9ac10871251f938",
+    "makehuman/data/targets/macrodetails/caucasian-male-young.target": "c3b82f92c5ced85599199cd184b0faf3b3fc6881",
+    "makehuman/data/targets/macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions.target": "e52a6aa4c4e8467cc3f64e9eec12e28595769716",
+    "makehuman/data/targets/macrodetails/universal-male-young-maxmuscle-averageweight.target": "b7c039c7f463fe1f1721b9ab269c7248d9c4f2f7",
+    "makehuman/data/targets/macrodetails/universal-male-young-maxmuscle-minweight.target": "6b21e86b3800e7bd736b8d9aa98cd98040acd334",
+    "makehuman/data/targets/stomach/stomach-tone-incr.target": "8abe26479753391e4f92f2c625e1dee37517a01e",
+    "makehuman/data/targets/torso/torso-muscle-dorsi-incr.target": "c215cf67a90c46fb34d09b9b14ed11cdf8f3de61",
+    "makehuman/data/targets/torso/torso-muscle-pectoral-incr.target": "748ac8f473d9cb45086b662b9891ea71fdf56f04",
+    "makehuman/data/targets/torso/torso-vshape-incr.target": "67721c8f8f59059da8baf9ada02c6013ddf695b3"
+  }
+}

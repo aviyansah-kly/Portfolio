@@ -1,0 +1,9 @@
+node_modules
+dist
+.work
+.env*
+*.log
+.dev.vars*
+.wrangler
+.cloudflare
+__pycache__/

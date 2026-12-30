@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#111214"/>
+  <meta name="description" content="Pilih otot di peta 3D, pelajari gerakan, lalu catat set latihan di perangkatmu."/>
+  <title>Ruang Latih — Peta Otot 3D</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml"/>
+  <link rel="preload" as="image" href="/map/0-poster.webp" fetchpriority="high"/>
+  <link rel="stylesheet" href="/src/style.css"/>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/mark.svg" width="39" height="32" alt="">Ruang Latih</div>
+    <button id="openSession" class="session-button" aria-haspopup="dialog"><span data-icon="clip"></span>Sesi Saya<span id="badge">0</span></button>
+  </header>
+  <main>
+    <section class="explore" aria-label="Peta otot">
+      <nav id="rail" aria-label="Kelompok otot">
+        <div class="eyebrow">Kelompok otot</div>
+        <div id="names"></div>
+      </nav>
+      <div class="scene">
+        <div class="ground" aria-hidden="true"></div>
+        <div id="stage" tabindex="0" role="group" data-mode="loading" aria-label="Peta otot 3D. Panah kiri dan kanan untuk memutar, plus dan minus untuk zoom. Gunakan daftar nama untuk memilih otot.">
+          <img id="poster" class="flat" alt="" src="/map/0-poster.webp" fetchpriority="high"/>
+          <canvas id="static" class="flat" aria-hidden="true" width="648" height="1200"></canvas>
+          <canvas id="model" aria-hidden="true"></canvas>
+        </div>
+        <div class="tools">
+          <div><button id="plus" data-icon="plus" aria-label="Perbesar" title="Perbesar"></button><button id="minus" data-icon="minus" aria-label="Perkecil" title="Perkecil"></button></div>
+          <button id="reset" data-icon="reset" title="Reset" aria-label="Reset"></button>
+        </div>
+        <div class="directions">
+          <button id="pick" aria-haspopup="dialog" aria-label="Pilih kelompok otot"></button>
+          <div class="switch" role="group" aria-label="Sudut pandang">
+            <button data-side="0" aria-pressed="true">Depan</button><button data-side="180" aria-pressed="false">Belakang</button>
+          </div>
+        </div>
+        <div class="helper"><span data-icon="rotate"></span><span id="hint">Geser untuk memutar</span></div>
+      </div>
+    </section>
+    <section id="panel" aria-label="Panduan gerakan">
+      <div class="content">
+        <div class="intro">
+          <div class="tag"><span class="stroke"></span> Otot terpilih</div>
+          <div class="title"><h1 id="muscle">Dada</h1><button id="jump">Lihat gerakan <span data-icon="down"></span></button></div>
+          <p id="summary"></p>
+        </div>
+        <div id="results" tabindex="-1">
+          <div class="list-heading"><h2>Pilihan gerakan</h2><span id="quantity"></span></div>
+          <div id="filters" role="group" aria-label="Filter alat"></div>
+          <div id="list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <p id="announce" class="sr" aria-live="polite" aria-atomic="true"></p>
+  <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

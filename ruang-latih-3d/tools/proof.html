@@ -1,0 +1,14 @@
+<!doctype html><html><meta charset="UTF-8"><style>*{margin:0}body{background:#25272a}canvas{display:block}</style>
+<canvas></canvas><script type="module">
+import {loadFigure} from '../src/studio'
+import * as T from 'three'
+const {scene,material,mesh}=await loadFigure()
+const gl=new T.WebGLRenderer({canvas:document.querySelector('canvas'),alpha:true,antialias:true,preserveDrawingBuffer:true})
+const a=0.54;gl.setSize(648,1200)
+const cam=new T.OrthographicCamera(-9*a,9*a,9,-9,.1,120)
+cam.position.set(0,.35,32)
+window.show=(rot,num,pass=0)=>{
+  scene.rotation.y=rot*Math.PI/180;material.uniforms.picked.value=num;material.uniforms.passId.value=pass;gl.render(scene,cam)
+}
+window.show(0,1)
+</script></html>
