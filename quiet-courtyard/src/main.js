@@ -57,13 +57,22 @@ form.addEventListener('submit',async e=>{
   const brief=text.join('\n')
   try{
     await navigator.clipboard.writeText(brief)
-    status.textContent='Brief copied. Paste it into your own message when you’re ready.'
+    status.textContent='Project details copied. Paste them into a message when you’re ready.'
     manual.hidden=true
   }catch{
-    status.textContent='Select and copy the brief below.'
+    status.textContent='Select and copy your project details below.'
     manual.hidden=false;manual.value=brief;manual.focus();manual.select()
   }
 })
+
+const viewOptions=$$('[data-view]')
+for(const option of viewOptions){
+  option.addEventListener('click',()=>{
+    const view=option.dataset.view
+    viewOptions.forEach(b=>b.setAttribute('aria-pressed',String(b===option)))
+    for(const panel of $$('[data-view-panel]'))panel.hidden=panel.dataset.viewPanel!==view
+  })
+}
 
 const story=$('.story'),stage=$('.stage'),drawing=$('.drawing'),canvas=$('.drawing canvas')
 const chapters=$$('.chapters button')
@@ -89,6 +98,12 @@ function choose(id){
   plan.alt=poster.alt=title+', illustrative ground floor and front elevation.'
   home.src='/home-'+id+'.webp';home.alt=title+'. '+types[id].detail
   $('.selected').textContent='Type '+id+' · Street view'
+  $('#plan-caption').textContent='Type '+id+' · Illustrative floor plan and elevation'
+  $('#residence-type').textContent='Type '+id
+  $('#plot-dimensions').textContent=types[id].width+' × 15 m'
+  $('.residence-cta span').textContent='Plan with Type '+id
+  $('[data-image=plan]').setAttribute('aria-label','Enlarge the floor plan of Type '+id)
+  $('[data-image=home]').setAttribute('aria-label','Enlarge the street view of Type '+id)
   $('.feature').textContent=types[id].detail
   form.elements.model.value=String(id);status.textContent='';manual.hidden=true
   intro.textContent=note(Math.max(0,index))

@@ -11,7 +11,8 @@
     "test": "node tools/test.mjs",
     "test:motion": "node tools/motion-test.mjs",
     "test:identity": "node tools/identity-test.mjs",
-    "test:timeline": "node tools/timeline-test.mjs"
+    "test:timeline": "node tools/timeline-test.mjs",
+    "test:project": "node tools/project-test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cinzel": "6.0.1",

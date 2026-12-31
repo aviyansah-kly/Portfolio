@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/src/motion.css">
   <link rel="stylesheet" href="/src/evening.css">
   <link rel="stylesheet" href="/src/signature.css">
+  <link rel="stylesheet" href="/src/project.css">
   <script type="module" src="/src/main.js"></script>
 </head>
 <body id="top">
@@ -99,31 +100,63 @@
       <div class="wrap">
         <div class="opening">
           <div>
-            <p class="kicker">Project &nbsp; / &nbsp; The residences</p>
-            <h2>Three<br><em>frontages.</em></h2>
+            <p class="kicker">The residences</p>
+            <h2>Compare the <em>homes.</em></h2>
           </div>
-          <p>The three Maison Veyra homes share a 15-metre plot depth. Each has three bedrooms, three bathrooms and a separate laundry. Where they differ is in the space between the street and your front door.</p>
+          <p>Compare floor area, plot size and parking. Choose a type to see its street view and floor plan.</p>
         </div>
-        <div class="compare" role="group" aria-label="Compare LANTAI Studio homes">
-          <span class="compare-label"><span>House type</span><span>Floor area</span><span>Plot</span><span>Carport</span></span>
-          <button data-type="98" type="button" aria-pressed="false"><span>Type 98</span><span>98 m²</span><span>6 × 15 m <small>90 m²</small></span><span>1 car</span></button>
-          <button data-type="130" type="button" aria-pressed="false"><span>Type 130</span><span>130 m²</span><span>7 × 15 m <small>105 m²</small></span><span>1 car</span></button>
-          <button data-type="149" type="button" aria-pressed="true"><span>Type 149</span><span>149 m²</span><span>8 × 15 m <small>120 m²</small></span><span>2 cars</span></button>
+        <h3 id="choose-home" class="choose-home">Choose a house type</h3>
+        <div class="compare" role="group" aria-labelledby="choose-home">
+          <button data-type="98" type="button" aria-pressed="false">
+            <span class="choice-name">Type 98</span>
+            <span>98 m² <small>floor area</small></span>
+            <span>90 m² <small>plot</small></span>
+            <span>1 car <small>carport</small></span>
+          </button>
+          <button data-type="130" type="button" aria-pressed="false">
+            <span class="choice-name">Type 130</span>
+            <span>130 m² <small>floor area</small></span>
+            <span>105 m² <small>plot</small></span>
+            <span>1 car <small>carport</small></span>
+          </button>
+          <button data-type="149" type="button" aria-pressed="true">
+            <span class="choice-name">Type 149</span>
+            <span>149 m² <small>floor area</small></span>
+            <span>120 m² <small>plot</small></span>
+            <span>2 cars <small>carport</small></span>
+          </button>
         </div>
-        <div class="spread">
-          <figure>
-            <button data-image="plan" aria-label="Enlarge the illustrative plan and elevation"><img loading="lazy" src="/plan-149.webp" alt="Type 149, ground floor study and street elevation."><span class="ring"><svg aria-hidden="true"><use href="#expand"/></svg></span></button>
-            <figcaption>Illustrative layout and elevation</figcaption>
-          </figure>
-          <figure>
-            <button data-image="home" aria-label="Enlarge the street view"><img loading="lazy" src="/home-149.webp" alt="Type 149, two storeys and an arched entrance."><span class="ring"><svg aria-hidden="true"><use href="#expand"/></svg></span></button>
-            <figcaption class="selected">Type 149 · Street view</figcaption>
-          </figure>
-        </div>
-        <div class="description">
-          <p class="feature" aria-live="polite">An arched entrance, a Juliet balcony and a covered space for two cars.</p>
-          <div><p>These plans illustrate how we would arrange each home. Select a type to compare the entrance, garden and parking, or enlarge a drawing to see the details.</p>
-          <a class="process-link" href="#process">Explore our process <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+        <div class="spread residence-detail">
+          <div class="project-viewer">
+            <div class="viewer-bar">
+              <div class="view-picker" role="group" aria-label="Choose a drawing or street view">
+                <button type="button" data-view="exterior" aria-pressed="true" aria-controls="exterior-view">Street view</button>
+                <button type="button" data-view="plan" aria-pressed="false" aria-controls="plan-view">Floor plan</button>
+              </div>
+            </div>
+            <figure id="exterior-view" data-view-panel="exterior">
+              <button data-image="home" aria-label="Enlarge the street view of Type 149"><img loading="lazy" src="/home-149.webp" alt="Type 149, two storeys and an arched entrance."><span class="ring zoom-tag"><svg aria-hidden="true"><use href="#expand"/></svg>Enlarge</span></button>
+              <figcaption class="selected">Type 149 · Street view</figcaption>
+            </figure>
+            <figure id="plan-view" data-view-panel="plan" hidden>
+              <button data-image="plan" aria-label="Enlarge the floor plan of Type 149"><img loading="lazy" src="/plan-149.webp" alt="Type 149, illustrative ground floor and street elevation."><span class="ring zoom-tag"><svg aria-hidden="true"><use href="#expand"/></svg>Enlarge</span></button>
+              <figcaption id="plan-caption">Type 149 · Illustrative floor plan and elevation</figcaption>
+            </figure>
+          </div>
+          <div class="residence-notes">
+            <div aria-live="polite" aria-atomic="true">
+              <h3 id="residence-type">Type 149</h3>
+              <p class="feature">An arched entrance, a Juliet balcony and a covered space for two cars.</p>
+              <dl class="residence-facts">
+                <div><dt>Plot dimensions</dt><dd id="plot-dimensions">8 × 15 m</dd></div>
+                <div><dt>Bedrooms</dt><dd>3</dd></div>
+                <div><dt>Bathrooms</dt><dd>3</dd></div>
+                <div><dt>Laundry</dt><dd>Separate room</dd></div>
+              </dl>
+            </div>
+            <a class="residence-cta" href="#inquire"><span>Plan with Type 149</span><svg class="ne" aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="process-link" href="#process">See the design process <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
         </div>
       </div>
     </section>
@@ -161,7 +194,7 @@
         <div>
           <p class="kicker">Inquire</p>
           <h2>Plan your<br><em>home.</em></h2>
-          <p>Start with the Maison Veyra type you like. Copy your brief into your own message when you’re ready. Nothing is sent from this page.</p>
+          <p>Choose a house type and tell us what you have in mind. You can copy your details and paste them into a message. Nothing is sent automatically.</p>
           <div class="object key" aria-hidden="true"></div>
         </div>
         <form id="brief">
@@ -170,9 +203,9 @@
           <label>What would you like to discuss?<input name="scope" placeholder="A floor plan, a renovation or a design idea…" maxlength="240" required pattern=".*\S.*"></label>
           <label>How would you like to live there?<textarea name="story" placeholder="Tell us about the people, routines and spaces that matter to you." rows="3" maxlength="3000" required></textarea></label>
           <label>Budget or timing <small>(optional)</small><input name="timing" placeholder="An estimate is fine" maxlength="180" autocomplete="off"></label>
-          <button class="copy" type="submit">Copy project brief <svg aria-hidden="true"><use href="#copy"/></svg></button>
+          <button class="copy" type="submit">Copy my project details <svg aria-hidden="true"><use href="#copy"/></svg></button>
           <p class="status" role="status"></p>
-          <textarea class="manual" aria-label="Project brief for manual copy" readonly rows="7" hidden></textarea>
+          <textarea class="manual" aria-label="Project details to copy" readonly rows="7" hidden></textarea>
         </form>
       </div>
     </section>
@@ -185,7 +218,7 @@
     <a href="#top">Back to top <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></a>
   </footer>
   <dialog aria-label="Maison Veyra design study"><form method="dialog"><button class="ring" aria-label="Close view">×</button></form><img alt=""></dialog>
-  <noscript><style>.story{height:100svh}.controls,.explore,.menu-toggle,.copy,.consult{display:none}#menu{display:flex}</style></noscript>
+  <noscript><style>.story{height:100svh}.controls,.explore,.menu-toggle,.copy,.consult{display:none}#menu{display:flex}.view-picker,.compare{display:none!important}#plan-view[hidden]{display:block!important}</style></noscript>
 </body>
 </html>
 

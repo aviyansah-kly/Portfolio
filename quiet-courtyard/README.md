@@ -40,3 +40,5 @@ The full-size arch and MV monogram (`public/mark.svg`) appears in the wordmark a
 The gold “Plan your home” link opens the brief form with the selected residence already filled in. It sits below the house during the five chapters and moves into the header over the editorial sections. It yields the space to the regular navigation once the inquiry form is reached. The link and form both use the house selection in `src/main.js`. Run `npm run test:identity` after building to verify navigation, the keyboard and touch targets, and handoff of the selected type.
 
 The five equal timeline stops can be selected directly or followed by scrolling. Run `npm run test:timeline` for click/tap, reverse progress, small-screen layout and reduced-motion coverage. The Project link in the main navigation goes directly to the residences.
+
+Run `npm run test:project` to verify residence comparison, gallery switching, enlarged images, the selected type in the form and copying details. The form never sends data.

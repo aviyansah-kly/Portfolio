@@ -1,0 +1,90 @@
+/* Residence comparison and a single, stable viewer for the selected type. */
+.project .opening{margin-bottom:clamp(28px,4vw,62px)}
+.project .opening h2{font-size:clamp(39px,5.3vw,104px);max-width:12ch;margin-top:.24em}
+.project .opening>p{max-width:38ch;color:var(--quiet)}
+.choose-home{font:650 16px/1.35 "Inter Tight",sans-serif;letter-spacing:0;margin:0 0 12px}
+.project .compare{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.3vw,22px);
+  margin:0 0 clamp(24px,3.4vw,58px);border:0
+}
+.project .compare button{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;row-gap:14px;
+  padding:clamp(14px,2vw,28px);border:1px solid #254b372f;border-radius:12px;
+  background:#fffbf3;position:relative;isolation:isolate;font-size:clamp(13px,1.29vw,22px)
+}
+.project .compare button::before{display:none}
+.project .compare button::after{
+  position:absolute;inset:clamp(15px,2vw,28px) clamp(12px,1.7vw,24px) auto auto;
+  width:12px;height:12px;transform:none
+}
+.project .compare .choice-name{
+  grid-column:1/-1;font:650 clamp(17px,1.83vw,31px)/1.12 "Inter Tight",sans-serif;
+  padding-right:15px;transform:none
+}
+.project .compare button small{display:block;margin:2px 0 0;color:var(--quiet);opacity:1;font-size:.79em;font-weight:400;white-space:nowrap}
+.project .compare button:hover{background:#f0f0e6;border-color:var(--clay)}
+.project .compare button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--pale)}
+.project .compare button[aria-pressed=true] small{color:#d1dfd2}
+.project .residence-detail{grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);gap:clamp(24px,4.7vw,76px);align-items:start}
+.project-viewer{min-width:0;border:1px solid #254b3730;border-radius:14px;overflow:hidden;background:#fffbf3}
+.viewer-bar{padding:8px 12px;border-bottom:1px solid #254b3726}
+.view-picker{display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:100px;background:#ebece3}
+.view-picker button{
+  border-radius:100px;min-height:44px;padding:0 18px;line-height:1.1;color:var(--quiet);white-space:nowrap
+}
+.view-picker button[aria-pressed=true]{background:#fffdf7;color:var(--wine);font-weight:650;box-shadow:0 1px 4px #132e241c}
+.view-picker button:focus-visible{outline-offset:1px}
+.project-viewer figure[hidden]{display:none}
+.project-viewer figure button{aspect-ratio:1.53;padding:0;min-height:0}
+.project-viewer [data-image=home]{
+  background:radial-gradient(ellipse at 55% 43%,#eee5d7,#ded3c2 76%)
+}
+.project-viewer [data-image=home] img{padding:8px 18px 18px}
+.project-viewer [data-image=plan] img{padding:12px 10px 34px}
+.project-viewer figcaption{margin:0;padding:12px 16px;color:var(--quiet);font-size:14px;border-top:1px solid #254b3726}
+.project-viewer .zoom-tag{
+  color:var(--wine);height:44px;width:auto;border:1px solid #31564444;gap:6px;
+  padding:0 10px;border-radius:5px;background:#fffaf0;box-shadow:none;font-size:13px;
+  display:flex;align-items:center;transition:background .2s
+}
+.project-viewer .zoom-tag svg{width:16px;height:16px}
+.project-viewer figure button:focus-visible{outline-offset:-4px}
+.project-viewer button:hover .zoom-tag{background:#e3eadc;color:var(--wine)}
+.residence-notes{border-top:1px solid var(--line);padding-top:18px}
+.residence-notes h3{font-size:clamp(32px,3.7vw,64px);line-height:1.08;color:var(--wine)}
+.residence-notes .feature{font-size:clamp(16px,1.45vw,25px);line-height:1.45;letter-spacing:-.012em;margin-top:.6em;max-width:34ch}
+.residence-facts{margin:clamp(18px,2.8vw,42px) 0 18px;padding:0;color:var(--ink)}
+.residence-facts div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #254b3728}
+.residence-facts div:last-child{border-bottom:1px solid #254b3728}
+.residence-facts dt{color:var(--quiet)}
+.residence-facts dd{margin:0;font-weight:600;text-align:right}
+.residence-cta{
+  display:flex;align-items:center;justify-content:space-between;gap:24px;width:fit-content;
+  min-height:48px;padding:8px 16px;border-radius:100px;color:var(--pale);background:var(--wine);
+  font-weight:630;transition:background .2s
+}
+.residence-cta:hover{background:#285041}
+.residence-notes .process-link{margin-top:15px;min-height:40px;padding:0;gap:7px;font-size:14px}
+@media(max-width:900px){
+  .project .compare button{gap:7px;grid-template-columns:1fr;font-size:14px}
+  .project .compare .choice-name{margin-bottom:3px}
+  .project .compare button small{display:inline;margin-left:2px}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+  .project{padding-block:48px 68px}
+  .project .residence-detail{grid-template-columns:1fr;gap:24px}
+  .project .opening{gap:15px}
+  .project .opening>p{font-size:16px}
+  .project .compare button{padding:12px 9px;font-size:14px}
+  .project .compare .choice-name{font-size:clamp(14px,4.2vw,19px);padding-right:9px}
+  .project .compare button::after{width:8px;height:8px;right:7px;top:12px}
+  .project .compare button small{display:block;margin:0;font-size:11px}
+  .project-viewer figure button{aspect-ratio:1.22}
+  .viewer-bar{padding:7px 9px}
+  .view-picker{display:grid}
+  .view-picker button{min-height:44px;padding-inline:9px}
+  .project-viewer [data-image=home] img{padding-bottom:18px}
+  .project-viewer .zoom-tag{right:7px;bottom:7px}
+  .project-viewer figcaption{padding:10px 12px;font-size:13px}
+  .residence-cta{width:100%}
+}
