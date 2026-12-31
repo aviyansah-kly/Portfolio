@@ -69,7 +69,6 @@ async function check(width){
     assert.equal(info[2],'rgb(18, 53, 44)')
     await p.mouse.move(2,1)
   }
-  if(!mobile)await hover('.inquiry')
   await go('project')
   await p.locator('.spread').evaluate(el=>el.scrollIntoView({block:'center'}))
   await p.waitForTimeout(1300)

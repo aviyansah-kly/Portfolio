@@ -37,4 +37,6 @@ Run `npm run test:motion` to check section transitions, hover fills, the miniatu
 
 The full-size arch and MV monogram (`public/mark.svg`) appears in the wordmark and the share image. The small browser icon uses a simplified outline on deep green (`public/monogram.svg`). Run `npm run render -- maison-veyra` to update the share image after edits to the monogram.
 
-The gold link follows the selected residence. It sits below the house during the five chapters and moves into the header over the editorial sections. It yields the space to the regular navigation once the inquiry form is reached. The link and form both use the house selection in `src/main.js`. Run `npm run test:identity` after building to verify navigation, the keyboard and touch targets, and handoff of the selected type.
+The gold “Plan your home” link opens the brief form with the selected residence already filled in. It sits below the house during the five chapters and moves into the header over the editorial sections. It yields the space to the regular navigation once the inquiry form is reached. The link and form both use the house selection in `src/main.js`. Run `npm run test:identity` after building to verify navigation, the keyboard and touch targets, and handoff of the selected type.
+
+The five equal timeline stops can be selected directly or followed by scrolling. Run `npm run test:timeline` for click/tap, reverse progress, small-screen layout and reduced-motion coverage. The Project link in the main navigation goes directly to the residences.

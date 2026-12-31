@@ -116,7 +116,9 @@ async function walkthrough(width){
     assert(!(await p.locator('#menu').isVisible()))
     log('Chapter tap, menu, Escape OK')
   }
-  await p.locator('.skip').click()
+  assert.equal(await p.getByText('Skip animation',{exact:true}).count(),0)
+  if(width===390)await p.locator('.menu-toggle').tap()
+  await p.locator('#menu [href="#project"]').click()
   await p.waitForURL('**/#project')
   assert((await p.locator('#project').boundingBox()).y<120)
   await p.locator('.compare [data-type="130"]').click()
@@ -129,7 +131,7 @@ async function walkthrough(width){
   await p.locator('summary').nth(1).click()
   assert(await p.locator('details').nth(1).evaluate(d=>d.open))
   await form(p,width===390)
-  log('Skip, drawing enlargement and process OK')
+  log('Direct project navigation, drawing enlargement and process OK')
   await p.context().close()
 }
 async function fallback(width,mode){

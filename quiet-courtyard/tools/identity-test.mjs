@@ -18,7 +18,7 @@ async function verify(width,height){
     assert(rect&&rect.height>=44&&rect.x>0&&rect.x+rect.width<=width)
     if(docked)assert(rect.y+rect.height<=(await page.locator('.mast').boundingBox()).height)
     else assert(rect.y>height-124&&rect.y+rect.height<=height)
-    for(const selector of (docked?['.mast .brand','.menu-toggle','#menu']:['.skip','.chapters','.drawing'])){
+    for(const selector of (docked?['.mast .brand','.menu-toggle','#menu']:['.chapters','.drawing'])){
       const box=await page.locator(selector).boundingBox()
       if(box)assert(box.x+box.width<=rect.x||rect.x+rect.width<=box.x||
         box.y+box.height<=rect.y||rect.y+rect.height<=box.y,'CTA overlaps '+selector)
@@ -50,7 +50,7 @@ async function verify(width,height){
       await page.mouse.move(1,1)
     }
     await click('.types [data-type="130"]')
-    assert.equal(await link.innerText(),'Discuss Type 130')
+    assert.equal(await link.innerText(),'Plan your home')
     if(mobile)await link.tap()
     else {await link.focus();await page.keyboard.press('Enter')}
     await checkForm(130)
@@ -59,7 +59,7 @@ async function verify(width,height){
     await page.waitForTimeout(950)
     await fits(true)
     await click('.compare [data-type="98"]')
-    assert.equal(await link.innerText(),'Discuss Type 98')
+    assert.equal(await link.innerText(),'Plan your home')
     await click('.consult')
     await checkForm(98)
     await page.emulateMedia({reducedMotion:'reduce'})
@@ -67,7 +67,7 @@ async function verify(width,height){
     await click('footer .brand')
     await page.waitForFunction(()=>scrollY===0)
     await fits(false)
-    assert.equal(await link.innerText(),'Discuss Type 98')
+    assert.equal(await link.innerText(),'Plan your home')
     console.log(width,'monogram, CTA position, type transfer, inquiry and return link OK')
   }finally{await page.close()}
 }

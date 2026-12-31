@@ -20,7 +20,7 @@ button,input,textarea{font:inherit;border:0;background:none;color:inherit;paddin
 .mast,.story,footer.bar{--paper:var(--wine);--ink:var(--pale);--clay:var(--foil);--quiet:#dfebde;--line:#d3e7d542;color:var(--ink);background:var(--paper)}
 .mast{position:fixed;inset:0 0 auto;z-index:9}
 .mast.lined{box-shadow:0 1px var(--line)}
-.bar,.brand,.bar a,.inquiry,#menu,.explore,.controls,.skip,.talk,.copy,.ring{display:flex;align-items:center}
+.bar,.brand,.bar a,.inquiry,#menu,.explore,.controls,.talk,.copy,.ring{display:flex;align-items:center}
 .bar{height:var(--header);font-weight:500;letter-spacing:-.02em;font-size:15px}
 .brand{font-size:clamp(20px,1.66vw,30px);margin-right:auto;line-height:1;color:var(--foil)}
 .brand img{width:2em;height:2em;margin-right:.54em}
@@ -61,18 +61,18 @@ h1 em{letter-spacing:-.045em}
 .ring{width:46px;height:46px;justify-content:center;border:1px solid #e5cfab95;border-radius:50%;transition:background .3s,color .3s,border-color .3s}
 .ring svg{height:21px;width:21px}
 .controls{position:absolute;inset:auto var(--gutter) 0;height:var(--foot);align-items:center;gap:9vw;justify-content:space-between;font-size:14px;font-weight:500}
-.chapters{--progress:0%;display:flex;align-items:center;justify-content:space-between;flex:1;position:relative;isolation:isolate}
-.chapters::before,.chapters::after{content:"";position:absolute;left:0;right:0;top:11px;border-top:1px solid #d8e5cc70;z-index:-1}
-.chapters::after{width:var(--progress);border-color:var(--clay)}
-.chapters button{color:var(--quiet);font-size:15px;position:relative;text-align:left;letter-spacing:-.015em;white-space:nowrap;padding:30px 0 6px;transition:color .18s}
-.chapters button span{font-variant-numeric:tabular-nums;font-size:12px;margin-right:9px;opacity:.83;letter-spacing:.02em}
-.chapters button:is([aria-current],:hover),.skip:hover{color:var(--clay)}
-.chapters button[aria-current]{font-weight:650}
-.chapters button::before{content:"";position:absolute;top:7px;left:1px;width:7px;height:7px;border-radius:50%;border:1px solid currentColor;background:var(--paper);box-shadow:0 0 0 5px var(--paper)}
-.chapters button[aria-current]::before{background:currentColor;border-color:currentColor;box-shadow:0 0 0 4px var(--paper),0 0 0 5px var(--clay),0 0 0 9px var(--paper)}
-.chapters button:last-child::after{content:"";position:absolute;top:6px;left:11px;right:0;height:12px;background:var(--paper);z-index:-1}
-.skip{gap:14px;letter-spacing:-.01em;min-height:44px}
-.skip svg{width:17px}
+
+
+
+
+
+
+
+
+
+
+
+
 .story:not(.live) .chapters{display:none}
 .story:not(.live) .controls{justify-content:flex-end}
 .block{padding-block:clamp(75px,10vw,195px)}
@@ -151,10 +151,10 @@ dialog::backdrop{background:#1f201cd9}
 dialog img{width:100%;max-height:93svh;object-fit:contain;display:block}
 dialog .ring{position:absolute;top:10px;right:10px;background:var(--paper);font-size:28px}
 html:has(dialog[open]){overflow:hidden}
-@media(min-width:1800px){.intro{font-size:24px}.bar,.explore,.controls,.chapters button{font-size:18px}.kicker,.chapters button span{font-size:15px}}
+@media(min-width:1800px){.intro{font-size:24px}.bar,.explore,.controls{font-size:18px}.kicker{font-size:15px}}
 @media(max-width:1030px){
   :root{--gutter:4.5vw}
-  .controls{gap:5vw}.chapters button{font-size:14px}.chapters button span{margin-right:5px;font-size:11px}
+  .controls{gap:5vw}
   .drawing{right:2%;left:47%}.kicker{font-size:11px}.intro{max-width:21em}
 }
 @media(max-width:760px),(max-aspect-ratio:4/5){
@@ -192,15 +192,15 @@ html:has(dialog[open]){overflow:hidden}
   .explore{position:absolute;top:calc(100svh - var(--foot) - var(--header));display:none}
   .drawing{position:relative;inset:auto;width:107%;height:min(42svh,78vw);flex:0 1 auto}
   .controls{bottom:0;display:block;padding-top:6px}
-  .chapters{align-items:flex-start;width:100%}
-  .chapters button{position:relative;font-size:clamp(11px,3vw,15px);text-align:center;min-width:37px;padding:26px 0 10px}
-  .chapters button span{display:none}.chapters button::before{left:calc(50% - 4.5px)}
-  .chapters::before,.chapters::after{left:5%;right:5%}
-  .chapters button:last-child::after{left:50%}
-  .skip{font-size:12px;justify-content:flex-end;gap:6px;position:absolute;right:0;bottom:14px}
-  .controls::before{content:"↓  Scroll to explore";position:absolute;bottom:27px;left:0;font-size:12px;white-space:pre}
+
+
+
+
+
+
+
   .story:not(.live) .controls{height:63px}
-  .story:not(.live) .controls::before{display:none}
+
   .opening,.process-grid,.ask,.spread,.studio{grid-template-columns:1fr;gap:38px}
   .opening{gap:23px}
   .opening p:not(.kicker){font-size:17px;max-width:36ch}
@@ -223,7 +223,7 @@ html:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:374px){
   :root{--gutter:5vw}.brand{font-size:13px}.brand img{width:28px;height:28px}
-  .inquiry{gap:4px;padding:6px 9px}.chapters button{font-size:10.5px}.menu-toggle{margin-left:5px}
+  .inquiry{gap:4px;padding:6px 9px}.menu-toggle{margin-left:5px}
 }
 @media(max-height:660px) and (orientation:landscape){
   :root{--header:60px;--foot:78px;--gutter:4vw}
@@ -231,17 +231,17 @@ html:has(dialog[open]){overflow:hidden}
   .lead .kicker::after{display:none}.kicker{font-size:9px}.intro{font-size:14px;max-width:17em;margin:0}
   .drawing{position:absolute;inset:var(--header) 2% var(--foot) 46%;width:auto;height:auto}
   h1{font-size:min(5vw,10svh);margin:10px 0}h1 br{display:block}.explore{display:none}
-  .controls{display:flex;gap:5vw;padding:0}.controls::before{display:none}
-  .chapters{width:auto}.chapters button{font-size:12px}.chapters button span{display:none}
-  .skip{position:static;font-size:12px;gap:5px}
+  .controls{display:flex;gap:5vw;padding:0}
+
+
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 .boot canvas{visibility:hidden}
 .boot .poster{visibility:visible;animation:poster .28s .4s both}
 @keyframes poster{from{opacity:0}to{opacity:1}}
-.static .skip{display:none}
+
 @media(max-width:760px),(max-aspect-ratio:4/5){
-  .static .skip{display:flex}
+
   .static .explore{display:none}
   .static .controls{display:flex}
 }
@@ -251,7 +251,7 @@ html:has(dialog[open]){overflow:hidden}
   .intro{font-size:13px}
   .types{margin-top:1.2svh}.types button{padding:8px 14px;font-size:13px}
   .drawing{height:min(37svh,73vw)}
-  .controls .skip{bottom:2px}.controls::before{bottom:15px}
+
 }
 @media(max-height:660px) and (orientation:landscape){
   .types{margin-top:10px}.types button{font-size:12px;padding:6px 10px}
@@ -308,14 +308,14 @@ h2{font-size:clamp(58px,7.45vw,142px)}
   .intro{min-height:0}
   .drawing{width:calc(100% + var(--gutter) * 2 - 12px);height:min(50svh,101vw);min-height:0;flex-shrink:1}
   .controls{inset-inline:max(10px,calc(var(--gutter) - 10px));padding-top:5px}
-  .chapters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0}
+
   .story:not(.live) .chapters{display:none}
-  .chapters::before,.chapters::after{top:10px;left:10%;right:10%}
-  .chapters button{width:100%;min-width:0;min-height:48px;padding:23px 0 8px;font-size:clamp(10px,2.86vw,12px);line-height:1.2}
-  .chapters button::before{top:6px;box-shadow:0 0 0 3px var(--paper)}
-  .chapters button[aria-current]::before{box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--clay)}
-  .chapters button:last-child::after,.controls::before{display:none}
-  .controls .skip{bottom:0;right:7px;min-height:44px;opacity:.88}
+
+
+
+
+
+
 }
 @media (max-height:690px) and (orientation:portrait){
   :root{--foot:98px}

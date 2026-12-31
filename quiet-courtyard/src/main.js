@@ -14,7 +14,7 @@ document.addEventListener('focusin',e=>{if(!$('.mast').contains(e.target))openMe
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&menu.classList.contains('open')){openMenu(false);toggle.focus()}
 })
-const mast=$('.mast'), links=$$('#menu a'),consult=$('.consult'),inquire=$('#inquire')
+const mast=$('.mast'), links=$$('#menu a'),inquire=$('#inquire')
 function header(){
   const past=scrollY>story.offsetHeight-stage.offsetHeight+10
   if(mast.classList.contains('lined')!==past){
@@ -66,8 +66,8 @@ form.addEventListener('submit',async e=>{
 })
 
 const story=$('.story'),stage=$('.stage'),drawing=$('.drawing'),canvas=$('.drawing canvas')
-const timeline=$('.chapters'),chapters=$$('.chapters button')
-const intro=$('.intro'),next=$('.next-label'),skip=$('.skip')
+const chapters=$$('.chapters button')
+const intro=$('.intro'),next=$('.next-label')
 let chosen=149
 function note(i){
   const {width,parking,detail}=types[chosen]
@@ -83,10 +83,6 @@ function choose(id){
   if(id===chosen||!types[id])return
   chosen=id
   const title='Maison Veyra Type '+id
-  const label=consult.querySelector('.consult-type')
-  label.textContent='Type '+id
-  consult.setAttribute('aria-label','Discuss Type '+id+', prepare a project brief')
-  refresh(label)
   for(const b of $$('[data-type]'))b.setAttribute('aria-pressed',String(Number(b.dataset.type)===id))
   const plan=$('[data-image=plan] img'),home=$('[data-image=home] img'),poster=$('.poster')
   plan.src=poster.src='/plan-'+id+'.webp'
@@ -117,15 +113,14 @@ function setChapter(i){
   chapters.forEach((b,n)=>n===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))
   intro.textContent=note(i)
   next.textContent=['Scroll to explore','See the structure','See the materials','See the home','Explore the project'][i]
-  canvas.setAttribute('aria-label','Maison Veyra Type '+chosen+'. '+chapters[i].lastChild.textContent+'. '+note(i))
+  canvas.setAttribute('aria-label','Maison Veyra Type '+chosen+'. '+chapters[i].querySelector('.chapter-label').textContent+'. '+note(i))
 }
 function setProgress(t) {
-  const a=chapters[Math.min(3,Math.floor(t))],b=a.nextElementSibling
-  const x=el=>el.offsetLeft+parseFloat(getComputedStyle(el,'::before').left)+4.5
-  const end=x(a)+(x(b)-x(a))*(t%1||Number(t===4))
-  timeline.style.setProperty('--trail',Math.max(0,timeline.clientWidth-x(chapters[4]))+'px')
-  const beginning=parseFloat(getComputedStyle(timeline,'::before').left)||0
-  timeline.style.setProperty('--progress',Math.max(0,end-beginning)+'px')
+  // Each segment fills into the next. No DOM measurement during scrolling.
+  chapters.forEach((button,i)=>{
+    const fill=i===4?clamp((t-3.5)*2):clamp(t-i)
+    button.style.setProperty('--chapter-fill',fill)
+  })
 }
 const distance=()=>story.offsetHeight-stage.offsetHeight
 function chapter(i){
@@ -155,7 +150,7 @@ function fallback(){
   stage.style.removeProperty("--night");active=false;cancelAnimationFrame(frame);frame=0;app?.dispose();app=null
   const restore=readingPosition()
   story.classList.remove('live','boot');story.classList.add('static')
-  setChapter(0);skip.firstChild.textContent='View project ';next.textContent='View project'
+  setChapter(0);setProgress(0);next.textContent='View project'
   const poster=$('.poster');poster.src='/plan-'+chosen+'.webp'
   if(restore)restore()
   else if(scrollY>stage.offsetHeight)window.scrollTo(0,0)
@@ -212,7 +207,7 @@ async function startStory(){
   const restore=story.classList.contains('static')?readingPosition():null
   story.classList.remove('static');story.classList.add('live','boot')
   restore?.()
-  skip.firstChild.textContent='Skip animation ';next.textContent='Scroll to explore'
+  next.textContent='Scroll to explore'
   try{
     const [{createScene}]=await Promise.all([import('./scene.js'),document.fonts.ready])
     if(!active)return
@@ -222,6 +217,7 @@ async function startStory(){
     schedule()
   }catch(err){console.warn('Using the still views.',err);fallback()}
 }
+mast.classList.add('has-consult')
 header()
 interactions()
 evening(reduced)

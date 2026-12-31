@@ -21,7 +21,7 @@
   --consult-edge:max(var(--gutter),calc((100vw - 2180px)/2 + var(--gutter)))
 }
 .controls{padding-right:calc(var(--consult-width) + clamp(26px,2.65vw,62px));gap:clamp(20px,4vw,86px)}
-.controls .skip{flex:none}
+
 .mast .consult{
   --radius:calc(var(--consult-height) - 12px);
   position:fixed;right:var(--consult-edge);bottom:calc((var(--foot) - var(--consult-height))/2 + var(--safe-bottom));
@@ -46,7 +46,7 @@
   transform:translateX(-110%)
 }
 .consult-label{white-space:nowrap;font-weight:600}
-.consult-type{display:inline-block;font-variant-numeric:tabular-nums}
+
 .key-seal{
   flex:none;border-radius:50%;display:grid;place-items:center;
   width:var(--radius);height:var(--radius);position:relative;
@@ -67,7 +67,7 @@
 .mast .consult:active{transform:scale(.965)}
 .mast .consult:focus-visible{outline:2px solid #fff0c8;outline-offset:5px}
 /* Once the first spread arrives, dock the same link in the navigation. */
-.mast.lined:not(.at-form):not(:has(#menu.open)) .inquiry,.mast.at-form .consult,.mast:has(#menu.open) .consult{display:none}
+.mast.has-consult .inquiry,.mast.at-form .consult,.mast:has(#menu.open) .consult{display:none}
 .mast.lined .consult{
   --consult-height:47px;position:relative;inset:auto;
   margin-left:clamp(30px,4vw,80px);width:auto;font-size:14px;
@@ -94,12 +94,12 @@
   :root{--consult-width:206px;--consult-height:50px}
   .mast .consult{font-size:14px;padding-right:13px;gap:7px}
   .controls{padding-right:calc(var(--consult-width) + 24px);gap:2.3vw}
-  .chapters button span{display:none}
+
 }
 @media(max-width:935px){
   .mast .consult{--consult-height:46px}
-  .controls .skip{font-size:12px;gap:4px}
-  .controls .chapters button{font-size:12px}
+
+
   .mast.lined .consult{margin-left:22px;gap:7px}
   .bar .brand{font-size:19px}
   #menu{gap:22px}
@@ -117,11 +117,8 @@
 @media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
   :root{--foot:116px}
   .controls{padding-right:0;display:block;bottom:var(--safe-bottom)}
-  .controls .skip{
-    position:absolute;left:10px;right:auto;
-    bottom:10px;font-size:13px;gap:7px
-  }
-  .controls::before{display:none}
+
+
   .mast:not(.lined) .consult{
     width:auto;gap:10px;font-size:14px;
     bottom:calc(10px + var(--safe-bottom));--consult-height:46px;
@@ -137,22 +134,64 @@
   .bar .brand{font-size:14px;gap:.45em}
   .mast.lined .consult{gap:6px;padding-right:10px}
   .mast:not(.lined) .consult{font-size:13px;gap:7px;padding-right:11px}
-  .controls .skip{font-size:12px;gap:3px;left:2px}
+
   footer.bar .brand{font-size:13px}
 }
 @media(max-height:690px) and (orientation:portrait){
   :root{--foot:107px}
   .mast:not(.lined) .consult{bottom:calc(6px + var(--safe-bottom));--consult-height:44px;padding:4px 12px 4px 4px;--radius:34px}
-  .controls .skip{bottom:6px}
+
 }
 @media(max-width:760px) and (orientation:landscape){
   :root{--consult-width:172px}
   .controls{padding-right:calc(var(--consult-width) + 14px);gap:10px}
   .mast:not(.lined) .consult{font-size:12px;gap:5px;padding-right:9px}
-  .controls .chapters button,.controls .skip{font-size:11px}
+
 }
 @media(max-width:670px) and (orientation:landscape){
   :root{--consult-width:114px}
   .mast:not(.lined) .consult{justify-content:center;width:var(--consult-width);padding-inline:5px}
-  .mast:not(.lined) .key-seal,.mast:not(.lined) .consult-arrow,.controls .skip svg{display:none}
+  .mast:not(.lined) .key-seal,.mast:not(.lined) .consult-arrow{display:none}
+}
+
+/* An architectural sequence, with five equal tactile steps and a continuous fill. */
+.controls .chapters{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  width:100%;gap:clamp(8px,1.2vw,20px);min-width:0
+}
+.story:not(.live) .controls{display:none}
+.chapters button{
+  --chapter-fill:0;
+  position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;
+  gap:clamp(4px,.62vw,10px);padding:12px 0 4px;min-height:48px;
+  color:#e3e3d1;text-align:left;white-space:nowrap;line-height:1.15;
+  font-size:clamp(12px,1.08vw,16px);font-weight:510
+}
+.chapters button::before,.chapters button::after{
+  content:"";position:absolute;inset:4px 0 auto;height:2px;border-radius:255px;
+  pointer-events:none
+}
+.chapters button::before{background:#f5ead65c}
+.chapters button::after{background:#f0d3a2;transform:scaleX(var(--chapter-fill));transform-origin:left}
+.chapter-number{font-size:.72em;letter-spacing:.07em;font-variant-numeric:tabular-nums;color:#e3ccaa}
+.chapters button[aria-current="step"]{color:#ffedc9;font-weight:690}
+.chapters button[aria-current="step"]::after{height:3px;transform:scaleX(max(.25,var(--chapter-fill)))}
+.chapters button:hover{color:#fff4dc}
+.chapters button:focus-visible{outline:1px solid #ffe8b9;outline-offset:3px;border-radius:3px}
+@media(max-width:935px){
+  .chapters button{grid-template-columns:1fr;gap:3px}
+}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
+  .controls .chapters{gap:5px}
+  .chapters button{
+    grid-template-columns:1fr;justify-items:center;align-content:center;gap:4px;
+    padding:12px 0 4px;text-align:center;font-size:clamp(10.5px,2.85vw,13px);min-height:48px
+  }
+  .chapters button::before,.chapters button::after{inset-inline:0}
+  .chapter-number{font-size:9px}
+  .mast:not(.lined) .consult{min-width:0}
+}
+@media(max-width:760px) and (orientation:landscape){
+  .controls .chapters{gap:5px}
+  .chapters button{font-size:11px}
 }
