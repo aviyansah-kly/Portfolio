@@ -14,13 +14,15 @@ document.addEventListener('focusin',e=>{if(!$('.mast').contains(e.target))openMe
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&menu.classList.contains('open')){openMenu(false);toggle.focus()}
 })
-const mast=$('.mast'), links=$$('#menu a')
+const mast=$('.mast'), links=$$('#menu a'),consult=$('.consult'),inquire=$('#inquire')
 function header(){
   const past=scrollY>story.offsetHeight-stage.offsetHeight+10
   if(mast.classList.contains('lined')!==past){
     mast.classList.toggle('lined',past)
     $('meta[name=theme-color]').content=past?'#12352c':'#0a2437'
   }
+  const atForm=inquire.getBoundingClientRect().top<=mast.offsetHeight+12
+  mast.classList.toggle('at-form',atForm)
   for(const a of links){
     const r=$(a.hash).getBoundingClientRect()
     if(r.top<=mast.offsetHeight+8&&r.bottom>mast.offsetHeight+8)a.setAttribute('aria-current','location')
@@ -81,6 +83,10 @@ function choose(id){
   if(id===chosen||!types[id])return
   chosen=id
   const title='Maison Veyra Type '+id
+  const label=consult.querySelector('.consult-type')
+  label.textContent='Type '+id
+  consult.setAttribute('aria-label','Discuss Type '+id+', prepare a project brief')
+  refresh(label)
   for(const b of $$('[data-type]'))b.setAttribute('aria-pressed',String(Number(b.dataset.type)===id))
   const plan=$('[data-image=plan] img'),home=$('[data-image=home] img'),poster=$('.poster')
   plan.src=poster.src='/plan-'+id+'.webp'

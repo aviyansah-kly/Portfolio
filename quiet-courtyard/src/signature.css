@@ -1,0 +1,158 @@
+/* The double arch follows the entrance and dormer of Type 149. */
+.bar .brand{
+  gap:.55em;font-size:clamp(21px,1.64vw,31px);
+  flex:none;min-height:44px;line-height:1;color:#f4dcb4
+}
+.bar .brand img{width:2.15em;height:auto;margin:0}
+.signature{display:grid;gap:.29em;white-space:nowrap}
+.brand .signature strong{
+  font:550 1em/1 var(--display);letter-spacing:.022em;
+  color:#f9e6c6;transform:none
+}
+.signature>span{
+  font-size:.415em;letter-spacing:.272em;font-weight:550;
+  display:flex;gap:.76em;align-items:center;text-transform:uppercase
+}
+.signature>span::before,.signature>span::after{content:"";height:1px;background:currentColor;opacity:.65;flex:1}
+.signature>span::after{margin-left:-.24em}
+:root{
+  --consult-width:clamp(225px,16.5vw,272px);
+  --consult-height:clamp(54px,4vw,66px);
+  --consult-edge:max(var(--gutter),calc((100vw - 2180px)/2 + var(--gutter)))
+}
+.controls{padding-right:calc(var(--consult-width) + clamp(26px,2.65vw,62px));gap:clamp(20px,4vw,86px)}
+.controls .skip{flex:none}
+.mast .consult{
+  --radius:calc(var(--consult-height) - 12px);
+  position:fixed;right:var(--consult-edge);bottom:calc((var(--foot) - var(--consult-height))/2 + var(--safe-bottom));
+  z-index:2;display:flex;justify-content:space-between;gap:9px;
+  height:var(--consult-height);width:auto;
+  padding:5px 17px 5px 5px;flex:none;isolation:isolate;overflow:hidden;
+  font-size:clamp(15px,1.12vw,18px);line-height:1.2;letter-spacing:-.02em;
+  background:linear-gradient(118deg,#f5d7a8 1%,#fff0cf 33%,#efd2a0 73%,#e4b67d);
+  border:1px solid #fae4bd;border-radius:100px;color:#0c3228;
+  box-shadow:0 9px 28px #0014113d,0 2px 6px #01180e38,inset 0 0 0 1px #fff5e15c;
+  transition:color .35s,box-shadow .5s,transform .45s var(--sweep)
+}
+.mast .consult::before,.mast .consult::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1
+}
+.mast .consult::before{
+  background:#123b30;clip-path:circle(0 at calc(5px + var(--radius)/2) 50%);
+  transition:clip-path .6s var(--sweep)
+}
+.mast .consult::after{
+  background:linear-gradient(114deg,transparent 35%,#fffbee80 48%,transparent 62%);
+  transform:translateX(-110%)
+}
+.consult-label{white-space:nowrap;font-weight:600}
+.consult-type{display:inline-block;font-variant-numeric:tabular-nums}
+.key-seal{
+  flex:none;border-radius:50%;display:grid;place-items:center;
+  width:var(--radius);height:var(--radius);position:relative;
+  color:#ffe1b0;background:radial-gradient(circle at 40% 12%,#225444,#092e26 75%);
+  transition:transform .64s var(--sweep);
+  box-shadow:0 0 0 1px #aa8b57
+}
+.key-seal::before{
+  content:"";position:absolute;inset:3px;border-radius:50%;
+  border:1px solid #eec58054
+}
+.key-seal svg{
+  width:65%;height:65%;stroke-width:1.8;
+  transform:rotate(-90deg);transition:transform .68s var(--lift)
+}
+.consult-arrow{flex:none;display:grid;place-items:center}
+.consult-arrow svg{stroke-width:1.8;width:1.25em;height:1.25em}
+.mast .consult:active{transform:scale(.965)}
+.mast .consult:focus-visible{outline:2px solid #fff0c8;outline-offset:5px}
+/* Once the first spread arrives, dock the same link in the navigation. */
+.mast.lined:not(.at-form):not(:has(#menu.open)) .inquiry,.mast.at-form .consult,.mast:has(#menu.open) .consult{display:none}
+.mast.lined .consult{
+  --consult-height:47px;position:relative;inset:auto;
+  margin-left:clamp(30px,4vw,80px);width:auto;font-size:14px;
+  gap:12px;padding-right:14px;box-shadow:0 3px 9px #06130e26
+}
+@media(prefers-reduced-motion:no-preference){
+  .mast:not(.lined) .consult{animation:presentKey .76s var(--sweep) .36s backwards}
+  .mast:not(.lined) .consult::after{animation:gild 10s ease-in-out 1.3s infinite}
+  .mast.lined .consult{animation:dockKey .52s var(--lift) backwards}
+}
+@keyframes presentKey{from{opacity:0;translate:0 16px;scale:.91}}
+@keyframes dockKey{from{opacity:.36;translate:0 -6px;scale:.945}}
+@keyframes gild{0%{transform:translateX(-110%)}15%,100%{transform:translateX(115%)}}
+@media(hover:hover) and (pointer:fine){
+  .mast .consult:hover{color:#ffe7bf;transform:translateY(-2px);box-shadow:0 8px 26px #05161256}
+  .mast .consult:hover::before{clip-path:circle(145% at calc(5px + var(--radius)/2) 50%)}
+  .mast .consult:hover::after{opacity:0}
+  .consult:hover .key-seal{transform:scale(1.03)}
+  .consult:hover .key-seal svg{transform:rotate(-4deg)}
+  .consult:hover .consult-arrow svg{animation:passArrow .57s var(--sweep)}
+  .bar .brand:hover img{transform:translateY(-1px) scale(1.04)}
+}
+@media(max-width:1110px){
+  :root{--consult-width:206px;--consult-height:50px}
+  .mast .consult{font-size:14px;padding-right:13px;gap:7px}
+  .controls{padding-right:calc(var(--consult-width) + 24px);gap:2.3vw}
+  .chapters button span{display:none}
+}
+@media(max-width:935px){
+  .mast .consult{--consult-height:46px}
+  .controls .skip{font-size:12px;gap:4px}
+  .controls .chapters button{font-size:12px}
+  .mast.lined .consult{margin-left:22px;gap:7px}
+  .bar .brand{font-size:19px}
+  #menu{gap:22px}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+  .bar .brand{font-size:clamp(15px,4.28vw,22px);gap:.52em}
+  .bar .brand img{width:2.19em}
+  .signature>span{font-size:max(.44em,7.2px);letter-spacing:.225em}
+  .mast.lined .consult{margin-left:0;gap:8px;padding:4px 10px 4px 4px;font-size:13px;--consult-height:44px;--radius:32px}
+  .mast .inquiry{min-height:40px}
+  #menu{gap:0}
+  .menu-toggle{flex:none}
+  footer.bar .brand{font-size:clamp(14px,4vw,22px)}
+}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
+  :root{--foot:116px}
+  .controls{padding-right:0;display:block;bottom:var(--safe-bottom)}
+  .controls .skip{
+    position:absolute;left:10px;right:auto;
+    bottom:10px;font-size:13px;gap:7px
+  }
+  .controls::before{display:none}
+  .mast:not(.lined) .consult{
+    width:auto;gap:10px;font-size:14px;
+    bottom:calc(10px + var(--safe-bottom));--consult-height:46px;
+    padding-right:14px;right:var(--gutter)
+  }
+}
+@media(max-width:545px){
+  .mast.lined:not(.at-form) .brand .signature{display:none}
+  .mast.lined:not(.at-form) .brand img{width:42px}
+  .mast.lined .consult{gap:9px;padding-right:13px}
+}
+@media(max-width:365px){
+  .bar .brand{font-size:14px;gap:.45em}
+  .mast.lined .consult{gap:6px;padding-right:10px}
+  .mast:not(.lined) .consult{font-size:13px;gap:7px;padding-right:11px}
+  .controls .skip{font-size:12px;gap:3px;left:2px}
+  footer.bar .brand{font-size:13px}
+}
+@media(max-height:690px) and (orientation:portrait){
+  :root{--foot:107px}
+  .mast:not(.lined) .consult{bottom:calc(6px + var(--safe-bottom));--consult-height:44px;padding:4px 12px 4px 4px;--radius:34px}
+  .controls .skip{bottom:6px}
+}
+@media(max-width:760px) and (orientation:landscape){
+  :root{--consult-width:172px}
+  .controls{padding-right:calc(var(--consult-width) + 14px);gap:10px}
+  .mast:not(.lined) .consult{font-size:12px;gap:5px;padding-right:9px}
+  .controls .chapters button,.controls .skip{font-size:11px}
+}
+@media(max-width:670px) and (orientation:landscape){
+  :root{--consult-width:114px}
+  .mast:not(.lined) .consult{justify-content:center;width:var(--consult-width);padding-inline:5px}
+  .mast:not(.lined) .key-seal,.mast:not(.lined) .consult-arrow,.controls .skip svg{display:none}
+}

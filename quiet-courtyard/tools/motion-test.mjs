@@ -36,7 +36,7 @@ async function check(width){
   }
   const go=async id=>{
     if(id!=='inquire'&&mobile)await click('.menu-toggle')
-    await click(id==='inquire'?'.inquiry':'#menu [href="#'+id+'"]')
+    await click(id==='inquire'?'.mast .consult':'#menu [href="#'+id+'"]')
     await p.waitForURL('**/#'+id)
     await p.mouse.move(2,1)
     await p.waitForTimeout(id==='studio'?1850:1200)

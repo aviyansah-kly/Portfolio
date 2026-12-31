@@ -32,3 +32,9 @@ Install Chromium with `npx playwright-core install chromium` or set `CHROME_PATH
 After a build, `npm test` starts a temporary preview, checks the five chapters and all three house choices, reverses the scroll, exercises keyboard, touch, clipboard and fallback behavior, and saves screenshots to the ignored directory `qa/`. Set `TEST_URL` to use a deployment and `SHOTS` to choose the screenshot directory. For individual checks use `npm test -- desktop`, `npm test -- mobile` or `npm test -- fallback`.
 
 Run `npm run test:motion` to check section transitions, hover fills, the miniature studies, enlarged Studio view and reduced-motion changes at both sizes. It uses the same environment variables.
+
+## Maison Veyra identity and brief
+
+The full-size arch and MV monogram (`public/mark.svg`) appears in the wordmark and the share image. The small browser icon uses a simplified outline on deep green (`public/monogram.svg`). Run `npm run render -- maison-veyra` to update the share image after edits to the monogram.
+
+The gold link follows the selected residence. It sits below the house during the five chapters and moves into the header over the editorial sections. It yields the space to the regular navigation once the inquiry form is reached. The link and form both use the house selection in `src/main.js`. Run `npm run test:identity` after building to verify navigation, the keyboard and touch targets, and handoff of the selected type.

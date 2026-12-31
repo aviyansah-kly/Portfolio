@@ -1,6 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#e5cfab" stroke-width="1.7" stroke-linejoin="round">
-  <path d="M9 52V26L32 10l23 16v26H9Z"/>
-  <path d="M17 52V32l15-10 15 10v20M24 37l8 10 8-10"/>
-  <path d="M5 56h54"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 112" role="img" aria-label="Maison Veyra">
+  <defs>
+    <linearGradient id="champagne" x1="0" y1="0" x2=".25" y2="1">
+      <stop stop-color="#ffedc9"/><stop offset=".42" stop-color="#f4d9a5"/>
+      <stop offset=".8" stop-color="#dbaf74"/><stop offset="1" stop-color="#ffebc9"/>
+    </linearGradient>
+    <g id="jamb">
+      <path d="M7 98V55A53 53 0 0 1 51 2.8L52.7 8.3A47.4 47.4 0 0 0 12.6 55V98Z"/>
+      <path d="M15.8 98V55A44.2 44.2 0 0 1 53.6 11.3L54.8 15.2A40 40 0 0 0 19 55V98Z"/>
+      <path d="M4 97H22V102H4Z"/>
+    </g>
+  </defs>
+  <g fill="url(#champagne)">
+    <use href="#jamb"/><use href="#jamb" transform="translate(120) scale(-1 1)"/>
+    <path d="M52.5 0H67.5L63.2 14.6Q60 14.3 56.8 14.6Z"/>
+    <path d="M18 92C21 91 22 88 23.1 83L32 40Q33.6 33.5 28 32V30.5H44L60 58L76 30.5H92V32Q86.4 33.5 88 40L96.9 83C98 88 99 91 102 92V93.5H80.6V92Q89.6 90.5 87.8 80L81.3 42L60 78L38.7 42L32.2 80Q30.4 90.5 39.4 92V93.5H18Z"/>
+    <path d="M36.3 57.8H48.2V59Q46 60.3 47.8 64L60 89L72.2 64Q74 60.3 71.8 59V57.8H83.7V59Q80.5 60.6 78.9 64.3L62 105H58L41.1 64.3Q39.5 60.6 36.3 59Z"/>
+    <path d="M0 104H25V105H95V104H120V111H0Z"/>
+  </g>
 </svg>
-

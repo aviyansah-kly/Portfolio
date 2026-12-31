@@ -39,8 +39,10 @@ try{
       veil.addColorStop(0,'#06242ce6');veil.addColorStop(.56,'#0c20355e');veil.addColorStop(1,'#0a1f350a')
       ctx.fillStyle=veil;ctx.fillRect(0,0,1600,840)
       ctx.drawImage(canvas,772,18,804,804)
-      ctx.fillStyle='#f6e4c3';ctx.font='550 29px "Inter Tight"'
-      ctx.letterSpacing='5px';ctx.fillText('LANTAI STUDIO',90,164)
+      const mark=new Image();mark.src='/mark.svg';await mark.decode()
+      ctx.drawImage(mark,90,101,84,78.4)
+      ctx.fillStyle='#f6e4c3';ctx.font='550 27px "Inter Tight"'
+      ctx.letterSpacing='5px';ctx.fillText('BY LANTAI STUDIO',204,151)
       ctx.letterSpacing='-5px';ctx.font='530 158px "Cinzel"'
       for(const [t,y] of [['MAISON',391],['VEYRA',543]]){
         const gold=ctx.createLinearGradient(0,y-110,0,y)
