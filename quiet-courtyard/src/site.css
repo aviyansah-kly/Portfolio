@@ -281,3 +281,38 @@ html:has(dialog[open]){overflow:hidden}
   .view img{transition:scale 1s cubic-bezier(.2,.75,.25,1)}
   .view:hover img{scale:1.035}
 }
+
+/* Editorial titles, with the existing sans kept for controls and reading. */
+:root{
+  --display:"Instrument Serif",Georgia,serif;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  background:var(--wine);
+  scroll-padding-top:calc(var(--header) + var(--safe-top));
+}
+body{background:var(--wine)}
+main{background:var(--paper)}
+.mast{padding-top:var(--safe-top)}
+.canvas-wrap{padding-block:calc(var(--header) + var(--safe-top)) calc(var(--foot) + var(--safe-bottom))}
+footer.bar{padding-bottom:max(16px,var(--safe-bottom));min-height:calc(var(--header) + var(--safe-bottom))}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:-.018em;line-height:.98}
+h1{font-size:min(6.05vw,10.3svh,124px);line-height:.94}
+h1 em,h2 em,h3 em{font-style:italic;font-weight:400;letter-spacing:inherit}
+h2{font-size:clamp(58px,7.45vw,142px)}
+.studio-text h2{white-space:normal}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+  h1{font-size:min(12.15vw,6.25svh,73px);line-height:.91}
+  h2,.process-grid h2,.ask h2,.studio-text h2{font-size:clamp(47px,13.4vw,76px)}
+  .controls{bottom:var(--safe-bottom)}
+}
+@media(max-height:660px) and (orientation:landscape){
+  h1{font-size:min(5.6vw,10svh)}
+}
+/* iOS Safari can sample a solid viewport-attached edge, not just theme-color. */
+@supports (-webkit-touch-callout:none){
+  body::before{
+    content:"";position:fixed;inset:auto 0 0;height:max(5px,var(--safe-bottom));
+    background:var(--wine);pointer-events:none;z-index:8
+  }
+}
+
