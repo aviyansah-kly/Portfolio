@@ -8,13 +8,13 @@ const mix=(a,b,k)=>a+(b-a)*k
 const vec=(...v)=>new T.Vector3(...v)
 
 function frame(camera,site,aspect,t,detail=false,frontView=false){
-  const mobile=innerWidth<=760||innerWidth/innerHeight<=.8
+  const mobile=innerWidth/innerHeight<=.8
   const end=site.id===98?9.5:10.13
   const halfSheet=site.w/2+1.39
   // Distance, azimuth, altitude, look-at height, centre of interest.
   const views=[
     [53,0,90,0,0],[37,33,44,.52,.23],[36,34,26,3.45,.32],
-    [27,-24,10,5,2.38],[39,frontView?0:8.7,frontView?0:1.5,4.93,2.6]
+    [27,-24,10,5,2.38],[39,frontView?0:mobile?13:8.7,frontView?0:mobile?3.2:1.5,mobile?4.7:4.93,2.6]
   ]
   const a=Math.min(3,Math.floor(t)),k=ease(0,1,t-a)
   const [dist,yaw,alt,cy,cz]=detail==='studio'?[28,-24,8,4.48,2.85]:detail?[16,-16,1,5.72,3.42]:views[a].map((v,i)=>mix(v,views[a+1][i],k))
@@ -39,7 +39,8 @@ function frame(camera,site,aspect,t,detail=false,frontView=false){
   const close=ease(2.52,2.99,t)*(1-ease(3.08,3.83,t))
   const base=Math.max(fit*1.05,mix(drawingFit,0,ease(0,.89,t)))
   const initial=mix(drawingFit,Math.max(fit*1.05,base),ease(.01,.62,t))
-  const ratio=detail==='studio'?.244:detail?.167:initial*(1-(mobile?.012:.208)*close)
+  const homeZoom=mobile?1-.035*ease(3.25,4,t):1
+  const ratio=detail==='studio'?.244:detail?.167:initial*homeZoom*(1-(mobile?.045:.208)*close)
   camera.aspect=aspect;camera.fov=2*Math.atan(ratio)/rad;camera.updateProjectionMatrix()
 }
 
@@ -155,4 +156,5 @@ function inkDrawing(scene,site,width,intro) {
     full.material.opacity=1-ease(.02,.66,t)
   }
 }
+
 

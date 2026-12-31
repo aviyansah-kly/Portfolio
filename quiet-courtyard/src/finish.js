@@ -57,7 +57,7 @@ export function workshop(scene) {
     basalt:['#625d5a','stone',2.1], dark:['#383234'], rim:['#686363'],
     floor:['#e6d5c1','stone',1],slate:['#807769','stone',.82],paver:['#b0a69b','stone',1.4],
     oak:['#b77547','wood',1.25],frame:['#231f21'],bronze:['#92623f'],roof:['#686567','stone',2.1], seam:['#37343a'],
-    glass:['#6c8189'],linen:['#e6c19b'],glow:['#ffe1aa'],soffit:['#efe4ce'],hearth:['#f9c487'],
+    glass:['#e7efe7'],room:['#b69b7f'],roomTextile:['#788671'],roomArt:['#bd6947'],roomLamp:['#ffe0ab'],linen:['#e6c19b'],glow:['#ffe1aa'],soffit:['#efe4ce'],hearth:['#f9c487'],
     grass:['#6c7c40','grit',.72],soil:['#615046','grit',1.1],street:['#595656','grit',1.5]
   }
   function material(key){
@@ -65,8 +65,8 @@ export function workshop(scene) {
     const [color,kind]=palette[key]
     const map=kind?(textures[kind]??=surface(kind)):null
     const opt={vertexColors:true,map,color}
-    const mat=key==='glass'?reflection():
-      new T.MeshLambertMaterial({...opt,emissive:key==='glow'?0xffc57a:key==='hearth'?0x9b4d17:0x000000})
+    const mat=key==='glass'?new T.MeshBasicMaterial({color,transparent:true,opacity:.10,depthWrite:false}):
+      new T.MeshLambertMaterial({...opt,emissive:key==='glow'?0xffc57a:key==='hearth'?0x9b4d17:key==='room'?0x302117:key==='roomTextile'?0x222820:key==='roomArt'?0x371e18:key==='roomLamp'?0xd99247:0x000000})
     mat.userData={target:new T.Color(color),base:new T.Color(key==='frame'||key==='bronze'?'#766956':key==='roof'||key==='seam'?'#bcb09a':key==='basalt'?'#a8856f':key==='paver'?'#b1a28d':'#eadfcc')}
     finishes.set(key,mat)
     return mat
@@ -134,50 +134,3 @@ export function workshop(scene) {
   return {box,stage,finish,sculpt}
 }
 
-// Reflect the tree line across the whole elevation. A shared world-space
-// projection keeps the image continuous across window panes and mullions.
-function reflection(){
-  const el=document.createElement('canvas')
-  el.width=1024;el.height=768
-  const c=el.getContext('2d'),rand=randomStream(1352)
-  const sky=c.createLinearGradient(0,0,0,768)
-  sky.addColorStop(0,'#486581');sky.addColorStop(.42,'#9abad0')
-  sky.addColorStop(.737,'#f8e3c0');sky.addColorStop(1,'#88796c')
-  c.fillStyle=sky;c.fillRect(0,0,1024,768)
-  function branch(x,y,a,len,lvl){
-    const X=x+Math.cos(a)*len,Y=y+Math.sin(a)*len
-    c.beginPath();c.moveTo(x,y);c.lineTo(X,Y)
-    c.strokeStyle='#483e38';c.lineWidth=lvl*lvl*.184;c.stroke()
-    if(lvl>0)for(let i=0;i<3;i++)branch(X,Y,a+(i-1)*(.26+rand()*.42),len*(.53+rand()*.26),lvl-1)
-    else for(let i=0;i<8;i++){
-      c.fillStyle=rand()<.54?'#444b35ad':'#7b803f9e'
-      c.beginPath();c.ellipse(X+rand()*26-13,Y+rand()*22-11,1+rand()*4,1+rand()*4,rand()*6,0,6.29);c.fill()
-    }
-  }
-  for(const [x,l] of [[90,156],[320,87],[710,117],[960,138]])branch(x,779,-1.62,l,5)
-  c.fillStyle='#f8b46940';c.fillRect(0,586,1024,182)
-  const tex=new T.CanvasTexture(el)
-  tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.MirroredRepeatWrapping
-  const mat=new T.ShaderMaterial({
-    uniforms:{landscape:{value:tex}},transparent:true,depthWrite:false,
-    vertexShader:`
-      varying vec3 point;
-      void main(){
-        vec4 world=modelMatrix*vec4(position,1.);
-        point=world.xyz;
-        gl_Position=projectionMatrix*viewMatrix*world;
-      }`,
-    fragmentShader:`
-      varying vec3 point;
-      uniform sampler2D landscape;
-      void main(){
-        vec3 eye=normalize(cameraPosition-point);
-        vec2 uv=vec2(.5+point.x*.09-eye.x*.34,.19+point.y*.058-eye.y*.32);
-        vec3 colour=texture2D(landscape,uv).rgb;
-        gl_FragColor=vec4(colour*.89,.61);
-        #include <colorspace_fragment>
-      }`
-  })
-  mat.addEventListener('dispose',()=>tex.dispose())
-  return mat
-}

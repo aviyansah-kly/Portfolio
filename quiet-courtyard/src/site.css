@@ -316,3 +316,31 @@ h2{font-size:clamp(58px,7.45vw,142px)}
   }
 }
 
+
+/* On phones, give the drawing/model most of the hero and use equal-sized step targets. */
+@media (max-width:760px) and (orientation:portrait){
+  :root{--foot:98px}
+  .canvas-wrap{gap:1svh}
+  .lead .kicker{letter-spacing:.105em}
+  .lead h1{margin:1.1svh 0 1svh;font-size:min(11.8vw,6svh,68px)}
+  .lead .types{margin-top:1.35svh}
+  .intro{min-height:0}
+  .drawing{width:calc(100% + var(--gutter) * 2 - 12px);height:min(50svh,101vw);min-height:0;flex-shrink:1}
+  .controls{inset-inline:max(10px,calc(var(--gutter) - 10px));padding-top:5px}
+  .chapters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0}
+  .story:not(.live) .chapters{display:none}
+  .chapters::before,.chapters::after{top:10px;left:10%;right:10%}
+  .chapters button{width:100%;min-width:0;min-height:48px;padding:23px 0 8px;font-size:clamp(10px,2.86vw,12px);line-height:1.2}
+  .chapters button::before{top:6px;box-shadow:0 0 0 3px var(--paper)}
+  .chapters button[aria-current]::before{box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--clay)}
+  .chapters button:last-child::after,.controls::before{display:none}
+  .controls .skip{bottom:0;right:7px;min-height:44px;opacity:.88}
+}
+@media (max-height:690px) and (orientation:portrait){
+  :root{--foot:98px}
+  .drawing{height:min(46svh,96vw)}
+}
+@media (max-width:760px) and (orientation:portrait){
+  .lead .intro{min-height:2.85em}
+}
+

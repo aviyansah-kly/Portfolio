@@ -29,16 +29,31 @@ export function house(scene,site){
   }
   function glaze(x,y,z,width,h,columns=2,rows=4,outer='edge'){
     const a=x-width/2,A=x+width/2,base=y-h/2
-    box('dark',x,y,z,width+.175,h+.175,.088)
-    for(let i=0;i<columns;i++) for(let j=0;j<rows;j++){
-      const X=a+width*(i+.5)/columns,Y=base+h*(j+.5)/rows
-      const tone=.55+rand()*.4
-      box(i===columns-1&&j<2?'hearth':'linen',X,Y,z+.052,width/columns,h/rows,.023,{tint:tone,top:tone*.8})
+    const upper=y>4&&y<7, Z=z-(upper?1.38:.38), depth=z-Z
+    // Build a small furnished room behind the actual window aperture.
+    // The facade pieces are cut around the same opening below.
+    box('room',x,y,Z,width+.36,h+.16,.10)
+    box('oak',x,base-.025,Z+depth*.50,width+.33,.08,depth)
+    for(const side of [-1,1]){
+      box('room',x+side*(width/2+.09),y,Z+depth*.50,.11,h,depth)
+      for(let j=0;j<3;j++)box('linen',x+side*(width*.445-j*.026),y,z-.27,.033,h*.94,.055,{tint:.76+j*.1})
     }
-    // A gauze curtain sits behind the reflective layer.
-    for(let i=0;i<18;i++) {
-      const X=a+(i+.5)*width/18
-      if(i<3||i>14)box('linen',X,y,z+.068,width/18,h,.02,{tint:.56+(i%2)*.37,top:.41+(i%2)*.26})
+    if(upper){
+      const sofaW=width*.66, Y=base+h*.18
+      box('roomTextile',x,Y,Z+.39,sofaW,.23,.39)
+      box('roomTextile',x,Y+.18,Z+.18,sofaW,.35,.16,{tint:.86})
+      for(const side of [-1,1]){
+        box('roomTextile',x+side*sofaW*.46,Y+.12,Z+.386,.12,.24,.405)
+        box('linen',x+side*sofaW*.22,Y+.20,Z+.286,.15,.17,.12)
+      }
+      box('oak',x-width*.12,base+h*.094,Z+.69,width*.38,.055,.26)
+      box('frame',x-width*.12,base+h*.043,Z+.69,.085,.18,.085)
+      box('oak',x+width*.31,y+h*.16,Z+.12,width*.23,h*.26,.045)
+      box('roomArt',x+width*.31,y+h*.16,Z+.151,width*.18,h*.207,.028)
+      box('bronze',x-width*.27,y+h*.28,Z+.58,.024,h*.45,.024)
+      const shade=new T.ConeGeometry(Math.min(.16,width*.145),.19,20,1,true)
+      sculpt('roomLamp',shade,x-width*.27,y+h*.067,Z+.58,false)
+      sculpt('roomLamp',new T.SphereGeometry(.039,12,8),x-width*.27,y+h*.051,Z+.58,false)
     }
     box('glass',x,y,z+.085,width,h,.014)
     for(let i=0;i<=columns;i++)box('frame',a+width*i/columns,y,z+.113,i===0||i===columns||i===columns/2?.052:.021,h+.05,.064)
@@ -189,22 +204,38 @@ export function house(scene,site){
   panel(awning,port-.101,r,3.109,3.314,zEnd,.206)
   crown(awning,port-.11,r-.072,3.276,zEnd,.98)
   stage(2.07,2.32,U)
-  box('shell',0,5.39,f+.034,w,3.35,.215)
-  for(let j=0;j<6;j++)box('reveal',0,4.16+j*.48,f+.15,w-.12,.012,.021)
+  const tall=windows.map(([x,width,y,h])=>[x-width/2,x+width/2,y-h/2,y+h/2])
+  // Split every solid facade layer into bands around the tall window openings.
+  function wall(key,a,A,y,Y,z,d,opt={}){
+    if(!(A>a&&Y>y))return
+    const cut=tall.filter(([x,X,low,hi])=>x<A&&X>a&&low<Y&&hi>y)
+    const levels=[...new Set([y,Y,...cut.flatMap(([, ,low,hi])=>[Math.max(y,low),Math.min(Y,hi)])])].sort((u,v)=>u-v)
+    for(let i=1;i<levels.length;i++){
+      const low=levels[i-1],hi=levels[i],middle=(low+hi)/2
+      let cursor=a
+      for(const [x,X] of cut.filter(([, ,bottom,top])=>middle>bottom&&middle<top).sort((u,v)=>u[0]-v[0])){
+        if(x>cursor+.0001)panel(key,cursor,Math.min(x,A),low,hi,z,d,opt)
+        cursor=Math.max(cursor,X)
+      }
+      if(A>cursor+.0001)panel(key,cursor,A,low,hi,z,d,opt)
+    }
+  }
+  wall('shell',l,r,5.39-1.675,5.39+1.675,f+.034,.215)
+  for(let j=0;j<6;j++)wall('reveal',l+.06,r-.06,4.154+j*.48,4.166+j*.48,f+.15,.021)
   const high=grand?'basalt':'shell'
   if(!compact){
     const a=l+1.487,A=r-1.487
-    panel(high,a,A,U,6.96,f+.364,.443)
-    for(const x of [a+.14,A-.14])box(high,x,5.35,f+.622,.231,3.17,.18)
-    for(let j=0;j<5;j++)box(grand?'rim':'reveal',0,4.23+j*.496,f+.59,A-a-.47,.013,.025)
+    wall(high,a,A,U,6.96,f+.364,.443)
+    for(const x of [a+.14,A-.14])wall(high,x-.1155,x+.1155,3.765,6.935,f+.622,.18)
+    for(let j=0;j<5;j++)wall(grand?'rim':'reveal',a+.235,A-.235,4.2235+j*.496,4.2365+j*.496,f+.59,.025)
     crown(high,a-.06,A+.06,6.62,f+.69,1.31)
     crown(high,a-.142,A+.142,6.979,f+.711,.85)
     crown(high,a+.07,A-.07,3.491,f+.671,.83)
     for(const x of [l+.811,r-.811])oculus(x,5.22,f+.178,grand?.469:.4)
     for(const x of [-1.12,0,1.12])box('bronze',x,3.424,f+.652,.18,.233,.37)
   }else{
-    panel('basalt',l+.37,-.106,U,7.25,f+.425,.55)
-    for(let j=0;j<16;j++)box('edge',.131+j*.15,5.443,f+.172,.041,3.198,.061)
+    wall('basalt',l+.37,-.106,U,7.25,f+.425,.55)
+    for(let j=0;j<16;j++)wall('edge',.1105+j*.15,.1515+j*.15,3.844,7.042,f+.172,.061)
     crown('basalt',l+.219,-.094,6.99,f+.712,1.26)
     crown('basalt',l+.139,.067,7.288,f+.727,.78)
   }
@@ -269,3 +300,4 @@ export function house(scene,site){
   }
   return finish()
 }
+
