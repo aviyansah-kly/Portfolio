@@ -28,7 +28,7 @@ async function open(width,mode='normal'){
   const res=await p.goto(url,{waitUntil:'domcontentloaded'})
   assert.equal(res.status(),200)
   assert.equal(new URL(p.url()).origin,new URL(url).origin)
-  assert.match(await p.title(),/Damascus/)
+  assert.match(await p.title(),/Maison Veyra/)
   const live=mode==='normal'
   await p.waitForSelector(live?'.story.live:not(.boot)':'.story.static')
   await p.evaluate(()=>document.fonts.ready)
@@ -66,7 +66,7 @@ async function form(p,manual=false){
   await p.getByRole('button',{name:'Copy project brief'}).click()
   await p.waitForFunction(()=>document.querySelector('.status').textContent.length>0)
   const copied=manual?await p.locator('.manual').inputValue():await p.evaluate(()=>navigator.clipboard.readText())
-  assert.match(copied,/Damascus Type 130/)
+  assert.match(copied,/Maison Veyra Type 130/)
   assert.match(copied,/Site\nMalang\n\nProject\nA garden room\n\nLife at home\nShade for long lunches/)
   assert.equal(await p.locator('.manual').isVisible(),manual)
   assert.equal(outgoing.length,0)
@@ -84,7 +84,7 @@ async function walkthrough(width){
       assert(heading.y+heading.height<box.y)
       assert(await p.evaluate(()=>document.querySelector('canvas').width<=document.querySelector('.drawing').clientWidth*1.5+1))
     }
-    await p.screenshot({path:folder+'/Damascus-'+label+'-'+width+'.jpg',quality:95,scale:'css'})
+    await p.screenshot({path:folder+'/Maison Veyra-'+label+'-'+width+'.jpg',quality:95,scale:'css'})
     log(width,label,'OK')
   }
   for(const type of [98,130,149]){
@@ -95,7 +95,7 @@ async function walkthrough(width){
     assert.equal(await p.locator('.compare [aria-pressed=true]').getAttribute('data-type'),String(type))
     assert.equal(await p.locator('.types [aria-pressed=true]').getAttribute('data-type'),String(type))
     assert.equal(await p.locator('.story.live').count(),1)
-    if(type!==149)await p.screenshot({path:folder+'/Damascus-Home-'+type+'-'+width+'.jpg',quality:94,scale:'css'})
+    if(type!==149)await p.screenshot({path:folder+'/Maison Veyra-Home-'+type+'-'+width+'.jpg',quality:94,scale:'css'})
   }
   log(width,'all three type selectors and images OK')
   await go(p,2);await go(p,0)

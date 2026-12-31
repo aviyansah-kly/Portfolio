@@ -1,8 +1,8 @@
-# Damascus at Grand Permatajingga
+# Maison Veyra
 
-[Public site](https://quiet-courtyard.avi-yansah.workers.dev/) · [Developer’s project page](https://permatajinggagroup.com/damascus/)
+[Live site](https://quiet-courtyard.avi-yansah.workers.dev/)
 
-An independent architectural study by LANTAI Studio. The published house types, floor areas, plot dimensions, room counts and parking provision come from Grand Permatajingga. The floor layouts, facade geometry, materials and construction sequence are interpretations for the interactive presentation. Consult the developer for approved drawings and available plots.
+An independent residential concept by LANTAI Studio. Layouts, measurements and models are illustrative, not construction documents or a real-estate listing.
 
 ## Development
 
@@ -21,7 +21,7 @@ Run `npm run build` to produce `dist/` and `npm run preview` to inspect the buil
 - `src/plan.js` draws the ground floor and street elevation using the same axes and openings as the house.
 - `src/house.js`, `src/finish.js` and `src/garden.js` define grouped construction geometry, procedural textures, glazing and planting.
 - `src/scene.js` controls the camera, drawing layers and daylight. `src/main.js` maps native scroll position to progress and suspends rendering outside the story. Chapter buttons accept Tab, Enter, Space, left and right arrows, Home and End.
-- `public/` includes three plan and street view pairs for the project, reduced motion and WebGL fallback. The share image is `damascus.jpg`. Font and library notices are in `public/licenses.txt`.
+- `public/` includes three plan and street view pairs for the project, reduced motion and WebGL fallback. The share image is `maison-veyra.jpg`. Font and library notices are in `public/licenses.txt`.
 
 ## Recreate the images and run the checks
 

@@ -7,7 +7,7 @@ export function drawPlan(site,width=1944,animate=false){
   const sheet=[(w+2.78)*2,18.1],u=width/sheet[0],height=Math.round(sheet[1]*u)
   const paper=()=>{const el=document.createElement('canvas');el.width=width;el.height=height;return el}
   const dest=paper(),ink=dest.getContext('2d'),layers=[],rand=randomStream(617)
-  const cream='#ffeacc',rose='#edb49d',thin='#e8b09aa8',faint='#eac3a96e',wash='#ffe2c70d',deep='#381820',tau=Math.PI*2
+  const cream='#ffeacc',rose='#e7cda3',thin='#dfc89fa8',faint='#e5d7bb6e',wash='#ffe2c70d',deep='#14372e',tau=Math.PI*2
   const large=id===149,small=id===98
   let c
   function pass(){
@@ -105,7 +105,7 @@ export function drawPlan(site,width=1944,animate=false){
   for(let i=0;i<parking;i++){
     const x=port+(i+.5)*(r-port)/parking,h=Math.min(1.09,(r-port)/parking*.367)
     c.save();c.translate(x,5.04)
-    c.beginPath();c.roundRect(-h,-1.963,h*2,3.926,.281);c.fillStyle='#401f27';c.fill();c.strokeStyle=rose;c.lineWidth=.026;c.stroke()
+    c.beginPath();c.roundRect(-h,-1.963,h*2,3.926,.281);c.fillStyle='#21483a';c.fill();c.strokeStyle=rose;c.lineWidth=.026;c.stroke()
     rect(-h+.18,-.88,h-.18,.712,wash,thin)
     for(const s of [-1,1]){
       line(s*(h-.18),-.88,s*(h-.095),-1.467,rose)

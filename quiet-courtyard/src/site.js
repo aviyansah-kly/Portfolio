@@ -1,4 +1,4 @@
-// Published specifications: https://permatajinggagroup.com/damascus/
+// Illustrative dimensions for the three Maison Veyra residential studies.
 // Coordinates below are an illustrative architectural study in metres.
 // The south end (+Z) is the street. The same axes drive the drawing and model.
 export const types = {

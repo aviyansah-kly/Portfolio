@@ -1,6 +1,6 @@
 :root{
-  --paper:#f6f2ea;--ink:#331921;--quiet:#665553;--clay:#8b4b3e;--line:#39161e38;
-  --wine:#30131a;--foil:#e9b7a1;--pale:#fbf3e8;
+  --paper:#f6f2ea;--ink:#192d26;--quiet:#4a5e53;--clay:#325e4d;--line:#244c3a42;
+  --wine:#12352c;--foil:#e5cfab;--pale:#faf6eb;
   --gutter:clamp(24px,5.3vw,116px);--header:clamp(78px,11svh,112px);--foot:clamp(102px,14svh,142px);
   font:400 16px/1.5 "Inter Tight",sans-serif;color:var(--ink);background:var(--paper);
   scroll-padding-top:var(--header);-webkit-font-smoothing:antialiased
@@ -21,7 +21,7 @@ button,input,textarea{font:inherit;border:0;background:none;color:inherit;paddin
 .bypass{position:fixed;z-index:11;left:1em;top:1em;background:var(--ink);color:var(--paper);padding:12px;transform:translateY(-200%)}
 .bypass:focus{transform:none}
 .wrap,.canvas-wrap{width:100%;margin-inline:auto;padding-inline:var(--gutter);max-width:2180px}
-.mast,.story,footer.bar{--paper:var(--wine);--ink:var(--pale);--clay:var(--foil);--quiet:#ead9d1;--line:#edc3ab3d;color:var(--ink);background:var(--paper)}
+.mast,.story,footer.bar{--paper:var(--wine);--ink:var(--pale);--clay:var(--foil);--quiet:#dfebde;--line:#d3e7d542;color:var(--ink);background:var(--paper)}
 .mast{position:fixed;inset:0 0 auto;z-index:9}
 .mast.lined{box-shadow:0 1px var(--line)}
 .bar,.brand,.bar a,.inquiry,#menu,.explore,.controls,.skip,.talk,.copy,.ring{display:flex;align-items:center}
@@ -33,12 +33,12 @@ button,input,textarea{font:inherit;border:0;background:none;color:inherit;paddin
 #menu a{position:relative;padding-block:10px}
 #menu a::after,.talk::before{content:"";position:absolute;bottom:6px;left:0;right:0;height:1px;background:currentColor;transform:scaleX(0);transition:transform .26s;transform-origin:left}
 #menu a:is(:hover,[aria-current])::after,.talk:hover:before{transform:scaleX(1)}
-.inquiry{gap:18px;border:1px solid #e8b79ea3;color:var(--foil);border-radius:40px;padding:10px 17px 10px 21px;margin-left:clamp(36px,4.8vw,91px);transition:background .2s,color .2s}
+.inquiry{gap:18px;border:1px solid #e5cfaba3;color:var(--foil);border-radius:40px;padding:10px 17px 10px 21px;margin-left:clamp(36px,4.8vw,91px);transition:background .2s,color .2s}
 .inquiry:hover,.ring:hover,.explore:hover .ring{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .menu-toggle{display:none}
 .story{height:100svh}
 .story.live{height:610svh}
-.stage{position:sticky;top:0;background:radial-gradient(ellipse at 69% 49%,#54253075,transparent 53%),var(--wine)}
+.stage{position:sticky;top:0;background:radial-gradient(ellipse at 69% 49%,#47735b74,transparent 53%),var(--wine)}
 .canvas-wrap{
   position:relative;height:100svh;display:flex;align-items:center;padding-block:var(--header) var(--foot);
   isolation:isolate
@@ -51,7 +51,7 @@ em{font-style:normal;font-weight:400;color:var(--clay)}
 h1{font-size:min(5.05vw,9.97svh,114px);letter-spacing:-.047em;line-height:1.055;margin:clamp(19px,3.1svh,40px) 0;white-space:nowrap}
 .lead .kicker{color:var(--foil);font-size:clamp(11px,.9vw,16px);letter-spacing:.164em;font-weight:540}
 .lead h1 em{font-weight:400}
-.types{display:inline-flex;border:1px solid #efc5a94d;border-radius:44px;padding:4px;gap:2px;margin-top:clamp(20px,4svh,46px)}
+.types{display:inline-flex;border:1px solid #e5cfab57;border-radius:44px;padding:4px;gap:2px;margin-top:clamp(20px,4svh,46px)}
 .types button{font-size:clamp(14px,1.04vw,18px);font-weight:500;line-height:1.3;padding:12px clamp(16px,1.64vw,37px);border-radius:32px;transition:background .24s,color .24s}
 .types button:hover{background:#ffe3cd22}
 .types button[aria-pressed=true]{color:var(--wine);background:var(--foil);font-weight:600}
@@ -62,11 +62,11 @@ h1 em{letter-spacing:-.045em}
 .drawing canvas,.live .poster{visibility:hidden}
 .live canvas{visibility:visible}
 .explore{gap:14px;margin-top:clamp(24px,5.2svh,66px);font-weight:500;font-size:14px;letter-spacing:-.015em;pointer-events:auto}
-.ring{width:46px;height:46px;justify-content:center;border:1px solid #edb69c91;border-radius:50%;transition:background .3s,color .3s,border-color .3s}
+.ring{width:46px;height:46px;justify-content:center;border:1px solid #e5cfab95;border-radius:50%;transition:background .3s,color .3s,border-color .3s}
 .ring svg{height:21px;width:21px}
 .controls{position:absolute;inset:auto var(--gutter) 0;height:var(--foot);align-items:center;gap:9vw;justify-content:space-between;font-size:14px;font-weight:500}
 .chapters{--progress:0%;display:flex;align-items:center;justify-content:space-between;flex:1;position:relative;isolation:isolate}
-.chapters::before,.chapters::after{content:"";position:absolute;left:0;right:0;top:11px;border-top:1px solid #dcb49f70;z-index:-1}
+.chapters::before,.chapters::after{content:"";position:absolute;left:0;right:0;top:11px;border-top:1px solid #d8e5cc70;z-index:-1}
 .chapters::after{width:var(--progress);border-color:var(--clay)}
 .chapters button{color:var(--quiet);font-size:15px;position:relative;text-align:left;letter-spacing:-.015em;white-space:nowrap;padding:30px 0 6px;transition:color .18s}
 .chapters button span{font-variant-numeric:tabular-nums;font-size:12px;margin-right:9px;opacity:.83;letter-spacing:.02em}
@@ -100,7 +100,7 @@ figcaption{margin-top:14px;letter-spacing:-.01em;font-size:14px}
 .compare button span:first-child{font-weight:550}
 .compare button small{margin-left:12px;font-size:.78em;opacity:.8}
 .compare button::after{content:"";width:14px;height:14px;border-radius:50%;border:1px solid currentColor;justify-self:end}
-.compare button:hover{background:#ecdfd4}
+.compare button:hover{background:#e8ebe2}
 .compare button[aria-pressed=true]{background:var(--wine);color:var(--pale)}
 .compare button[aria-pressed=true]::after{background:var(--foil);box-shadow:inset 0 0 0 3px var(--wine);border-color:var(--foil)}
 [data-image=plan]{background:var(--wine);padding:4% 2%}
@@ -113,7 +113,7 @@ figcaption{margin-top:14px;letter-spacing:-.01em;font-size:14px}
 select{font:inherit;color:var(--ink);background:transparent;border-radius:0}
 footer.bar{max-width:none}
 dialog:has(img[src*="plan"]){background:var(--wine)}
-dialog form button.ring{color:#331921;background:var(--paper)}
+dialog form button.ring{color:#192d26;background:var(--paper)}
 dialog form button.ring:hover{background:var(--ink);color:var(--paper)}
 h3,summary{font-size:clamp(26px,2.46vw,52px);letter-spacing:-.027em}
 article p,details p{line-height:1.64;font-size:clamp(16px,1.17vw,22px);margin-top:20px;max-width:45ch;color:var(--quiet)}
@@ -128,7 +128,7 @@ summary::after{content:"+";margin-left:auto;font:300 31px "Inter Tight",sans-ser
 details[open] summary::after{content:"−"}
 details p{margin:0 0 29px 52px}
 .studio{display:grid;grid-template-columns:54% 46%;color:var(--paper);background:var(--wine)}
-.view{overflow:hidden;display:grid;place-items:center;background:#d7b49e;position:relative}
+.view{overflow:hidden;display:grid;place-items:center;background:#d5ddd0;position:relative}
 .view img{display:block;width:100%;height:100%;position:absolute;object-fit:cover}
 .studio-text{padding:clamp(64px,8vw,151px) var(--gutter)}
 .studio-text em{color:inherit}
@@ -265,4 +265,19 @@ html:has(dialog[open]){overflow:hidden}
 @media(min-width:761px) and (max-aspect-ratio:4/5){
   .canvas-wrap{gap:1svh}
   .drawing{height:40svh}
+}
+
+/* Architectural spread and small, directional control feedback. */
+.view { min-height:440px; background:#d5ded2 }
+.view img { object-position:50% 58% }
+@media(max-width:760px),(max-aspect-ratio:4/5){ .view { min-height:0; aspect-ratio:1.22 } }
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  :is(.inquiry,.copy,.explore .ring,.types button,.compare button .ring,[data-image] .ring){transition:transform .32s cubic-bezier(.2,.75,.25,1),background-color .26s,color .26s,box-shadow .32s}
+  :is(.inquiry,.copy,.types button):hover,.explore:hover .ring,[data-image]:hover .ring{ transform:translateY(-3px) }
+  :is(.inquiry,.copy):hover{box-shadow:0 9px 19px #0e251b28}
+  :is(.inquiry,.copy,.talk,.skip) svg{transition:translate .32s cubic-bezier(.2,.75,.25,1)}
+  :is(.inquiry,.copy,.talk):hover svg{translate:3px -3px}
+  .skip:hover svg{translate:0 4px}
+  .view img{transition:scale 1s cubic-bezier(.2,.75,.25,1)}
+  .view:hover img{scale:1.035}
 }

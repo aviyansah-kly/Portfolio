@@ -44,7 +44,7 @@ form.addEventListener('submit',async e=>{
     form.elements.story.setCustomValidity('Please add a few words about your project.')
     form.reportValidity();return
   }
-  const text=['Damascus project brief for LANTAI Studio','House type','Damascus Type '+value('model'),'','Site',value('site'),'','Project',value('scope'),'','Life at home',value('story')]
+  const text=['Maison Veyra project brief for LANTAI Studio','House type','Maison Veyra Type '+value('model'),'','Site',value('site'),'','Project',value('scope'),'','Life at home',value('story')]
   if(value('timing'))text.push('','Budget or timing',value('timing'))
   const brief=text.join('\n')
   try{
@@ -69,13 +69,13 @@ function note(i){
     'The '+width+'-metre frontage gives the entrance its own path beside a '+(parking===2?'two-car':'single-car')+' carport.',
     'Two floors provide '+chosen+' m² of space, including three bedrooms and three bathrooms.',
     detail,
-    'Damascus Type '+chosen+' at Grand Permatajingga, Mangliawan, Pakis, Malang.'
+    'Maison Veyra Type '+chosen+' residential concept.'
   ][i]
 }
 function choose(id){
   if(id===chosen||!types[id])return
   chosen=id
-  const title='Damascus Type '+id
+  const title='Maison Veyra Type '+id
   for(const b of $$('[data-type]'))b.setAttribute('aria-pressed',String(Number(b.dataset.type)===id))
   const plan=$('[data-image=plan] img'),home=$('[data-image=home] img'),poster=$('.poster')
   plan.src=poster.src='/plan-'+id+'.webp'
@@ -102,7 +102,7 @@ function setChapter(i){
   chapters.forEach((b,n)=>n===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))
   intro.textContent=note(i)
   next.textContent=['Scroll to explore','See the structure','See the materials','See the home','Explore the project'][i]
-  canvas.setAttribute('aria-label','Damascus Type '+chosen+'. '+chapters[i].lastChild.textContent+'. '+note(i))
+  canvas.setAttribute('aria-label','Maison Veyra Type '+chosen+'. '+chapters[i].lastChild.textContent+'. '+note(i))
 }
 function setProgress(t) {
   const a=chapters[Math.min(3,Math.floor(t))],b=a.nextElementSibling
@@ -197,3 +197,19 @@ async function startStory(){
 }
 header()
 startStory()
+
+// Progressive section transitions. Content is never hidden while waiting for JS.
+if (!reduced.matches && 'IntersectionObserver' in window && Element.prototype.animate) {
+  const observed = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      observed.unobserve(entry.target)
+      if (reduced.matches || entry.target.getBoundingClientRect().top < 0 || entry.target.contains(document.activeElement)) continue
+      entry.target.animate([
+        {transform:'translateY(18px)',opacity:.64},
+        {transform:'translateY(0)',opacity:1}
+      ], {duration:620,easing:'cubic-bezier(.2,.75,.25,1)'})
+    }
+  }, {threshold:.13})
+  for (const group of $$('.opening,.compare,.spread,.process-grid,.studio-text,.ask,.view')) observed.observe(group)
+}

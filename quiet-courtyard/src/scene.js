@@ -17,7 +17,7 @@ function frame(camera,site,aspect,t,detail=false,frontView=false){
     [27,-24,10,5,2.38],[39,frontView?0:8.7,frontView?0:1.5,4.93,2.6]
   ]
   const a=Math.min(3,Math.floor(t)),k=ease(0,1,t-a)
-  const [dist,yaw,alt,cy,cz]=detail?[16,-16,1,5.72,3.42]:views[a].map((v,i)=>mix(v,views[a+1][i],k))
+  const [dist,yaw,alt,cy,cz]=detail==='studio'?[28,-24,8,4.48,2.85]:detail?[16,-16,1,5.72,3.42]:views[a].map((v,i)=>mix(v,views[a+1][i],k))
   const phi=yaw*rad,theta=alt*rad
   const center=vec(halfSheet*(1-ease(.03,.88,t)),cy,cz)
   const dir=vec(Math.sin(phi)*Math.cos(theta),Math.sin(theta),Math.cos(phi)*Math.cos(theta))
@@ -39,7 +39,7 @@ function frame(camera,site,aspect,t,detail=false,frontView=false){
   const close=ease(2.52,2.99,t)*(1-ease(3.08,3.83,t))
   const base=Math.max(fit*1.05,mix(drawingFit,0,ease(0,.89,t)))
   const initial=mix(drawingFit,Math.max(fit*1.05,base),ease(.01,.62,t))
-  const ratio=detail?.167:initial*(1-(mobile?.012:.208)*close)
+  const ratio=detail==='studio'?.244:detail?.167:initial*(1-(mobile?.012:.208)*close)
   camera.aspect=aspect;camera.fov=2*Math.atan(ratio)/rad;camera.updateProjectionMatrix()
 }
 
@@ -113,7 +113,7 @@ function inkDrawing(scene,site,width,intro) {
   if(intro){
     plan.layers.forEach((canvas,i)=>passes.push(layer(canvas,i+5)))
     const stroke=new T.PlaneGeometry(1,.049).translate(.5,0,0).rotateX(-Math.PI/2)
-    const ink=new T.MeshBasicMaterial({color:0xf3c3ab})
+    const ink=new T.MeshBasicMaterial({color:0xe5cfab})
     pen=[site.l,site.r,site.r,site.l].map((x,i)=>{
       const line=new T.Mesh(stroke,ink)
       line.position.set(x,.033,i<2?-7.5:7.5)
@@ -155,3 +155,4 @@ function inkDrawing(scene,site,width,intro) {
     full.material.opacity=1-ease(.02,.66,t)
   }
 }
+
