@@ -111,7 +111,16 @@ export function createScene(canvas,{still=false,intro=false,detailView=false,fro
     frame(cam,site,aspect,t,detailView,frontView)
     renderer.render(scene,cam)
   }
-  function dispose(){free();sun.shadow.dispose();renderer.dispose()}
+  function dispose(){
+    free();sun.shadow.dispose()
+    // A later change of motion preference can reuse this canvas and GL context.
+    const gl=renderer.getContext()
+    if(!gl.isContextLost()){
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)
+    }
+    renderer.dispose()
+  }
   return {resize,show,dispose,select}
 }
 

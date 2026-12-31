@@ -1,5 +1,12 @@
 // All content is visible by default. Animate only the elements crossing into view.
-const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+// Read the browser query once, then share its change events. Reading the query
+// inside an active render loop can consume a change before the other scenes see it.
+const preference=matchMedia('(prefers-reduced-motion: reduce)')
+export const reduce=Object.assign(new EventTarget(),{matches:preference.matches})
+preference.addEventListener('change',event=>{
+  reduce.matches=event.matches
+  reduce.dispatchEvent(new Event('change'))
+})
 const pointer=matchMedia('(hover:hover) and (pointer:fine)')
 const ease='cubic-bezier(.19,.82,.21,1)'
 const running=new Map()

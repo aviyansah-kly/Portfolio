@@ -154,7 +154,8 @@ h2 em{color:#876738}
   .intro{font-size:12px}
   .lead .kicker{font-size:9px}
 }
-@media(prefers-reduced-motion:reduce){.vapour,.swifts,.fireflies{display:none}.object{display:none}}
+@media(prefers-reduced-motion:reduce){.vapour,.swifts,.fireflies{display:none}}
+.story.static~section .object{display:none}
 @media(forced-colors:active){.lead h1,.lead h1 em,.studio-text h2,.studio-text h2 em{-webkit-text-fill-color:currentColor}}
 .object::before{
   content:"";position:absolute;inset:auto 8% 1%;height:13%;border-radius:50%;filter:blur(5px);

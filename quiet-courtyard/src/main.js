@@ -1,4 +1,4 @@
-import {interactions,refresh,changeView} from './motion.js'
+import {interactions,refresh,changeView,reduce as reduced} from './motion.js'
 import {evening} from './evening.js'
 import {clamp,types} from './site.js'
 
@@ -66,7 +66,6 @@ form.addEventListener('submit',async e=>{
 const story=$('.story'),stage=$('.stage'),drawing=$('.drawing'),canvas=$('.drawing canvas')
 const timeline=$('.chapters'),chapters=$$('.chapters button')
 const intro=$('.intro'),next=$('.next-label'),skip=$('.skip')
-const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let chosen=149
 function note(i){
   const {width,parking,detail}=types[chosen]
@@ -137,15 +136,23 @@ chapters.forEach((b,i)=>{
   })
 })
 $('.explore').addEventListener('click',()=>chapter(index+1))
+// A preference change resizes both the scroll story and the miniature studies.
+// Preserve the section's screen position through that single layout change.
+function readingPosition(){
+  if(story.getBoundingClientRect().bottom>=stage.offsetHeight)return null
+  const blocks=$$('main>section[id],.sequence,#brief,footer.bar')
+  const anchor=blocks.filter(el=>el.getBoundingClientRect().top<=mast.offsetHeight+3).pop()||blocks[0]
+  const before=anchor.getBoundingClientRect().top
+  return ()=>window.scrollBy({top:anchor.getBoundingClientRect().top-before,behavior:'instant'})
+}
 function fallback(){
   stage.style.removeProperty("--night");active=false;cancelAnimationFrame(frame);frame=0;app?.dispose();app=null
-  const past=story.getBoundingClientRect().bottom<stage.offsetHeight
-  const removed=distance(),y=scrollY
+  const restore=readingPosition()
   story.classList.remove('live','boot');story.classList.add('static')
   setChapter(0);skip.firstChild.textContent='View project ';next.textContent='View project'
   const poster=$('.poster');poster.src='/plan-'+chosen+'.webp'
-  if(past&&removed>0)window.scrollTo(0,Math.max(0,y-removed))
-  else if(y>stage.offsetHeight&&!past)window.scrollTo(0,0)
+  if(restore)restore()
+  else if(scrollY>stage.offsetHeight)window.scrollTo(0,0)
   header()
 }
 function schedule(){
@@ -196,7 +203,9 @@ reduced.addEventListener('change',()=>{if(reduced.matches)fallback();else if(!ac
 async function startStory(){
   if(reduced.matches||!window.WebGL2RenderingContext){fallback();return}
   active=true;dirty=true;start=null;last=0
+  const restore=story.classList.contains('static')?readingPosition():null
   story.classList.remove('static');story.classList.add('live','boot')
+  restore?.()
   skip.firstChild.textContent='Skip animation ';next.textContent='Scroll to explore'
   try{
     const [{createScene}]=await Promise.all([import('./scene.js'),document.fonts.ready])
