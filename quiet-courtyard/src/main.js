@@ -1,3 +1,5 @@
+import {interactions,refresh,changeView} from './motion.js'
+import {evening} from './evening.js'
 import {clamp,types} from './site.js'
 
 const $=s=>document.querySelector(s)
@@ -14,7 +16,11 @@ document.addEventListener('keydown',e=>{
 })
 const mast=$('.mast'), links=$$('#menu a')
 function header(){
-  mast.classList.toggle('lined',scrollY>story.offsetHeight-stage.offsetHeight+10)
+  const past=scrollY>story.offsetHeight-stage.offsetHeight+10
+  if(mast.classList.contains('lined')!==past){
+    mast.classList.toggle('lined',past)
+    $('meta[name=theme-color]').content=past?'#12352c':'#0a2437'
+  }
   for(const a of links){
     const r=$(a.hash).getBoundingClientRect()
     if(r.top<=mast.offsetHeight+8&&r.bottom>mast.offsetHeight+8)a.setAttribute('aria-current','location')
@@ -57,7 +63,7 @@ form.addEventListener('submit',async e=>{
   }
 })
 
-const story=$('.story'),stage=$('.stage'),drawing=$('.drawing'),canvas=$('canvas')
+const story=$('.story'),stage=$('.stage'),drawing=$('.drawing'),canvas=$('.drawing canvas')
 const timeline=$('.chapters'),chapters=$$('.chapters button')
 const intro=$('.intro'),next=$('.next-label'),skip=$('.skip')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -69,7 +75,7 @@ function note(i){
     'The '+width+'-metre frontage gives the entrance its own path beside a '+(parking===2?'two-car':'single-car')+' carport.',
     'Two floors provide '+chosen+' m² of space, including three bedrooms and three bathrooms.',
     detail,
-    'Maison Veyra Type '+chosen+' residential concept.'
+    'At dusk, a lit path leads to the sheltered entrance of Type '+chosen+'.'
   ][i]
 }
 function choose(id){
@@ -85,10 +91,13 @@ function choose(id){
   $('.feature').textContent=types[id].detail
   form.elements.model.value=String(id);status.textContent='';manual.hidden=true
   intro.textContent=note(Math.max(0,index))
+  refresh(intro);refresh($('.feature'))
+  for(const img of [plan,home])img.onload=()=>changeView(img)
+  if(!active)poster.onload=()=>changeView(poster)
   canvas.setAttribute('aria-label',title+'. '+intro.textContent)
   if(app&&active){
     drawIntro=false
-    try{app.select(id);dirty=true;schedule()}catch(err){console.warn('Using the still views.',err);fallback()}
+    try{app.select(id);dirty=true;schedule();changeView(canvas)}catch(err){console.warn('Using the still views.',err);fallback()}
   }
 }
 for(const b of $$('[data-type]'))b.addEventListener('click',()=>choose(Number(b.dataset.type)))
@@ -98,6 +107,7 @@ let index=-1,app,frame=0,active=true,inView=true,dirty=true,start=null
 let drawIntro=true,progress=0,goal=0,last=0
 function setChapter(i){
   if(index===i)return
+  if(index!==-1)refresh(intro)
   index=i;story.dataset.chapter=i
   chapters.forEach((b,n)=>n===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))
   intro.textContent=note(i)
@@ -108,6 +118,7 @@ function setProgress(t) {
   const a=chapters[Math.min(3,Math.floor(t))],b=a.nextElementSibling
   const x=el=>el.offsetLeft+parseFloat(getComputedStyle(el,'::before').left)+4.5
   const end=x(a)+(x(b)-x(a))*(t%1||Number(t===4))
+  timeline.style.setProperty('--trail',Math.max(0,timeline.clientWidth-x(chapters[4]))+'px')
   const beginning=parseFloat(getComputedStyle(timeline,'::before').left)||0
   timeline.style.setProperty('--progress',Math.max(0,end-beginning)+'px')
 }
@@ -127,7 +138,7 @@ chapters.forEach((b,i)=>{
 })
 $('.explore').addEventListener('click',()=>chapter(index+1))
 function fallback(){
-  active=false;cancelAnimationFrame(frame);frame=0;app?.dispose();app=null
+  stage.style.removeProperty("--night");active=false;cancelAnimationFrame(frame);frame=0;app?.dispose();app=null
   const past=story.getBoundingClientRect().bottom<stage.offsetHeight
   const removed=distance(),y=scrollY
   story.classList.remove('live','boot');story.classList.add('static')
@@ -157,6 +168,7 @@ function update(now){
   const pen=drawIntro?clamp(.08+(now-start)/1930):1
   if(pen===1)drawIntro=false
   setChapter(Math.min(4,Math.floor(progress+.5)));setProgress(progress)
+  stage.style.setProperty('--night',clamp((progress-.1)/.92))
   try{app.show(progress,pen)}catch(err){console.warn('Using the still views.',err);fallback();return}
   story.classList.remove('boot')
   if(progress!==goal||pen<1)schedule()
@@ -196,20 +208,7 @@ async function startStory(){
   }catch(err){console.warn('Using the still views.',err);fallback()}
 }
 header()
+interactions()
+evening(reduced)
 startStory()
 
-// Progressive section transitions. Content is never hidden while waiting for JS.
-if (!reduced.matches && 'IntersectionObserver' in window && Element.prototype.animate) {
-  const observed = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue
-      observed.unobserve(entry.target)
-      if (reduced.matches || entry.target.getBoundingClientRect().top < 0 || entry.target.contains(document.activeElement)) continue
-      entry.target.animate([
-        {transform:'translateY(18px)',opacity:.64},
-        {transform:'translateY(0)',opacity:1}
-      ], {duration:620,easing:'cubic-bezier(.2,.75,.25,1)'})
-    }
-  }, {threshold:.13})
-  for (const group of $$('.opening,.compare,.spread,.process-grid,.studio-text,.ask,.view')) observed.observe(group)
-}

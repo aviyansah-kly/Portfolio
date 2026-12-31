@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Maison Veyra · LANTAI Studio</title>
   <meta name="description" content="Explore three two-storey residence concepts by LANTAI Studio. Compare Types 98, 130 and 149 from drawing to street view.">
-  <meta name="theme-color" content="#12352c">
+  <meta name="theme-color" content="#0a2437">
   <meta property="og:title" content="Maison Veyra">
   <meta property="og:description" content="Three residential studies. Follow each home from the first line to its finished form.">
   <meta property="og:type" content="website">
@@ -17,10 +17,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="/mark.svg">
   <link rel="canonical" href="https://quiet-courtyard.avi-yansah.workers.dev/">
-  <link rel="preload" href="/fonts/instrument-serif-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/blue-hour.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="/src/type.css">
   <link rel="stylesheet" href="/src/site.css">
+  <link rel="stylesheet" href="/src/motion.css">
+  <link rel="stylesheet" href="/src/evening.css">
   <script type="module" src="/src/main.js"></script>
 </head>
 <body id="top">
@@ -32,7 +33,7 @@
   <a class="bypass" href="#project">Skip to project</a>
   <header class="mast">
     <div class="wrap bar">
-      <a href="#top" aria-label="Maison Veyra home" class="brand"><img src="/mark.svg" alt="" width="51" height="51"><strong>Maison Veyra</strong></a>
+      <a href="#top" aria-label="LANTAI Studio home" class="brand"><img src="/mark.svg" alt="" width="51" height="51"><strong>LANTAI Studio</strong></a>
       <nav id="menu" aria-label="Main">
         <a href="#project">Project</a>
         <a href="#process">Process</a>
@@ -45,10 +46,15 @@
   <main>
     <section class="story" aria-label="Maison Veyra" data-chapter="0">
       <div class="stage">
+        <div class="horizon" aria-hidden="true">
+          <div class="vapour"></div><div class="veil"></div>
+          <div class="swifts"></div><div class="fireflies"></div>
+        </div>
         <div class="canvas-wrap">
           <div class="lead">
-            <p class="kicker">The residences / LANTAI Studio</p>
-            <h1>A quieter<br><em>kind of grand.</em></h1>
+            <p class="kicker">The residences</p>
+            <div class="filigree" aria-hidden="true"><i></i></div>
+            <h1>Maison <br><em>Veyra</em></h1>
             <p class="intro">Two storeys, three bedrooms and a dedicated laundry room on an 8 × 15 m plot.</p>
             <div class="types" role="group" aria-label="Choose a Maison Veyra house type">
               <button type="button" data-type="98" aria-pressed="false">Type 98</button>
@@ -79,11 +85,11 @@
         <div class="opening">
           <div>
             <p class="kicker">Project &nbsp; / &nbsp; The residences</p>
-            <h2>Maison Veyra</h2>
+            <h2>Three<br><em>frontages.</em></h2>
           </div>
-          <p>Three residential concepts with different street frontages. Each studies two floors, three bedrooms, three bathrooms, a kitchen and a separate space for laundry.</p>
+          <p>The three Maison Veyra homes share a 15-metre plot depth. Each has three bedrooms, three bathrooms and a separate laundry. Where they differ is in the space between the street and your front door.</p>
         </div>
-        <div class="compare" role="group" aria-label="Compare Maison Veyra homes">
+        <div class="compare" role="group" aria-label="Compare LANTAI Studio homes">
           <span class="compare-label"><span>House type</span><span>Floor area</span><span>Plot</span><span>Carport</span></span>
           <button data-type="98" type="button" aria-pressed="false"><span>Type 98</span><span>98 m²</span><span>6 × 15 m <small>90 m²</small></span><span>1 car</span></button>
           <button data-type="130" type="button" aria-pressed="false"><span>Type 130</span><span>130 m²</span><span>7 × 15 m <small>105 m²</small></span><span>1 car</span></button>
@@ -101,15 +107,19 @@
         </div>
         <div class="description">
           <p class="feature" aria-live="polite">An arched entrance, a Juliet balcony and a covered space for two cars.</p>
-          <div><p>Illustrative plans and dimensions for a residential concept. Not construction drawings or a property listing.</p></div>
+          <div><p>These plans illustrate how we would arrange each home. Select a type to compare the entrance, garden and parking, or enlarge a drawing to see the details.</p>
+          <a class="process-link" href="#process">Explore our process <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a></div>
         </div>
       </div>
     </section>
-    <section id="process" class="block process">
+    <section id="process" class="block process" tabindex="-1">
       <div class="wrap">
         <p class="kicker">Process</p>
         <div class="process-grid">
-          <h2>From line<br><em>to living.</em></h2>
+          <div class="study">
+            <h2>From line<br><em>to living.</em></h2>
+            <div class="object portal" aria-hidden="true"></div>
+          </div>
           <div class="sequence">
             <details open name="method"><summary><span>01</span>The plot</summary><p>All three plots are 15 metres deep. We begin with the street frontage, where an extra metre changes the balance between the entrance, garden and carport.</p></details>
             <details name="method"><summary><span>02</span>Rooms and routines</summary><p>We trace the route from the front door to the living space, then upstairs to the bedrooms. A dedicated laundry area keeps washing and drying away from the main rooms.</p></details>
@@ -119,23 +129,25 @@
         </div>
       </div>
     </section>
-    <section id="studio" class="studio">
-      <div class="view">
-        <img src="/studio-veyra.webp" loading="lazy" alt="A street-side architectural render of the Maison Veyra house, with an arched entrance and a slate roof.">
-      </div>
+    <section id="studio" class="studio" tabindex="-1">
+      <button type="button" class="view" data-image="garden" aria-label="Enlarge the evening view of Type 149">
+        <img src="/studio-veyra.webp" width="1448" height="1086" loading="lazy" decoding="async" alt="Maison Veyra Type 149 at dusk. A lit stone path runs through the garden to a timber front door under the arch.">
+        <span class="ring"><svg aria-hidden="true"><use href="#expand"/></svg></span>
+      </button>
       <div class="studio-text">
         <p class="kicker">Independent architectural study</p>
-        <h2>LANTAI Studio</h2>
-        <p>We study houses from the scale of a street down to the depth of a window. For Maison Veyra, we looked at the way three different frontages make room for a sheltered entrance, a carport and a small garden.</p>
+        <h2>LANTAI <em>Studio</em></h2>
+        <p>We start with the short walk from the street to your door. At Maison Veyra, a line of low garden lights leads to a sheltered step. The entrance sits back from the drive, giving you a dry place to pause and find your keys.</p>
         <a class="talk" href="#inquire">Discuss your project. <svg class="ne" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
     </section>
-    <section id="inquire" class="block">
+    <section id="inquire" class="block" tabindex="-1">
       <div class="wrap ask">
         <div>
           <p class="kicker">Inquire</p>
           <h2>Discuss your<br><em>project.</em></h2>
           <p>Start with the Maison Veyra type you like. Copy your brief into your own message when you’re ready. Nothing is sent from this page.</p>
+          <div class="object key" aria-hidden="true"></div>
         </div>
         <form id="brief">
           <label>House type<select name="model" aria-label="Maison Veyra house type"><option value="98">Maison Veyra Type 98</option><option value="130">Maison Veyra Type 130</option><option value="149" selected>Maison Veyra Type 149</option></select></label>
@@ -151,7 +163,7 @@
     </section>
   </main>
   <footer class="wrap bar">
-    <a href="#top" aria-label="Maison Veyra home" class="brand"><img src="/mark.svg" alt="" width="51" height="51"><strong>Maison Veyra</strong></a>
+    <a href="#top" aria-label="LANTAI Studio home" class="brand"><img src="/mark.svg" alt="" width="51" height="51"><strong>LANTAI Studio</strong></a>
     <a href="#top">Back to top <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></a>
   </footer>
   <dialog aria-label="Maison Veyra design study"><form method="dialog"><button class="ring" aria-label="Close view">×</button></form><img alt=""></dialog>

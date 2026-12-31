@@ -4,7 +4,7 @@ import {createServer} from 'vite'
 const server=await createServer({server:{host:'127.0.0.1',port:5192},logLevel:'error'})
 await server.listen()
 const browser=await launch()
-const files=[149,130,98].flatMap(id=>['plan-'+id,'home-'+id]).concat('studio-veyra','maison-veyra')
+const files=[149,130,98].flatMap(id=>['plan-'+id,'home-'+id]).concat('maison-veyra')
 try{
   const page=await browser.newPage()
   page.on('console',m=>m.type()==='error'&&console.error(m.text()))
@@ -22,35 +22,33 @@ try{
       }
       const {createScene}=await import('/src/scene.js')
       const canvas=document.createElement('canvas')
-      const og=mode==='maison-veyra',detail=mode==='studio-veyra'
-      const w=og?1080:detail?1600:1152,h=og?1080:detail?1160:1344
-      const app=createScene(canvas,{still:true,detailView:detail?'studio':false,frontView:false,id})
+      const og=mode==='maison-veyra'
+      const w=og?1080:1152,h=og?1080:1344
+      const app=createScene(canvas,{still:true,frontView:false,id})
       app.resize(w,h);app.show(4)
-      if(detail){
-        const plate=document.createElement('canvas');plate.width=w;plate.height=h
-        const ctx=plate.getContext('2d')
-        const sky=ctx.createLinearGradient(0,0,0,h)
-        sky.addColorStop(0,'#cbdace');sky.addColorStop(.65,'#ece5d1');sky.addColorStop(1,'#c8c8b0')
-        ctx.fillStyle=sky;ctx.fillRect(0,0,w,h)
-        ctx.drawImage(canvas,0,0)
-        app.dispose();return plate.toDataURL('image/webp',.89)
-      }
       if(!og){
         const src=canvas.toDataURL('image/webp',.926)
         app.dispose();return src
       }
       const el=document.createElement('canvas');el.width=1600;el.height=840
       const ctx=el.getContext('2d')
-      ctx.fillStyle='#12352c';ctx.fillRect(0,0,1600,840)
-      ctx.drawImage(canvas,755,9,816,816)
-      ctx.fillStyle='#e5cfab';ctx.font='550 29px "Inter Tight"'
-      ctx.letterSpacing='5px';ctx.fillText('LANTAI STUDIO',89,185)
-      ctx.letterSpacing='-4px';ctx.font='500 109px "Inter Tight"'
-      ctx.fillStyle='#fbf4ea';ctx.fillText('Maison Veyra',81,396)
-      ctx.fillStyle='#e5cfab';ctx.font='400 52px "Inter Tight"';ctx.letterSpacing='-1.5px'
-      ctx.fillText('A quieter kind',87,502);ctx.fillText('of grand.',87,564)
-      ctx.letterSpacing='.5px';ctx.font='500 27px "Inter Tight"'
-      ctx.fillText('RESIDENTIAL DESIGN',89,707)
+      await document.fonts.load('530 156px "Cinzel"')
+      const sky=new Image();sky.src='/blue-hour.webp';await sky.decode()
+      ctx.drawImage(sky,0,0,1600,840)
+      const veil=ctx.createLinearGradient(0,0,1600,310)
+      veil.addColorStop(0,'#06242ce6');veil.addColorStop(.56,'#0c20355e');veil.addColorStop(1,'#0a1f350a')
+      ctx.fillStyle=veil;ctx.fillRect(0,0,1600,840)
+      ctx.drawImage(canvas,772,18,804,804)
+      ctx.fillStyle='#f6e4c3';ctx.font='550 29px "Inter Tight"'
+      ctx.letterSpacing='5px';ctx.fillText('LANTAI STUDIO',90,164)
+      ctx.letterSpacing='-5px';ctx.font='530 158px "Cinzel"'
+      for(const [t,y] of [['MAISON',391],['VEYRA',543]]){
+        const gold=ctx.createLinearGradient(0,y-110,0,y)
+        gold.addColorStop(0,'#fff7df');gold.addColorStop(.76,'#e1ba84');gold.addColorStop(1,'#f9dca8')
+        ctx.fillStyle=gold;ctx.fillText(t,83,y)
+      }
+      ctx.letterSpacing='4px';ctx.font='500 26px "Inter Tight"'
+      ctx.fillStyle='#fff4dc';ctx.fillText('THE RESIDENCES',92,679)
       app.dispose();return el.toDataURL('image/jpeg',.93)
     },mode)
     const file='public/'+mode+(mode==='maison-veyra'?'.jpg':'.webp')

@@ -59,7 +59,20 @@ export function createScene(canvas,{still=false,intro=false,detailView=false,fro
   const sky=new T.DirectionalLight(0xddeeff,.65)
   sky.position.set(9,6,-12)
   scene.add(sun,ambient,sky)
-  let site,build,grow,plate,aspect=1,model
+  let site,build,grow,plate,aspect=1,model,lamps
+  function eveningLights(){
+    const lamps=[]
+    function lamp(x,y,z,power,reach){
+      const light=new T.PointLight(0xffb456,0,reach,1.8)
+      light.position.set(x,y,z)
+      model.add(light);lamps.push([light,power])
+    }
+    lamp(site.access.x,2.79,site.front+.94,5.8,3.7)
+    lamp((site.port+site.r)/2,2.83,site.front+1.23,7,4.8)
+    for(const [x,w,y] of site.windows)lamp(x-w*.24,y+.28,site.front-.25,3,1.75)
+    lamp(site.access.x+.5,.57,5.64,1.6,1.84)
+    return turn=>{for(const [light,power] of lamps)light.intensity=turn*power}
+  }
   function free(){
     if(!model)return
     const disposed=new Set()
@@ -73,7 +86,7 @@ export function createScene(canvas,{still=false,intro=false,detailView=false,fro
   function select(number,animate=false){
     free();model=new T.Group();scene.add(model)
     site=layout(number)
-    build=house(model,site);grow=garden(model,site,small)
+    build=house(model,site);grow=garden(model,site,small);lamps=eveningLights()
     plate=still?null:inkDrawing(model,site,small?1296:2184,animate)
   }
   select(id,intro)
@@ -88,8 +101,12 @@ export function createScene(canvas,{still=false,intro=false,detailView=false,fro
     const warm=ease(2,4,t)
     sun.position.set(-16,25-warm*9,17+warm*5)
     sun.color.set(0xfffaf4).lerp(new T.Color(0xffe9d1),warm)
-    sun.intensity=2.57+warm*.32
-    ambient.intensity=1.76+warm*.15
+    const dusk=ease(3.06,3.94,t)
+    lamps(dusk)
+    sun.intensity=2.57+warm*.32-dusk*1.38
+    ambient.intensity=1.76+warm*.15-dusk*.53
+    ambient.color.set(0xfff9ff).lerp(new T.Color(0xa8c3f1),dusk)
+    sky.intensity=.65+dusk*.49
     sun.castShadow=t>.15
     frame(cam,site,aspect,t,detailView,frontView)
     renderer.render(scene,cam)

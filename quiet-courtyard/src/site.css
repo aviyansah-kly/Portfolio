@@ -7,10 +7,6 @@
 }
 *{box-sizing:border-box}
 body,h1,h2,h3,p,figure{margin:0}
-body::after{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.051;mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23g)' opacity='.94' d='M0 0h180v180H0z'/%3E%3C/svg%3E")
-}
 ::selection{background:#e5b79c;color:#2b261c}
 a,button{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;border:0;background:none;color:inherit;padding:0;border-radius:0}
@@ -34,7 +30,7 @@ button,input,textarea{font:inherit;border:0;background:none;color:inherit;paddin
 #menu a::after,.talk::before{content:"";position:absolute;bottom:6px;left:0;right:0;height:1px;background:currentColor;transform:scaleX(0);transition:transform .26s;transform-origin:left}
 #menu a:is(:hover,[aria-current])::after,.talk:hover:before{transform:scaleX(1)}
 .inquiry{gap:18px;border:1px solid #e5cfaba3;color:var(--foil);border-radius:40px;padding:10px 17px 10px 21px;margin-left:clamp(36px,4.8vw,91px);transition:background .2s,color .2s}
-.inquiry:hover,.ring:hover,.explore:hover .ring{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
 .menu-toggle{display:none}
 .story{height:100svh}
 .story.live{height:610svh}
@@ -89,9 +85,9 @@ h2{margin-top:.38em}
 .spread{gap:1.55vw}
 figure button{display:block;width:100%;position:relative;overflow:hidden;background:var(--paper);aspect-ratio:1.38;cursor:zoom-in}
 figure img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .7s}
-figure button:hover img{transform:scale(1.035)}
+
 figure .ring{position:absolute;right:14px;bottom:14px;width:38px;height:38px;background:var(--paper)}
-figure .ring:hover{background:var(--ink)}
+
 figcaption{margin-top:14px;letter-spacing:-.01em;font-size:14px}
 .compare{margin-bottom:clamp(35px,4.4vw,78px);border-top:1px solid var(--line)}
 .compare>span,.compare button{display:grid;grid-template-columns:1.14fr 1fr 1.44fr .72fr .17fr;align-items:center;text-align:left;padding:22px 2%;width:100%;border-bottom:1px solid var(--line)}
@@ -108,8 +104,8 @@ figcaption{margin-top:14px;letter-spacing:-.01em;font-size:14px}
 .description{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:clamp(42px,6vw,113px)}
 .feature{font-size:clamp(24px,2.43vw,52px);line-height:1.21;letter-spacing:-.032em;max-width:26ch}
 .description>div p{color:var(--quiet);max-width:46ch;font-size:clamp(16px,1.27vw,24px);line-height:1.56}
-.official{display:inline-flex;align-items:center;gap:16px;color:var(--clay);font-weight:550;padding-bottom:6px;border-bottom:1px solid var(--clay);margin-top:20px}
-.official:hover{color:var(--ink)}
+.process-link{display:inline-flex;align-items:center;gap:16px;color:var(--clay);font-weight:550;padding-bottom:6px;border-bottom:1px solid var(--clay);margin-top:20px}
+.process-link:hover{color:var(--ink)}
 select{font:inherit;color:var(--ink);background:transparent;border-radius:0}
 footer.bar{max-width:none}
 dialog:has(img[src*="plan"]){background:var(--wine)}
@@ -125,7 +121,7 @@ summary{display:flex;align-items:center;cursor:pointer;list-style:none;padding:2
 summary::-webkit-details-marker{display:none}
 summary span{font:500 13px "Inter Tight",sans-serif;min-width:52px;color:var(--clay);letter-spacing:0}
 summary::after{content:"+";margin-left:auto;font:300 31px "Inter Tight",sans-serif;line-height:1}
-details[open] summary::after{content:"−"}
+details[open] summary::after{transform:rotate(45deg)}
 details p{margin:0 0 29px 52px}
 .studio{display:grid;grid-template-columns:54% 46%;color:var(--paper);background:var(--wine)}
 .view{overflow:hidden;display:grid;place-items:center;background:#d5ddd0;position:relative}
@@ -145,7 +141,7 @@ select,input,textarea{font-weight:400;width:100%;display:block;border:0;border-b
 select:focus,input:focus,textarea:focus{border-color:var(--clay);outline:none}
 input::placeholder,textarea::placeholder{color:#787665}
 .copy{background:var(--ink);color:var(--paper);border-radius:55px;gap:24px;padding:16px 26px;font-weight:500;transition:background .2s}
-.copy:hover{background:var(--clay)}
+
 #brief .status{font-size:15px;min-height:1.5em;color:var(--clay);margin:18px 0 0}
 [hidden]{display:none!important}
 footer.bar{height:auto;padding-block:40px;border-top:1px solid var(--line)}
@@ -221,7 +217,7 @@ html:has(dialog[open]){overflow:hidden}
   .talk{margin-top:36px;font-size:16px}
   .ask{gap:42px}.copy{width:100%;justify-content:center}
   dialog{width:97vw;max-width:97vw}
-  dialog img{width:auto;min-width:100%;height:72svh;max-width:none}
+  dialog:has(img[src*="plan"]) img{width:auto;min-width:100%;height:72svh;max-width:none}
   dialog .ring{position:fixed;top:5svh;right:5vw}
   footer.bar{font-size:12px;padding-block:30px}footer .brand{font-size:15px}
 }
@@ -267,24 +263,9 @@ html:has(dialog[open]){overflow:hidden}
   .drawing{height:40svh}
 }
 
-/* Architectural spread and small, directional control feedback. */
-.view { min-height:440px; background:#d5ded2 }
-.view img { object-position:50% 58% }
-@media(max-width:760px),(max-aspect-ratio:4/5){ .view { min-height:0; aspect-ratio:1.22 } }
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
-  :is(.inquiry,.copy,.explore .ring,.types button,.compare button .ring,[data-image] .ring){transition:transform .32s cubic-bezier(.2,.75,.25,1),background-color .26s,color .26s,box-shadow .32s}
-  :is(.inquiry,.copy,.types button):hover,.explore:hover .ring,[data-image]:hover .ring{ transform:translateY(-3px) }
-  :is(.inquiry,.copy):hover{box-shadow:0 9px 19px #0e251b28}
-  :is(.inquiry,.copy,.talk,.skip) svg{transition:translate .32s cubic-bezier(.2,.75,.25,1)}
-  :is(.inquiry,.copy,.talk):hover svg{translate:3px -3px}
-  .skip:hover svg{translate:0 4px}
-  .view img{transition:scale 1s cubic-bezier(.2,.75,.25,1)}
-  .view:hover img{scale:1.035}
-}
-
 /* Editorial titles, with the existing sans kept for controls and reading. */
 :root{
-  --display:"Instrument Serif",Georgia,serif;
+  --display:"Cinzel",Georgia,serif;
   --safe-top:env(safe-area-inset-top,0px);
   --safe-bottom:env(safe-area-inset-bottom,0px);
   background:var(--wine);

@@ -1,0 +1,116 @@
+:root{
+  --sweep:cubic-bezier(.21,.84,.28,1);
+  --lift:cubic-bezier(.23,.94,.31,1);
+}
+.types{--inset:4px;--slot:calc((100% - var(--inset)*2 - 4px)/3);--selected:2}
+.types:has([data-type="98"][aria-pressed="true"]){--selected:0}
+.types:has([data-type="130"][aria-pressed="true"]){--selected:1}
+.types::before{
+  content:"";position:absolute;inset-block:var(--inset);left:var(--inset);width:var(--slot);
+  background:var(--foil);border-radius:32px;z-index:-1;
+  transform:translateX(calc(var(--selected)*(100% + 2px)));transition:transform .52s var(--sweep);
+}
+.types button{min-width:0;padding-inline:clamp(15px,1.4vw,33px);white-space:nowrap}
+@media(max-width:760px),(max-aspect-ratio:4/5){.types{--inset:3px}.types button{padding-inline:min(4.15vw,30px)}}
+@media(max-height:660px) and (orientation:landscape){.types button{padding-inline:10px}}
+.inquiry,.copy,.ring,.compare button,.types button{
+  position:relative;isolation:isolate;overflow:hidden;
+}
+.view .ring,figure .ring{position:absolute;z-index:1}
+.view .ring{
+  background:var(--wine);color:var(--pale);border-color:var(--foil);
+  width:48px;height:48px;right:clamp(15px,1.8vw,34px);bottom:clamp(15px,1.8vw,34px)
+}
+.inquiry::before,.copy::before,.explore .ring::before,.types button::before{
+  content:"";position:absolute;inset:-1px;background:var(--foil);pointer-events:none;z-index:-1;
+  clip-path:circle(0 at var(--from-x,50%) var(--from-y,100%));transition:clip-path .54s var(--sweep)
+}
+.inquiry,.copy,.explore .ring{transition:color .3s,border-color .3s,transform .55s var(--lift)}
+.types button::before{background:#e4f3d928}
+.compare button::before{
+  content:"";position:absolute;inset:0;z-index:-1;background:#e2e8dc;transform:scaleX(0);
+  transform-origin:var(--from-edge,left) center;transition:transform .58s var(--sweep)
+}
+.compare button::after,.chapters button::before{transition:transform .35s var(--lift),background .4s,box-shadow .36s}
+.compare button span,.types button,.compare button{transition:transform .49s var(--sweep),color .3s,background .38s}
+.chapters button::before{transition:transform .35s var(--lift),background .4s,box-shadow .36s}
+figure button img,.view img{transition:transform 1.05s var(--lift)}
+figure .ring,.view .ring,.brand img,.brand strong,summary,.next-label{
+  transition:color .3s,background .35s,transform .55s var(--sweep)
+}
+summary::after{transition:transform .48s var(--sweep)}
+details{interpolate-size:allow-keywords}
+@supports (interpolate-size:allow-keywords){
+  details::details-content{
+    height:0;overflow:clip;transition:height .55s var(--sweep),content-visibility .55s allow-discrete
+  }
+  details[open]::details-content{height:auto}
+}
+#brief input,#brief textarea,#brief select{
+  background-image:linear-gradient(var(--wine),var(--wine));background-size:0 1.5px;
+  background-position:left bottom;background-repeat:no-repeat;transition:background-size .48s var(--lift),border-color .38s
+}
+#brief :is(input,textarea,select):focus{border-color:transparent;background-size:100% 1.5px}
+#brief select{cursor:pointer}
+#menu a::after,.talk::before,.process-link::before{transition:transform .52s var(--sweep);transform-origin:right}
+#menu a:is(:hover,[aria-current])::after,.talk:hover::before,.process-link:hover::before{transform-origin:left}
+:is(.inquiry,.copy,.explore,.types button,.talk,.process-link,.skip,footer a,.compare button):active{transform:scale(.974)}
+@media(hover:hover) and (pointer:fine){
+  .inquiry:hover,.copy:hover,.explore:hover .ring{color:var(--wine);border-color:var(--foil)}
+  .inquiry:hover::before,.copy:hover::before,.explore:hover .ring::before,
+  .types button:hover:not([aria-pressed=true])::before{clip-path:circle(153% at var(--from-x,50%) var(--from-y,100%))}
+  .compare button:hover:not([aria-pressed=true])::before{transform:scaleX(1)}
+  .compare button:hover span:first-child{transform:translateX(.4em)}
+  .compare button:hover::after,.chapters button:hover::before{transform:scale(1.22)}
+  .explore:hover .next-label{transform:translateX(6px)}
+  .brand:hover img{transform:translateY(-3px) scale(1.065)}
+  .brand:hover strong{transform:translateX(4px)}
+  .brand:hover{color:#faf2db}
+  [data-image]:hover img{transform:scale(1.045)}
+  [data-image]:hover .ring{background:var(--foil);color:var(--wine);transform:scale(1.09)}
+  summary:hover{color:var(--clay);transform:translateX(.16em)}
+  dialog .ring:hover{transform:rotate(90deg)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .process::before{
+    content:"";position:absolute;inset:0 0 auto;height:1px;background:#234c3c52;transform-origin:left
+  }
+  @supports (animation-timeline:view()){
+    .process::before{animation:rule linear both;animation-timeline:view();animation-range:entry 0% cover 53%}
+    .stage .canvas-wrap{animation:retreat linear both;animation-timeline:view();animation-range:exit 0% exit 90%}
+  }
+  dialog[open]{animation:liftIn .48s var(--lift)}
+  dialog[open]::backdrop{animation:shade .38s ease-out}
+  details[open] p,.manual:not([hidden]),.status:not(:empty){animation:liftIn .52s var(--sweep)}
+  #menu.open a{animation:liftIn .5s var(--lift) backwards}
+  #menu.open a:nth-child(2){animation-delay:.06s}
+  #menu.open a:nth-child(3){animation-delay:.12s}
+  ::view-transition-group(root){animation-duration:.58s}
+  ::view-transition-old(root){animation:oldPage .61s var(--sweep) both}
+  ::view-transition-new(root){animation:openPage .62s cubic-bezier(.62,.02,.16,1) both;mix-blend-mode:normal}
+  .going-up::view-transition-new(root){animation-name:openAbove}
+  .mast{view-transition-name:mast}
+  ::view-transition-group(mast){z-index:5}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :is(.talk,.inquiry,.skip,.explore,.process-link,footer a):hover svg{animation:passArrow .62s var(--sweep)}
+  .copy:hover svg{animation:liftIcon .6s var(--sweep)}
+}
+@keyframes rule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes retreat{from{scale:1;opacity:1}to{scale:.935;opacity:.27}}
+@keyframes shade{from{opacity:0}}
+@keyframes oldPage{to{opacity:.57;scale:.965}}
+@keyframes openPage{from{clip-path:inset(100% 0 0);translate:0 35px}to{clip-path:inset(0);translate:0 0}}
+@keyframes openAbove{from{clip-path:inset(0 0 100%);translate:0 -35px}to{clip-path:inset(0);translate:0 0}}
+@keyframes liftIn{from{opacity:0;translate:0 15px}}
+@keyframes liftIcon{0%,100%{translate:0}42%{translate:0 -4px;rotate:-10deg}}
+@keyframes passArrow{
+  0%,100%{translate:0;opacity:1}
+  36%{translate:var(--x,7px) var(--y,-7px);opacity:0}
+  37%{translate:calc(var(--x,7px) * -1) calc(var(--y,-7px) * -1);opacity:0}
+}
+.down{--x:0px;--y:8px}.up{--x:0px;--y:-8px}
+@media(prefers-reduced-motion:reduce){
+  .types::before{transition:none}
+  .boot .poster{opacity:1}
+}

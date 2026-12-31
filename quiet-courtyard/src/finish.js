@@ -66,7 +66,7 @@ export function workshop(scene) {
     const map=kind?(textures[kind]??=surface(kind)):null
     const opt={vertexColors:true,map,color}
     const mat=key==='glass'?new T.MeshBasicMaterial({color,transparent:true,opacity:.10,depthWrite:false}):
-      new T.MeshLambertMaterial({...opt,emissive:key==='glow'?0xffc57a:key==='hearth'?0x9b4d17:key==='room'?0x302117:key==='roomTextile'?0x222820:key==='roomArt'?0x371e18:key==='roomLamp'?0xd99247:0x000000})
+      new T.MeshLambertMaterial({...opt,emissive:key==='glow'?0xffc57a:key==='hearth'?0x9b4d17:key==='room'?0x75451e:key==='linen'?0x70401a:key==='roomTextile'?0x222820:key==='roomArt'?0x371e18:key==='roomLamp'?0xd99247:0x000000})
     mat.userData={target:new T.Color(color),base:new T.Color(key==='frame'||key==='bronze'?'#766956':key==='roof'||key==='seam'?'#bcb09a':key==='basalt'?'#a8856f':key==='paver'?'#b1a28d':'#eadfcc')}
     finishes.set(key,mat)
     return mat

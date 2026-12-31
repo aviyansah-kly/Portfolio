@@ -32,7 +32,7 @@ async function open(width,mode='normal'){
   const live=mode==='normal'
   await p.waitForSelector(live?'.story.live:not(.boot)':'.story.static')
   await p.evaluate(()=>document.fonts.ready)
-  assert(await p.evaluate(()=>document.fonts.check('60px "Inter Tight"') && document.documentElement.scrollWidth<=window.innerWidth))
+  assert(await p.evaluate(()=>document.fonts.check('60px "Cinzel"') && document.fonts.check('60px "Inter Tight"') && document.documentElement.scrollWidth<=window.innerWidth))
   log(width,mode,res.status(),await p.title())
   return p
 }
@@ -82,7 +82,7 @@ async function walkthrough(width){
     if(width===390){
       const heading=await p.locator('h1').boundingBox()
       assert(heading.y+heading.height<box.y)
-      assert(await p.evaluate(()=>document.querySelector('canvas').width<=document.querySelector('.drawing').clientWidth*1.5+1))
+      assert(await p.evaluate(()=>document.querySelector('.drawing canvas').width<=document.querySelector('.drawing').clientWidth*1.5+1))
     }
     await p.screenshot({path:folder+'/Maison Veyra-'+label+'-'+width+'.jpg',quality:95,scale:'css'})
     log(width,label,'OK')
@@ -135,7 +135,7 @@ async function walkthrough(width){
 async function fallback(width,mode){
   const p=await open(width,mode)
   assert(await p.locator('.poster').isVisible())
-  assert(!(await p.locator('canvas').isVisible()))
+  assert(!(await p.locator('.drawing canvas').isVisible()))
   await p.locator('.poster').evaluate(img=>img.decode())
   await p.locator('.types [data-type="98"]').click()
   assert.equal(await p.locator('.poster').getAttribute('src'),'/plan-98.webp')

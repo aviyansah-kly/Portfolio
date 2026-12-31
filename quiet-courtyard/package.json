@@ -8,9 +8,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "render": "node tools/render.mjs",
-    "test": "node tools/test.mjs"
+    "test": "node tools/test.mjs",
+    "test:motion": "node tools/motion-test.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/cinzel": "6.0.1",
     "@fontsource-variable/inter-tight": "6.0.2",
     "three": "0.180.0"
   },

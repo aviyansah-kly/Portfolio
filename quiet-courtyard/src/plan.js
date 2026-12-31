@@ -7,7 +7,7 @@ export function drawPlan(site,width=1944,animate=false){
   const sheet=[(w+2.78)*2,18.1],u=width/sheet[0],height=Math.round(sheet[1]*u)
   const paper=()=>{const el=document.createElement('canvas');el.width=width;el.height=height;return el}
   const dest=paper(),ink=dest.getContext('2d'),layers=[],rand=randomStream(617)
-  const cream='#ffeacc',rose='#e7cda3',thin='#dfc89fa8',faint='#e5d7bb6e',wash='#ffe2c70d',deep='#14372e',tau=Math.PI*2
+  const cream='#ffeacc',rose='#e7cda3',thin='#dfc89fa8',faint='#e5d7bb6e',wash='#ffe2c70d',deep='#112b3ec9',tau=Math.PI*2
   const large=id===149,small=id===98
   let c
   function pass(){
@@ -70,7 +70,7 @@ export function drawPlan(site,width=1944,animate=false){
   }
   pass()
   rect(l,b,r,f,wash,null)
-  for(const [x,z,X,Z] of lines)rect(x-.068,z-.068,X+.068,Z+.068,'#ebbaa2c0',cream,.022)
+  for(const [x,z,X,Z] of lines)rect(x-.068,z-.068,X+.068,Z+.068,'#f6d9adc0',cream,.022)
   for(const [x,z] of posts)rect(x-.103,z-.103,x+.103,z+.103,cream,null)
   // The front door, landing and stair run.
   const {x:doorX,doorWidth,pathWidth,landingEnd,stepDepth,steps,pathStart}=access
@@ -110,7 +110,7 @@ export function drawPlan(site,width=1944,animate=false){
   for(let i=0;i<parking;i++){
     const x=port+(i+.5)*(r-port)/parking,h=Math.min(1.09,(r-port)/parking*.367)
     c.save();c.translate(x,5.04)
-    c.beginPath();c.roundRect(-h,-1.963,h*2,3.926,.281);c.fillStyle='#21483a';c.fill();c.strokeStyle=rose;c.lineWidth=.026;c.stroke()
+    c.beginPath();c.roundRect(-h,-1.963,h*2,3.926,.281);c.fillStyle='#173342c1';c.fill();c.strokeStyle=rose;c.lineWidth=.026;c.stroke()
     rect(-h+.18,-.88,h-.18,.712,wash,thin)
     for(const s of [-1,1]){
       line(s*(h-.18),-.88,s*(h-.095),-1.467,rose)
