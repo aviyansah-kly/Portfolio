@@ -1,0 +1,25 @@
+{
+  "name": "quiet-courtyard",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "render": "node tools/render.mjs",
+    "test": "node tools/test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "6.0.2",
+    "@fontsource/instrument-serif": "6.0.1",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "vite": "7.3.8"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

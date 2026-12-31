@@ -1,0 +1,174 @@
+import {clamp} from './site.js'
+
+const $=s=>document.querySelector(s)
+const $$=s=>[...document.querySelectorAll(s)]
+const menu=$('#menu'),toggle=$('.menu-toggle')
+function openMenu(open){
+  toggle.setAttribute('aria-expanded',String(open));menu.classList.toggle('open',open)
+}
+toggle.addEventListener('click',()=>openMenu(!menu.classList.contains('open')))
+document.addEventListener('click',e=>{if(!toggle.contains(e.target))openMenu(false)})
+document.addEventListener('focusin',e=>{if(!$('.mast').contains(e.target))openMenu(false)})
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&menu.classList.contains('open')){openMenu(false);toggle.focus()}
+})
+const mast=$('.mast'), links=$$('#menu a')
+function header(){
+  mast.classList.toggle('lined',scrollY>story.offsetHeight-stage.offsetHeight+10)
+  for(const a of links){
+    const r=$(a.hash).getBoundingClientRect()
+    if(r.top<=mast.offsetHeight+8&&r.bottom>mast.offsetHeight+8)a.setAttribute('aria-current','location')
+    else a.removeAttribute('aria-current')
+  }
+}
+const dialog=$('dialog')
+for(const button of $$('[data-image]')){
+  button.addEventListener('click',()=>{
+    const image=button.querySelector('img'),full=dialog.querySelector('img')
+    full.src=image.src;full.alt=image.alt
+    dialog.showModal()
+    requestAnimationFrame(()=>{dialog.scrollLeft=(dialog.scrollWidth-dialog.clientWidth)/2})
+  })
+}
+dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})
+
+const form=$('#brief'),status=$('.status'),manual=$('.manual')
+form.addEventListener('input',()=>{
+  status.textContent='';manual.hidden=true
+  form.elements.story.setCustomValidity('')
+})
+form.addEventListener('submit',async e=>{
+  e.preventDefault()
+  const value=key=>form.elements[key].value.trim()
+  if(!value('story')){
+    form.elements.story.setCustomValidity('Please add a few words about your project.')
+    form.reportValidity();return
+  }
+  const text=['Project brief for LANTAI Studio','','Site',value('site'),'','Project',value('scope'),'','Life at home',value('story')]
+  if(value('timing'))text.push('','Budget or timing',value('timing'))
+  const brief=text.join('\n')
+  try{
+    await navigator.clipboard.writeText(brief)
+    status.textContent='Brief copied. Paste it into your own message when you’re ready.'
+    manual.hidden=true
+  }catch{
+    status.textContent='Select and copy the brief below.'
+    manual.hidden=false;manual.value=brief;manual.focus();manual.select()
+  }
+})
+
+const story=$('.story'),stage=$('.stage'),drawing=$('.drawing'),canvas=$('canvas')
+const timeline=$('.chapters'),chapters=$$('.chapters button')
+const intro=$('.intro'),next=$('.next-label'),skip=$('.skip')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const notes=[
+  intro.textContent,
+  'A raised floor brings both wings level with the terrace.',
+  'Two roofs rise towards the open centre of the house.',
+  'Timber screens filter the light at the edge of the glass.',
+  'The same tree shades the terrace and frames the view from bed.'
+]
+const stops=[0,1,2,3,4]
+let index=-1,app,frame=0,active=true,inView=true,dirty=true,start=null
+let drawIntro=true,progress=0,goal=0,last=0
+function setChapter(i){
+  if(index===i)return
+  index=i;story.dataset.chapter=i
+  chapters.forEach((b,n)=>n===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))
+  intro.textContent=notes[i]
+  next.textContent=['Scroll to explore','See the structure','See the materials','See the home','Explore the project'][i]
+  canvas.setAttribute('aria-label',chapters[i].lastChild.textContent+'. '+notes[i])
+}
+function setProgress(t) {
+  const a=chapters[Math.min(3,Math.floor(t))],b=a.nextElementSibling
+  const x=el=>el.offsetLeft+parseFloat(getComputedStyle(el,'::before').left)+4.5
+  const end=x(a)+(x(b)-x(a))*(t%1||Number(t===4))
+  const beginning=parseFloat(getComputedStyle(timeline,'::before').left)||0
+  timeline.style.setProperty('--progress',Math.max(0,end-beginning)+'px')
+}
+const distance=()=>story.offsetHeight-stage.offsetHeight
+function chapter(i){
+  if(!active||i>4){$('#project').scrollIntoView();return}
+  const top=story.offsetTop+distance()*(i===4?4.15:stops[i])/4.76
+  window.scrollTo({top,behavior:'smooth'})
+}
+chapters.forEach((b,i)=>{
+  b.addEventListener('click',()=>chapter(i))
+  b.addEventListener('keydown',e=>{
+    const n={ArrowRight:Math.min(i+1,4),ArrowLeft:Math.max(i-1,0),Home:0,End:4}[e.key]
+    if(n===undefined)return
+    e.preventDefault();chapters[n].focus({preventScroll:true});chapter(n)
+  })
+})
+$('.explore').addEventListener('click',()=>chapter(index+1))
+function fallback(){
+  active=false;cancelAnimationFrame(frame);frame=0;app?.dispose();app=null
+  const past=story.getBoundingClientRect().bottom<stage.offsetHeight
+  const removed=distance(),y=scrollY
+  story.classList.remove('live','boot');story.classList.add('static')
+  setChapter(0);skip.firstChild.textContent='View project ';next.textContent='View project'
+  const poster=$('.poster');poster.src='/plan.webp'
+  if(past&&removed>0)window.scrollTo(0,Math.max(0,y-removed))
+  else if(y>stage.offsetHeight&&!past)window.scrollTo(0,0)
+  header()
+}
+function schedule(){
+  if(!active||!app||!inView||document.hidden||frame)return
+  frame=requestAnimationFrame(update)
+}
+function update(now){
+  frame=0
+  if(!inView||document.hidden||!active)return
+  if(dirty){
+    app.resize(Math.max(drawing.clientWidth,1),Math.max(drawing.clientHeight,1))
+    dirty=false
+  }
+  if(start===null)start=now
+  const dt=last?Math.min(400,now-last):90
+  last=now
+  if(Math.abs(goal-progress)<.002)progress=goal
+  else progress+=(goal-progress)*(1-Math.exp(-dt/64))
+  if(goal>.005)drawIntro=false
+  const pen=drawIntro?clamp(.08+(now-start)/1930):1
+  if(pen===1)drawIntro=false
+  setChapter(Math.min(4,Math.floor(progress+.5)));setProgress(progress)
+  try{app.show(progress,pen)}catch(err){console.warn('Using the still views.',err);fallback();return}
+  story.classList.remove('boot')
+  if(progress!==goal||pen<1)schedule()
+}
+function track(){
+  header()
+  if(!active)return
+  const raw=4.76*clamp((scrollY-story.offsetTop)/Math.max(1,distance()))
+  const step=Math.floor(raw)
+  // A little room on either side of each drawing stop for a trackpad or finger to settle.
+  goal=Math.min(4,step+clamp((raw-step-.055)/.89))
+  if(goal!==progress||dirty)schedule()
+}
+new IntersectionObserver(([entry])=>{
+  inView=entry.isIntersecting
+  if(inView){track();schedule()}
+  else if(frame){cancelAnimationFrame(frame);frame=0}
+}).observe(story)
+document.addEventListener('visibilitychange',schedule)
+window.addEventListener('scroll',track,{passive:true})
+new ResizeObserver(()=>{dirty=true;track()}).observe(drawing)
+window.addEventListener('resize',()=>{dirty=true;track()})
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()})
+reduced.addEventListener('change',()=>{if(reduced.matches)fallback();else if(!active)startStory()})
+async function startStory(){
+  if(reduced.matches||!window.WebGL2RenderingContext){fallback();return}
+  active=true;dirty=true;start=null;last=0
+  story.classList.remove('static');story.classList.add('live','boot')
+  skip.firstChild.textContent='Skip animation ';next.textContent='Scroll to explore'
+  try{
+    const [{createScene}]=await Promise.all([import('./scene.js'),document.fonts.ready])
+    if(!active)return
+    track();progress=goal
+    drawIntro=progress===0&&!location.hash
+    app=createScene(canvas,{intro:drawIntro})
+    schedule()
+  }catch(err){console.warn('Using the still views.',err);fallback()}
+}
+header()
+startStory()
