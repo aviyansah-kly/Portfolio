@@ -1,74 +1,81 @@
 import * as T from 'three'
 import {house} from './house.js'
 import {garden} from './garden.js'
-import {drawPlan,sheet} from './plan.js'
-import {ease,clamp,boundary} from './site.js'
-
-const vec=(...v)=>new T.Vector3(...v)
+import {drawPlan} from './plan.js'
+import {ease,clamp,layout} from './site.js'
 const rad=Math.PI/180
 const mix=(a,b,k)=>a+(b-a)*k
-// Azimuth, altitude, look-at height, focal length expressed as camera distance,
-// centre of interest along z, and horizontal crop of the site plinth.
-const views=[
-  [0,90,0,54,0,1],
-  [28,43,.46,45,0,1],
-  [31,31,1.9,38,0,1],
-  [-13,7.4,2.35,19,.7,1],
-  [13,12.5,2.64,33,.4,1]
-]
-const detail=[-12,5.1,2.66,15,1,.42]
-function cameraAt(cam,aspect,t,detailView=false){
-  const a=Math.min(Math.floor(t),3), k=ease(0,1,t-a)
-  const [yaw,alt,cy,dist,cz,crop]=detailView?detail:views[a].map((v,i)=>mix(v,views[a+1][i],k))
-  const portrait=innerWidth<=760 || innerWidth/innerHeight<=.8
-  const close=ease(2.13,2.95,t)*(1-ease(3.07,3.91,t))
-  const phi=yaw*rad,th=(alt+(portrait?12*close:0))*rad, dir=vec(Math.sin(phi)*Math.cos(th),Math.sin(th),Math.cos(phi)*Math.cos(th))
-  const center=vec(portrait?0:-1.66*close,cy,cz)
-  cam.position.copy(center).addScaledVector(dir,dist)
-  cam.up.set(-Math.sin(phi)*Math.sin(th),Math.cos(th),-Math.cos(phi)*Math.sin(th))
-  cam.lookAt(center);cam.updateMatrixWorld()
+const vec=(...v)=>new T.Vector3(...v)
+
+function frame(camera,site,aspect,t,detail=false,frontView=false){
+  const mobile=innerWidth<=760||innerWidth/innerHeight<=.8
+  const end=site.id===98?9.5:10.13
+  const halfSheet=site.w/2+1.39
+  // Distance, azimuth, altitude, look-at height, centre of interest.
+  const views=[
+    [53,0,90,0,0],[37,33,44,.52,.23],[36,34,26,3.45,.32],
+    [27,-24,10,5,2.38],[39,frontView?0:8.7,frontView?0:1.5,4.93,2.6]
+  ]
+  const a=Math.min(3,Math.floor(t)),k=ease(0,1,t-a)
+  const [dist,yaw,alt,cy,cz]=detail?[16,-16,1,5.72,3.42]:views[a].map((v,i)=>mix(v,views[a+1][i],k))
+  const phi=yaw*rad,theta=alt*rad
+  const center=vec(halfSheet*(1-ease(.03,.88,t)),cy,cz)
+  const dir=vec(Math.sin(phi)*Math.cos(theta),Math.sin(theta),Math.cos(phi)*Math.cos(theta))
+  camera.position.copy(center).addScaledVector(dir,dist)
+  camera.up.set(-Math.sin(phi)*Math.sin(theta),Math.cos(theta),-Math.cos(phi)*Math.sin(theta))
+  camera.lookAt(center);camera.updateMatrixWorld()
   let fit=0
-  const bound=(x,y,z)=>{
-    const p=vec(x,y,z).applyMatrix4(cam.matrixWorldInverse)
+  function bound(x,y,z){
+    const p=vec(x,y,z).applyMatrix4(camera.matrixWorldInverse)
     fit=Math.max(fit,Math.abs(p.x)/(-p.z*aspect),Math.abs(p.y)/-p.z)
   }
-  const bw=10.61*crop,bh=7.23
-  for(const x of [-bw,bw])for(const z of [-bh,bh])bound(x,-.3,z)
-  for(const x of [-9.9*crop,9.5*crop])for(const z of [-6.27,6.47])bound(x,4.68*ease(1,1.92,t),z)
-  bound(0,7.16*ease(2.78,3.78,t),0)
-  const planFit=Math.max(13.32/aspect,9.35)/dist
-  const margin=aspect<1.15?1.055:1.045
-  const wide=portrait?fit*margin:mix(fit*margin,.44/Math.max(.81,aspect),close)
-  const ratio=detailView?.285:mix(planFit,wide,ease(0,.96,t))
-  cam.aspect=aspect;cam.fov=2*Math.atan(ratio)/rad;cam.updateProjectionMatrix()
+  for(const s of [-1,1]){
+    for(const z of [-7.51,7.51])bound(s*site.r,-.27,z)
+    for(const z of [site.back,3.12])bound(s*site.r,7.26*ease(1.1,2,t),z)
+    for(const z of [site.back+.84,2.67])bound(s*(site.r-.6),end*ease(2.14,2.74,t),z)
+    bound(s*site.r,3.82*ease(2.04,2.39,t),7.02)
+  }
+  const drawingFit=Math.max((2*halfSheet+.08)/aspect,9.05)/dist
+  const close=ease(2.52,2.99,t)*(1-ease(3.08,3.83,t))
+  const base=Math.max(fit*1.05,mix(drawingFit,0,ease(0,.89,t)))
+  const initial=mix(drawingFit,Math.max(fit*1.05,base),ease(.01,.62,t))
+  const ratio=detail?.167:initial*(1-(mobile?.012:.208)*close)
+  camera.aspect=aspect;camera.fov=2*Math.atan(ratio)/rad;camera.updateProjectionMatrix()
 }
-export function createScene(canvas,{still=false,intro=false,detailView=false}={}){
+
+export function createScene(canvas,{still=false,intro=false,detailView=false,frontView=false,id=149}={}){
   const small=!still&&innerWidth<760
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:still,powerPreference:'low-power'})
   renderer.setClearColor(0x000000,0)
-  renderer.shadowMap.enabled=true
-  renderer.shadowMap.type=T.PCFSoftShadowMap
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.3,135)
-  const ambient=new T.HemisphereLight(0xfff8eb,0xd2bda0,1.53)
-  const sun=new T.DirectionalLight(0xffe4c2,2.33)
+  const ambient=new T.HemisphereLight(0xfff9ff,0xe8d0bc,1.72)
+  const sun=new T.DirectionalLight(0xffebd6,2.73)
   sun.castShadow=true
-  sun.shadow.mapSize.setScalar(still?3072:small?768:1280)
-  Object.assign(sun.shadow.camera,{left:-15,right:15,bottom:-13,top:13,near:.5,far:78})
-  sun.shadow.normalBias=.023;sun.shadow.bias=-.00032;sun.shadow.radius=2
-  const sky=new T.DirectionalLight(0xfff9ec,.44)
+  sun.shadow.mapSize.setScalar(still?2560:small?768:1280)
+  Object.assign(sun.shadow.camera,{left:-10,right:10,bottom:-9,top:12,near:.5,far:73})
+  sun.shadow.normalBias=.014;sun.shadow.bias=-.00026
+  const sky=new T.DirectionalLight(0xddeeff,.65)
   sky.position.set(9,6,-12)
   scene.add(sun,ambient,sky)
-  const build=house(scene), grow=garden(scene,small)
-  const backing=document.createElement('canvas');backing.width=768;backing.height=576
-  const ink=backing.getContext('2d')
-  for(const [blur,alpha] of [[31,.21],[9,.19],[3,.12]]){
-    ink.shadowColor='rgba(70,48,22,'+alpha+')';ink.shadowBlur=blur;ink.shadowOffsetY=5
-    ink.fillStyle='#533815';ink.fillRect(68,72,632,432)
+  let site,build,grow,plate,aspect=1,model
+  function free(){
+    if(!model)return
+    const disposed=new Set()
+    model.traverse(m=>{
+      for(const a of [m.geometry,m.material?.map,m.material]){
+        if(a&&!disposed.has(a)){disposed.add(a);a.dispose()}
+      }
+    })
+    scene.remove(model)
   }
-  const contact=new T.Mesh(new T.PlaneGeometry(25.6,19.2),new T.MeshBasicMaterial({map:new T.CanvasTexture(backing),transparent:true,depthWrite:false}))
-  contact.position.y=-.29;contact.rotation.x=-Math.PI/2;scene.add(contact)
-  let aspect=1
-  const plate=still?null:inkDrawing(scene,small?1080:1890,intro)
+  function select(number,animate=false){
+    free();model=new T.Group();scene.add(model)
+    site=layout(number)
+    build=house(model,site);grow=garden(model,site,small)
+    plate=still?null:inkDrawing(model,site,small?1296:2184,animate)
+  }
+  select(id,intro)
   function resize(w,h){
     aspect=w/h
     renderer.setPixelRatio(still?1:Math.min(window.devicePixelRatio,innerWidth<760?1.5:1.8))
@@ -76,32 +83,27 @@ export function createScene(canvas,{still=false,intro=false,detailView=false}={}
   }
   function show(t,drawing=1){
     plate?.(drawing,t)
-    build(t);grow(t);contact.material.opacity=ease(.21,.51,t);contact.visible=t>.21
-    const golden=ease(2.33,3.94,t)
-    sun.position.set(-17,26-golden*11,14+golden*3)
-    sun.color.set(0xfff0d8).lerp(new T.Color(0xffdab0),golden)
-    sun.intensity=2.17+golden*.66
-    ambient.intensity=1.49+golden*.22
+    build(t);grow(t)
+    const warm=ease(2,4,t)
+    sun.position.set(-16,25-warm*9,17+warm*5)
+    sun.color.set(0xfffaf4).lerp(new T.Color(0xffe9d1),warm)
+    sun.intensity=2.57+warm*.32
+    ambient.intensity=1.76+warm*.15
     sun.castShadow=t>.15
-    cameraAt(cam,aspect,t,detailView)
+    frame(cam,site,aspect,t,detailView,frontView)
     renderer.render(scene,cam)
   }
-  function dispose(){
-    scene.traverse(o=>{
-      o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()
-    })
-    sun.shadow.dispose();renderer.dispose()
-  }
-  return {resize,show,dispose}
+  function dispose(){free();sun.shadow.dispose();renderer.dispose()}
+  return {resize,show,dispose,select}
 }
 
-function inkDrawing(scene,width,intro) {
-  const plan=drawPlan(width,intro),geometry=new T.PlaneGeometry(...sheet)
+function inkDrawing(scene,site,width,intro) {
+  const plan=drawPlan(site,width,intro),geometry=new T.PlaneGeometry(...plan.sheet)
   function layer(canvas,order){
     const map=new T.CanvasTexture(canvas)
     map.colorSpace=T.SRGBColorSpace;map.anisotropy=2
     const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
-    mesh.rotation.x=-Math.PI/2;mesh.position.y=.032;mesh.renderOrder=order
+    mesh.position.x=plan.sheet[0]/4;mesh.rotation.x=-Math.PI/2;mesh.position.y=.032;mesh.renderOrder=order
     scene.add(mesh)
     return mesh
   }
@@ -110,22 +112,32 @@ function inkDrawing(scene,width,intro) {
   let pen=null
   if(intro){
     plan.layers.forEach((canvas,i)=>passes.push(layer(canvas,i+5)))
-    const [x,z,X,Z]=boundary, path=[vec(x,.033,z),vec(X,.033,z),vec(X,.033,Z),vec(x,.033,Z),vec(x,.033,z)]
-    const points=new T.CurvePath()
-    for(let i=0;i<4;i++)points.add(new T.LineCurve3(path[i],path[i+1]))
-    pen=new T.Line(new T.BufferGeometry().setFromPoints(points.getSpacedPoints(300)),new T.LineBasicMaterial({color:0x463e32}))
-    scene.add(pen)
+    const stroke=new T.PlaneGeometry(1,.049).translate(.5,0,0).rotateX(-Math.PI/2)
+    const ink=new T.MeshBasicMaterial({color:0xf3c3ab})
+    pen=[site.l,site.r,site.r,site.l].map((x,i)=>{
+      const line=new T.Mesh(stroke,ink)
+      line.position.set(x,.033,i<2?-7.5:7.5)
+      line.rotation.y=-i*Math.PI/2
+      scene.add(line)
+      return line
+    })
   }
   return (p,t)=>{
     if(p<1&&pen){
-      pen.geometry.setDrawRange(0,Math.floor(clamp(p*3.3)*301))
+      let length=clamp(p*3.3)*2*(site.w+15)
+      pen.forEach((line,i)=>{
+        const edge=i%2===0?site.w:15
+        line.visible=length>0
+        line.scale.x=Math.max(0,Math.min(edge,length))
+        length-=edge
+      })
       passes.forEach((mesh,i)=>{
         const f=clamp((p-[.19,.26,.43,.57][i])/[.22,.37,.38,.43][i])
         mesh.visible=f>0
         mesh.material.opacity=Math.min(f*1.8,1)
         if(i===1||i===2){
           mesh.material.map.repeat.x=mesh.scale.x=f
-          mesh.position.x=(f-1)*sheet[0]/2
+          mesh.position.x=plan.sheet[0]/4+(f-1)*plan.sheet[0]/2
         }
       })
       return
@@ -136,10 +148,10 @@ function inkDrawing(scene,width,intro) {
         scene.remove(mesh);mesh.material.map.dispose();mesh.material.dispose()
       }
       passes.length=0
-      scene.remove(pen);pen.geometry.dispose();pen.material.dispose();pen=null
+      scene.remove(...pen);pen[0].geometry.dispose();pen[0].material.dispose();pen=null
       full.material.map.needsUpdate=true
     }
-    full.visible=t<1.6
-    full.material.opacity=(1-.82*ease(.25,.95,t))*(1-ease(1,1.6,t))
+    full.visible=t<.87
+    full.material.opacity=1-ease(.02,.66,t)
   }
 }

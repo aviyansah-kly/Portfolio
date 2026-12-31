@@ -1,23 +1,30 @@
-# LANTAI Studio · Courtyard No. 01
+# Damascus at Grand Permatajingga
 
-[Public site](https://quiet-courtyard.avi-yansah.workers.dev/)
+[Public site](https://quiet-courtyard.avi-yansah.workers.dev/) · [Developer’s project page](https://permatajinggagroup.com/damascus/)
 
-This directory contains a standalone Vite site. Run all commands from `quiet-courtyard/`. The repository root and other sites are independent.
+An independent architectural study by LANTAI Studio. The published house types, floor areas, plot dimensions, room counts and parking provision come from Grand Permatajingga. The floor layouts, facade geometry, materials and construction sequence are interpretations for the interactive presentation. Consult the developer for approved drawings and available plots.
 
 ## Development
 
-Use Node 22.12+ and run `npm ci`, then `npm run dev`. Run `npm run build` to produce `dist/` and `npm run preview` to inspect that output. The deployment uses the contents of this directory’s `dist/` as static assets for the dedicated Cloudflare Worker `quiet-courtyard`. There is no server-side form handler or external analytics. The inquiry form copies a brief to the clipboard or reveals it for manual copying.
+Run the following inside `quiet-courtyard/` with Node 22.12 or later.
+
+```sh
+npm ci
+npm run dev
+```
+
+Run `npm run build` to produce `dist/` and `npm run preview` to inspect the build. Deploy only this directory’s `dist/` as static assets for the Cloudflare Worker `quiet-courtyard`. All fonts and images are local. The inquiry form copies a brief to the clipboard or displays it for manual copying. It does not submit information to a server.
 
 ## Geometry and motion
 
-- `src/site.js` defines the survey in metres, shared by the plan and the house. East is positive X, south positive Z.
-- `src/plan.js` draws the survey, wall cuts, openings, furniture and planting in registered layers.
-- `src/house.js`, `src/finish.js` and `src/garden.js` contain the construction sequence, grouped geometry, procedural textures and seeded planting.
-- `src/scene.js` controls the camera, model, ink layers and daylight. `src/main.js` maps native scroll position to progress and suspends rendering outside the story. The chapter controls accept Tab, Enter, Space, the left and right arrow keys, Home and End.
-- `public/` contains the matching stills for the project spread, reduced motion and WebGL fallback. The share image is `courtyard.jpg`. Font and library notices are in `public/licenses.txt`.
+- `src/site.js` defines each plot in metres. Type 149 opens first. The selector, comparison table and brief share the current type.
+- `src/plan.js` draws the ground floor and street elevation using the same axes and openings as the house.
+- `src/house.js`, `src/finish.js` and `src/garden.js` define grouped construction geometry, procedural textures, glazing and planting.
+- `src/scene.js` controls the camera, drawing layers and daylight. `src/main.js` maps native scroll position to progress and suspends rendering outside the story. Chapter buttons accept Tab, Enter, Space, left and right arrows, Home and End.
+- `public/` includes three plan and street view pairs for the project, reduced motion and WebGL fallback. The share image is `damascus.jpg`. Font and library notices are in `public/licenses.txt`.
 
-## Reproduce the renders and browser checks
+## Recreate the images and run the checks
 
-Install Chromium with `npx playwright-core install chromium` or set `CHROME_PATH` to a compatible Chromium executable. Run `npm run render` after geometry or material changes, then rebuild. This renders the four stills from the same site modules used by the interactive scene.
+Install Chromium with `npx playwright-core install chromium` or set `CHROME_PATH` to a compatible executable. Run `npm run render` after geometry or material changes, then rebuild. This generates the eight images from the same modules used in the interactive scene.
 
-After a build, `npm test` starts a temporary preview, checks desktop and mobile chapters and reverse scrolling, exercises keyboard, touch, clipboard and fallback behavior, and writes screenshots to the ignored directory `qa/`. Set `TEST_URL` to run against a deployment. Set `SHOTS` to choose the screenshot directory. For individual checks use `npm test -- desktop`, `npm test -- mobile` or `npm test -- fallback`.
+After a build, `npm test` starts a temporary preview, checks the five chapters and all three house choices, reverses the scroll, exercises keyboard, touch, clipboard and fallback behavior, and saves screenshots to the ignored directory `qa/`. Set `TEST_URL` to use a deployment and `SHOTS` to choose the screenshot directory. For individual checks use `npm test -- desktop`, `npm test -- mobile` or `npm test -- fallback`.

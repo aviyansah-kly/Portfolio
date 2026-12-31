@@ -11,8 +11,7 @@
     "test": "node tools/test.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/dm-sans": "6.0.2",
-    "@fontsource/instrument-serif": "6.0.1",
+    "@fontsource-variable/inter-tight": "6.0.2",
     "three": "0.180.0"
   },
   "devDependencies": {

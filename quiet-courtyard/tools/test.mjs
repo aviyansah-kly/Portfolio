@@ -28,11 +28,11 @@ async function open(width,mode='normal'){
   const res=await p.goto(url,{waitUntil:'domcontentloaded'})
   assert.equal(res.status(),200)
   assert.equal(new URL(p.url()).origin,new URL(url).origin)
-  assert.match(await p.title(),/LANTAI Studio/)
+  assert.match(await p.title(),/Damascus/)
   const live=mode==='normal'
   await p.waitForSelector(live?'.story.live:not(.boot)':'.story.static')
   await p.evaluate(()=>document.fonts.ready)
-  assert(await p.evaluate(()=>document.fonts.check('60px "Instrument Serif"') && document.documentElement.scrollWidth<=window.innerWidth))
+  assert(await p.evaluate(()=>document.fonts.check('60px "Inter Tight"') && document.documentElement.scrollWidth<=window.innerWidth))
   log(width,mode,res.status(),await p.title())
   return p
 }
@@ -66,6 +66,7 @@ async function form(p,manual=false){
   await p.getByRole('button',{name:'Copy project brief'}).click()
   await p.waitForFunction(()=>document.querySelector('.status').textContent.length>0)
   const copied=manual?await p.locator('.manual').inputValue():await p.evaluate(()=>navigator.clipboard.readText())
+  assert.match(copied,/Damascus Type 130/)
   assert.match(copied,/Site\nMalang\n\nProject\nA garden room\n\nLife at home\nShade for long lunches/)
   assert.equal(await p.locator('.manual').isVisible(),manual)
   assert.equal(outgoing.length,0)
@@ -83,9 +84,20 @@ async function walkthrough(width){
       assert(heading.y+heading.height<box.y)
       assert(await p.evaluate(()=>document.querySelector('canvas').width<=document.querySelector('.drawing').clientWidth*1.5+1))
     }
-    await p.screenshot({path:folder+'/LANTAI-'+label+'-'+width+'.jpg',quality:95,scale:'css'})
+    await p.screenshot({path:folder+'/Damascus-'+label+'-'+width+'.jpg',quality:95,scale:'css'})
     log(width,label,'OK')
   }
+  for(const type of [98,130,149]){
+    await p.locator('.types [data-type="'+type+'"]').click()
+    await p.waitForTimeout(430)
+    assert.equal(await p.locator('#brief select').inputValue(),String(type))
+    assert.equal(await p.locator('[data-image=home] img').getAttribute('src'),'/home-'+type+'.webp')
+    assert.equal(await p.locator('.compare [aria-pressed=true]').getAttribute('data-type'),String(type))
+    assert.equal(await p.locator('.types [aria-pressed=true]').getAttribute('data-type'),String(type))
+    assert.equal(await p.locator('.story.live').count(),1)
+    if(type!==149)await p.screenshot({path:folder+'/Damascus-Home-'+type+'-'+width+'.jpg',quality:94,scale:'css'})
+  }
+  log(width,'all three type selectors and images OK')
   await go(p,2);await go(p,0)
   log(width,'reverse scroll OK')
   if(width===1440){
@@ -107,7 +119,10 @@ async function walkthrough(width){
   await p.locator('.skip').click()
   await p.waitForURL('**/#project')
   assert((await p.locator('#project').boundingBox()).y<120)
+  await p.locator('.compare [data-type="130"]').click()
+  assert.equal(await p.locator('#brief select').inputValue(),'130')
   await p.locator('[data-image=plan]').click()
+  assert.match(await p.locator('dialog img').getAttribute('src'),/plan-130.webp/)
   await p.waitForSelector('dialog[open]')
   await p.keyboard.press('Escape')
   assert(!(await p.locator('dialog').isVisible()))
@@ -121,6 +136,9 @@ async function fallback(width,mode){
   const p=await open(width,mode)
   assert(await p.locator('.poster').isVisible())
   assert(!(await p.locator('canvas').isVisible()))
+  await p.locator('.poster').evaluate(img=>img.decode())
+  await p.locator('.types [data-type="98"]').click()
+  assert.equal(await p.locator('.poster').getAttribute('src'),'/plan-98.webp')
   await p.locator('.poster').evaluate(img=>img.decode())
   await p.locator('[data-image=home]').scrollIntoViewIfNeeded()
   await p.locator('[data-image=home] img').evaluate(img=>img.decode())

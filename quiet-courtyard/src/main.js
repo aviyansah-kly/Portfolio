@@ -1,4 +1,4 @@
-import {clamp} from './site.js'
+import {clamp,types} from './site.js'
 
 const $=s=>document.querySelector(s)
 const $$=s=>[...document.querySelectorAll(s)]
@@ -44,7 +44,7 @@ form.addEventListener('submit',async e=>{
     form.elements.story.setCustomValidity('Please add a few words about your project.')
     form.reportValidity();return
   }
-  const text=['Project brief for LANTAI Studio','','Site',value('site'),'','Project',value('scope'),'','Life at home',value('story')]
+  const text=['Damascus project brief for LANTAI Studio','House type','Damascus Type '+value('model'),'','Site',value('site'),'','Project',value('scope'),'','Life at home',value('story')]
   if(value('timing'))text.push('','Budget or timing',value('timing'))
   const brief=text.join('\n')
   try{
@@ -61,13 +61,38 @@ const story=$('.story'),stage=$('.stage'),drawing=$('.drawing'),canvas=$('canvas
 const timeline=$('.chapters'),chapters=$$('.chapters button')
 const intro=$('.intro'),next=$('.next-label'),skip=$('.skip')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const notes=[
-  intro.textContent,
-  'A raised floor brings both wings level with the terrace.',
-  'Two roofs rise towards the open centre of the house.',
-  'Timber screens filter the light at the edge of the glass.',
-  'The same tree shades the terrace and frames the view from bed.'
-]
+let chosen=149
+function note(i){
+  const {width,parking,detail}=types[chosen]
+  return [
+    'Two storeys, three bedrooms and a dedicated laundry room on '+(width===8?'an ':'a ')+width+' × 15 m plot.',
+    'The '+width+'-metre frontage gives the entrance its own path beside a '+(parking===2?'two-car':'single-car')+' carport.',
+    'Two floors provide '+chosen+' m² of space, including three bedrooms and three bathrooms.',
+    detail,
+    'Damascus Type '+chosen+' at Grand Permatajingga, Mangliawan, Pakis, Malang.'
+  ][i]
+}
+function choose(id){
+  if(id===chosen||!types[id])return
+  chosen=id
+  const title='Damascus Type '+id
+  for(const b of $$('[data-type]'))b.setAttribute('aria-pressed',String(Number(b.dataset.type)===id))
+  const plan=$('[data-image=plan] img'),home=$('[data-image=home] img'),poster=$('.poster')
+  plan.src=poster.src='/plan-'+id+'.webp'
+  plan.alt=poster.alt=title+', illustrative ground floor and front elevation.'
+  home.src='/home-'+id+'.webp';home.alt=title+'. '+types[id].detail
+  $('.selected').textContent='Type '+id+' · Street view'
+  $('.feature').textContent=types[id].detail
+  form.elements.model.value=String(id);status.textContent='';manual.hidden=true
+  intro.textContent=note(Math.max(0,index))
+  canvas.setAttribute('aria-label',title+'. '+intro.textContent)
+  if(app&&active){
+    drawIntro=false
+    try{app.select(id);dirty=true;schedule()}catch(err){console.warn('Using the still views.',err);fallback()}
+  }
+}
+for(const b of $$('[data-type]'))b.addEventListener('click',()=>choose(Number(b.dataset.type)))
+form.elements.model.addEventListener('change',e=>choose(Number(e.target.value)))
 const stops=[0,1,2,3,4]
 let index=-1,app,frame=0,active=true,inView=true,dirty=true,start=null
 let drawIntro=true,progress=0,goal=0,last=0
@@ -75,9 +100,9 @@ function setChapter(i){
   if(index===i)return
   index=i;story.dataset.chapter=i
   chapters.forEach((b,n)=>n===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))
-  intro.textContent=notes[i]
+  intro.textContent=note(i)
   next.textContent=['Scroll to explore','See the structure','See the materials','See the home','Explore the project'][i]
-  canvas.setAttribute('aria-label',chapters[i].lastChild.textContent+'. '+notes[i])
+  canvas.setAttribute('aria-label','Damascus Type '+chosen+'. '+chapters[i].lastChild.textContent+'. '+note(i))
 }
 function setProgress(t) {
   const a=chapters[Math.min(3,Math.floor(t))],b=a.nextElementSibling
@@ -107,7 +132,7 @@ function fallback(){
   const removed=distance(),y=scrollY
   story.classList.remove('live','boot');story.classList.add('static')
   setChapter(0);skip.firstChild.textContent='View project ';next.textContent='View project'
-  const poster=$('.poster');poster.src='/plan.webp'
+  const poster=$('.poster');poster.src='/plan-'+chosen+'.webp'
   if(past&&removed>0)window.scrollTo(0,Math.max(0,y-removed))
   else if(y>stage.offsetHeight&&!past)window.scrollTo(0,0)
   header()
@@ -166,7 +191,7 @@ async function startStory(){
     if(!active)return
     track();progress=goal
     drawIntro=progress===0&&!location.hash
-    app=createScene(canvas,{intro:drawIntro})
+    app=createScene(canvas,{intro:drawIntro,id:chosen})
     schedule()
   }catch(err){console.warn('Using the still views.',err);fallback()}
 }

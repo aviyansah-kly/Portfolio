@@ -53,22 +53,21 @@ export function workshop(scene) {
   const textures={}, batches=new Map(), finishes=new Map()
   const cube=new T.BoxGeometry(),p=cube.attributes.position,n=cube.attributes.normal
   const palette={
-    concrete:['#e1d9c9','cast',2.6], edge:['#dcd3bf','stone',1.2], footing:['#a89d86','cast',2],
-    floor:['#eddfc7','stone',1],slate:['#93856f','stone',.9],
-    gravel:['#d5c5a9','grit',1.45],dirt:['#9b896b','grit',1.1],earth:['#69563f','grit',1.8],
-    oak:['#c28450','wood',1.15], teak:['#94542e','wood',1.2],lining:['#cf9157','wood',1.6],
-    frame:['#34281e'],bronze:['#574231'], roof:['#605f55','stone',3.5],seam:['#443f34'],
-    glass:['#303f3d'],fabric:['#eaddc9','stone',.8],dark:['#463528','wood',1.6],
-    light:['#fff1c4'],joint:['#665444'],grass:['#8e8955','grit',.65]
+    shell:['#f9f7eb','stone',2.7],edge:['#fffdf5'], reveal:['#b9b4a8','stone',1],
+    basalt:['#625d5a','stone',2.1], dark:['#383234'], rim:['#686363'],
+    floor:['#e6d5c1','stone',1],slate:['#807769','stone',.82],paver:['#b0a69b','stone',1.4],
+    oak:['#b77547','wood',1.25],frame:['#231f21'],bronze:['#92623f'],roof:['#686567','stone',2.1], seam:['#37343a'],
+    glass:['#6c8189'],linen:['#e6c19b'],glow:['#ffe1aa'],soffit:['#efe4ce'],hearth:['#f9c487'],
+    grass:['#6c7c40','grit',.72],soil:['#615046','grit',1.1],street:['#595656','grit',1.5]
   }
   function material(key){
     if(finishes.has(key))return finishes.get(key)
     const [color,kind]=palette[key]
     const map=kind?(textures[kind]??=surface(kind)):null
     const opt={vertexColors:true,map,color}
-    const mat=key==='glass'?new T.MeshPhongMaterial({...opt,specular:0xe2d9c7,shininess:32,transparent:true,opacity:.39,depthWrite:false,side:T.DoubleSide}):
-      new T.MeshLambertMaterial({...opt,emissive:key==='light'?0xffb458:0x000000})
-    mat.userData={target:new T.Color(color),base:new T.Color(key==='frame'||key==='bronze'?'#766956':key==='roof'||key==='seam'?'#bcb09a':key==='teak'?'#b38960':key==='floor'?'#ffffff':key==='gravel'?'#cfc1a7':'#eadfcc')}
+    const mat=key==='glass'?reflection():
+      new T.MeshLambertMaterial({...opt,emissive:key==='glow'?0xffc57a:key==='hearth'?0x9b4d17:0x000000})
+    mat.userData={target:new T.Color(color),base:new T.Color(key==='frame'||key==='bronze'?'#766956':key==='roof'||key==='seam'?'#bcb09a':key==='basalt'?'#a8856f':key==='paver'?'#b1a28d':'#eadfcc')}
     finishes.set(key,mat)
     return mat
   }
@@ -78,26 +77,37 @@ export function workshop(scene) {
   }
   // All timbers and panels in one construction pass share a buffer per finish.
   function box(key,x,y,z,w,h,d,options={}){
-    const {angle=0,slope=0,grain=false,tint=1,top=tint}=options
+    const {angle=0,slope=0,grain=false,tint=1,top=tint,tilt=0,roll=0}=options
     const id=[key,phase.start,phase.end,phase.axis,phase.level].join('/')
     if(!batches.has(id))batches.set(id,{...phase,key,pos:[],uv:[],normal:[],color:[],indices:[]})
     const b=batches.get(id), off=b.pos.length/3
     const cs=Math.cos(angle),sn=Math.sin(angle), size=palette[key][2]||1
     for(let i=0;i<p.count;i++){
-      const xx=p.getX(i)*w,yy=p.getY(i)*h,zz=p.getZ(i)*d
+      const px=p.getX(i)*w,py=p.getY(i)*h,pz=p.getZ(i)*d
+      const xx=px*Math.cos(roll)-py*Math.sin(roll),yy=py*Math.cos(roll)+px*Math.sin(roll)+pz*Math.sin(-tilt),zz=pz*Math.cos(tilt)+py*Math.sin(tilt)
       const X=x+cs*xx+sn*zz,Z=z+cs*zz-sn*xx,Y=y+yy+slope*xx
       b.pos.push(X,Y-(phase.axis==='y'?phase.level:0),Z-(phase.axis==='z'?phase.level:0))
-      const nx=n.getX(i)-slope*n.getY(i),ny=n.getY(i),nz=n.getZ(i)
+      const nx=n.getX(i)*Math.cos(roll)-n.getY(i)*Math.sin(roll)-slope*n.getY(i)
+      const ny=n.getY(i)*Math.cos(roll)*Math.cos(tilt)+n.getX(i)*Math.sin(roll)-n.getZ(i)*Math.sin(tilt),nz=n.getZ(i)*Math.cos(tilt)+n.getY(i)*Math.sin(tilt)
       b.normal.push(cs*nx+sn*nz,ny,cs*nz-sn*nx)
       const u=(nz?X:Z)/size,v=(ny?X:Y)/size
       b.uv.push(grain?v:u,grain?u:v)
       let k=(yy>0?top:tint)*(ny<0?.82:1)
-      if(y>=.45 && y<3.48 && Math.abs(x)>3.52 && Math.abs(x)<8.78 && z<(x<0?5.32:4.4) && !['concrete','frame','bronze','glass','light'].includes(key))k*=.53
+
       b.color.push(k,k,k)
     }
     for(const i of cube.index.array)b.indices.push(off+i)
   }
   const pieces=[]
+  function sculpt(key,geometry,x,y,z,shadow=true){
+    const mesh=new T.Mesh(geometry,material(key))
+    const attr=geometry.getAttribute('position')
+    if(!geometry.getAttribute('color'))geometry.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(attr.count*3).fill(1),3))
+    geometry.translate(x,y-phase.level,z)
+    mesh.position.y=phase.level
+    mesh.castShadow=shadow;mesh.receiveShadow=true
+    scene.add(mesh);pieces.push({mesh,start:phase.start,end:phase.end,axis:phase.axis})
+  }
   function finish(){
     for(const b of batches.values()){
       const geo=new T.BufferGeometry()
@@ -113,7 +123,7 @@ export function workshop(scene) {
     batches.clear();cube.dispose()
     return t=>{
       const m=ease(2.07,2.75,t)
-      for(const mat of finishes.values()) mat.color.lerpColors(mat.userData.base,mat.userData.target,m)
+      for(const mat of finishes.values()) if(mat.color)mat.color.lerpColors(mat.userData.base,mat.userData.target,m)
       for(const {mesh,start,end,axis} of pieces){
         const k=ease(start,end,t)
         mesh.visible=k>.002
@@ -121,5 +131,53 @@ export function workshop(scene) {
       }
     }
   }
-  return {box,stage,finish}
+  return {box,stage,finish,sculpt}
+}
+
+// Reflect the tree line across the whole elevation. A shared world-space
+// projection keeps the image continuous across window panes and mullions.
+function reflection(){
+  const el=document.createElement('canvas')
+  el.width=1024;el.height=768
+  const c=el.getContext('2d'),rand=randomStream(1352)
+  const sky=c.createLinearGradient(0,0,0,768)
+  sky.addColorStop(0,'#486581');sky.addColorStop(.42,'#9abad0')
+  sky.addColorStop(.737,'#f8e3c0');sky.addColorStop(1,'#88796c')
+  c.fillStyle=sky;c.fillRect(0,0,1024,768)
+  function branch(x,y,a,len,lvl){
+    const X=x+Math.cos(a)*len,Y=y+Math.sin(a)*len
+    c.beginPath();c.moveTo(x,y);c.lineTo(X,Y)
+    c.strokeStyle='#483e38';c.lineWidth=lvl*lvl*.184;c.stroke()
+    if(lvl>0)for(let i=0;i<3;i++)branch(X,Y,a+(i-1)*(.26+rand()*.42),len*(.53+rand()*.26),lvl-1)
+    else for(let i=0;i<8;i++){
+      c.fillStyle=rand()<.54?'#444b35ad':'#7b803f9e'
+      c.beginPath();c.ellipse(X+rand()*26-13,Y+rand()*22-11,1+rand()*4,1+rand()*4,rand()*6,0,6.29);c.fill()
+    }
+  }
+  for(const [x,l] of [[90,156],[320,87],[710,117],[960,138]])branch(x,779,-1.62,l,5)
+  c.fillStyle='#f8b46940';c.fillRect(0,586,1024,182)
+  const tex=new T.CanvasTexture(el)
+  tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.MirroredRepeatWrapping
+  const mat=new T.ShaderMaterial({
+    uniforms:{landscape:{value:tex}},transparent:true,depthWrite:false,
+    vertexShader:`
+      varying vec3 point;
+      void main(){
+        vec4 world=modelMatrix*vec4(position,1.);
+        point=world.xyz;
+        gl_Position=projectionMatrix*viewMatrix*world;
+      }`,
+    fragmentShader:`
+      varying vec3 point;
+      uniform sampler2D landscape;
+      void main(){
+        vec3 eye=normalize(cameraPosition-point);
+        vec2 uv=vec2(.5+point.x*.09-eye.x*.34,.19+point.y*.058-eye.y*.32);
+        vec3 colour=texture2D(landscape,uv).rgb;
+        gl_FragColor=vec4(colour*.89,.61);
+        #include <colorspace_fragment>
+      }`
+  })
+  mat.addEventListener('dispose',()=>tex.dispose())
+  return mat
 }

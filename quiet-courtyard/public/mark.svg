@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 42" fill="#a64929">
-  <path d="m1 11 15-8v31l11-6 5 3L16 40 1 32Zm5 3v15l5 3V11Z" fill-rule="evenodd"/>
-  <path d="m20 1 21 11v19l-5-2.7V15l-11-5.7v15.5l-5 2.7Z"/>
-  <path d="m28 14 5 2.6V27l-5-2.6Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-49 -49 98 98">
+  <defs>
+    <linearGradient id="foil" x1="0" y1=".15" x2="1" y2=".72"><stop stop-color="#ad7766"/><stop offset=".44" stop-color="#f5d1bd"/><stop offset="1" stop-color="#c08a75"/></linearGradient>
+    <path id="petal" fill-rule="evenodd" d="M0-38C14-29 13-13 0-4C-13-13-14-29 0-38ZM0-31Q-10-19 0-8Q10-19 0-31Z"/>
+    <g id="pair"><use href="#petal"/><use href="#petal" transform="rotate(45)"/><path d="M0-48 6-42 0-36-6-42Z"/></g>
+  </defs>
+  <g fill="url(#foil)"><use href="#pair"/><use href="#pair" transform="rotate(90)"/><use href="#pair" transform="rotate(180)"/><use href="#pair" transform="rotate(270)"/></g>
+  <path d="M0-5 5 0 0 5-5 0Z" fill="#ebc4ab"/>
 </svg>
