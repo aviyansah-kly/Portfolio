@@ -2,7 +2,7 @@ import * as T from 'three'
 import {ease,randomStream} from './site.js'
 
 export function garden(scene,site){
-  const {port,l,r,w,front,back}=site
+  const {port,l,r,w,front,back,access}=site
   const rand=randomStream(161),v=(...args)=>new T.Vector3(...args)
   const pos=[],colors=[]
   function tri(a,b,c,color){
@@ -26,8 +26,10 @@ export function garden(scene,site){
     }
   }
   for(let i=0;i<83;i++){
-    const x=l+.24+rand()*(port-l-.43),z=5.59+rand()*1.68
-    plant(x,z,(7.55-z)*(.28+rand()*.37),.19+rand()*.29)
+    const side=i%2===0?-1:1, edge=access.x+side*access.pathWidth/2
+    const z=access.pathStart+.16+rand()*(7.25-access.pathStart-.16)
+    const x=edge+side*(.105+rand()*.125)
+    plant(x,z,(7.55-z)*(.17+rand()*.24),.09+rand()*.08)
     if(i%3===0){
       const h=.09+(7.53-z)*.36
       for(let j=0;j<7;j++){

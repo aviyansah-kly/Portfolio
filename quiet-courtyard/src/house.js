@@ -5,7 +5,7 @@ import {randomStream} from './site.js'
 // A masonry bay, a covered drive and a mansard roof share one set of axes.
 export function house(scene,site){
   const {box,sculpt,stage,finish}=workshop(scene)
-  const {id,w,l,r,port,front:f,back:b,entry,lines,upstairs,posts,stair,round,windows}=site
+  const {id,w,l,r,port,front:f,back:b,entry,access,lines,upstairs,posts,stair,round,windows}=site
   const grand=id===149,compact=id===98,rand=randomStream(712)
   const F=.32,U=3.73,E=7.18,top=compact?9.06:9.77
   const depth=f-b,mid=(b+f)/2
@@ -117,13 +117,20 @@ export function house(scene,site){
     const dx=(r-port)/12
     box('paver',port+(i+.5)*dx,.116,f+.257+.514*j,dx-.012,.031,.505,{tint:.65+rand()*.33})
   }
-  for(let j=0;j<3;j++){
-    const start=4.72+.374*j
-    box('reveal',entry,.092,start,port-l-.055,.154,.361)
-    box('floor',entry,.3-.079*j,start,port-l-.055,.055,.366)
+  // A continuous street-to-door route: paving, three low risers and a level landing.
+  const {x:doorX,pathWidth,doorWidth,landingEnd,stepDepth,steps,pathStart}=access
+  const walkL=doorX-pathWidth/2,walkR=doorX+pathWidth/2,grade=.035
+  box('floor',doorX,F/2,(f+landingEnd)/2,pathWidth,F,landingEnd-f)
+  for(let j=0;j<steps;j++){
+    const h=F-(F-grade)*(j+1)/(steps+1),z=landingEnd+(j+.5)*stepDepth
+    box('reveal',doorX,h/2,z,pathWidth,h,stepDepth)
+    box('floor',doorX,h-.018,z+.004,pathWidth+.014,.036,stepDepth+.014)
   }
-  box('floor',entry,.17,(f+4.55)/2,port-l-.044,.285,4.55-f)
-  box('grass',(port+l)/2,.053,6.325,port-l-.03,.089,2.345)
+  const tileN=4,dz=(7.5-pathStart)/tileN
+  box('reveal',doorX,.012,(pathStart+7.5)/2,pathWidth,.023,7.5-pathStart)
+  for(let j=0;j<tileN;j++)box('floor',doorX,.027,pathStart+(j+.5)*dz,pathWidth-.009,.019,dz-.014,{tint:.90+j*.018})
+  for(const [a,b] of [[l+.022,walkL-.012],[walkR+.012,port-.024]])
+    box('grass',(a+b)/2,.041,(pathStart+7.45)/2,b-a,.064,7.45-pathStart)
   box('grass',0,.048,(b-7.5)/2,w-.03,.073,b+7.5)
   for(const [row,y] of [[lines,F],[upstairs,U]]){
     const j=y===F?0:.49
@@ -147,7 +154,9 @@ export function house(scene,site){
   }
   stage(2.01,2.26,F)
   panel('shell',port,r,F,U,f+.01,.176,{top:.64})
-  panel('reveal',l,port,F,U,f+.021,.174)
+  panel('reveal',l,doorX-doorWidth/2,F,U,f+.021,.174)
+  panel('reveal',doorX+doorWidth/2,port,F,U,f+.021,.174)
+  panel('reveal',doorX-doorWidth/2,doorX+doorWidth/2,F+2.48,U,f+.021,.174)
   for(let j=0;j<6;j++)box('reveal',walk,.66+j*.48,f+.104,r-port,.013,.018)
   // Portico with a genuinely open arch on 149.
   const porchZ=4.58, archY=2.655
@@ -172,10 +181,21 @@ export function house(scene,site){
   box(hood,(port+l)/2,3.829,(porchZ+f)/2,port-l,.31,porchZ-f)
   crown(hood,l+.06,port-.06,3.89,porchZ,1.36)
   stage(2.19,2.56,F)
-  glaze(entry-.065,1.76,f+.16,1.12,2.7,2,3,'oak')
-  box('bronze',entry+.052,1.55,f+.349,.032,.58,.071)
+  // The front door has its own threshold and timber leaf, not a window grid.
+  const doorZ=f+.072,zGlass=doorZ-.02,doorH=2.43,a=doorX-doorWidth/2,A=doorX+doorWidth/2
+  box('floor',doorX,F+.006,f+.11,doorWidth,.028,.27)
+  for(const x of [a+.031,A-.031])box('oak',x,F+doorH/2,doorZ,.068,doorH,.17)
+  box('oak',doorX,F+doorH,doorZ,doorWidth,.078,.17)
+  box('oak',a+.441,F+1.19,doorZ,.793,2.34,.108)
+  for(let j=0;j<5;j++)box('bronze',a+.154+j*.143,F+1.19,doorZ+.056,.009,2.29,.008)
+  box('frame',A-.277,F+1.19,doorZ,.038,2.34,.14)
+  box('glass',A-.161,F+1.19,zGlass,.222,2.34,.014)
+  box('oak',A-.161,F+.083,doorZ,.228,.14,.12)
+  box('room',doorX,F+1.24,f-.95,doorWidth+.05,2.48,.11)
+  box('oak',doorX,F-.005,f-.443,doorWidth,.033,.90)
+  box('bronze',a+.21,F+1.19,doorZ+.107,.042,.59,.068)
+  box('roomLamp',doorX,F+2.48,f+.4,.31,.027,.078)
   for(const x of round)oculus(x,1.938,f+.126,.439)
-  if(grand||!compact)railing(entry-.113,.37,porchZ+.242,1.61,.82)
   // Side walls continue up past the drive. Their stepped tops lead into the cornice.
   stage(2.044,2.425,.11)
   for(const s of [-1,1]){

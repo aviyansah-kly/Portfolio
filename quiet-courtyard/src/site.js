@@ -11,10 +11,13 @@ export function layout(id=149){
   const {width:w,parking,detail}=types[id],r=w/2,l=-r,front=2.36
   const back=front-id/(2*w),port=l+(id===149?2.03:id===130?2.21:2.22)
   const entry=(l+port)/2+.066
+  // Shared entrance geometry for the drawing, facade and landscape.
+  const access={x:entry-.06,pathWidth:1.27,doorWidth:1.18,landingEnd:4.56,stepDepth:.36,steps:3}
+  access.pathStart=access.landingEnd+access.stepDepth*access.steps
   const split=l+w*.48,stair=r-1.09,service=r-1.94
   const lines=[
     [l,back,r,back],[l,back,l,front],[r,back,r,front],
-    [l,front,entry-.63,front],[entry+.63,front,r,front],
+    [l,front,access.x-access.doorWidth/2,front],[access.x+access.doorWidth/2,front,r,front],
     [split,back,split,back+2.41],[split,back+3.3,split,back+3.63],
     [l,back+3.63,split,back+3.63],
     [service,back,service,back+1.12],[service,back+1.9,service,back+3.44],
@@ -32,7 +35,7 @@ export function layout(id=149){
   const round=id===98?[]:id===149?[port+1.33,r-1.26]:[r-.91]
   const windows=id===149?[[-1.54,.92,5.24,2.32],[.97,1.96,5.04,2.72]]:
     id===130?[[-1.07,1.12,5.08,2.6],[1.04,1.16,5.08,2.6]]:[[-1.33,1.42,5.12,2.51],[1.14,2.06,5.1,2.46]]
-  return {id,w,l,r,parking,detail,front,back,port,entry,lines,upstairs,posts,round,windows,split,stair,service}
+  return {id,w,l,r,parking,detail,front,back,port,entry,access,lines,upstairs,posts,round,windows,split,stair,service}
 }
 export function randomStream(seed=123) {
   return () => (seed=Math.imul(48271,seed)>>>0)/4294967296

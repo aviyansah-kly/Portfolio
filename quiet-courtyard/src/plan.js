@@ -3,7 +3,7 @@ import {randomStream} from './site.js'
 // The first sheet stays registered to the plot. The adjoining front study
 // uses the same openings, centre lines, eaves and front garden.
 export function drawPlan(site,width=1944,animate=false){
-  const {w,l,r,entry,port,id,round,back:b,front:f,windows,lines,posts,stair,split,service,parking}=site
+  const {w,l,r,entry,access,port,id,round,back:b,front:f,windows,lines,posts,stair,split,service,parking}=site
   const sheet=[(w+2.78)*2,18.1],u=width/sheet[0],height=Math.round(sheet[1]*u)
   const paper=()=>{const el=document.createElement('canvas');el.width=width;el.height=height;return el}
   const dest=paper(),ink=dest.getContext('2d'),layers=[],rand=randomStream(617)
@@ -73,13 +73,18 @@ export function drawPlan(site,width=1944,animate=false){
   for(const [x,z,X,Z] of lines)rect(x-.068,z-.068,X+.068,Z+.068,'#ebbaa2c0',cream,.022)
   for(const [x,z] of posts)rect(x-.103,z-.103,x+.103,z+.103,cream,null)
   // The front door, landing and stair run.
-  line(entry-.59,f,entry-.59,f-1.18,cream,.042)
-  arc(entry-.59,f,1.18,thin,.021,-Math.PI/2,0)
+  const {x:doorX,doorWidth,pathWidth,landingEnd,stepDepth,steps,pathStart}=access
+  const a=doorX-doorWidth/2,q=doorX-pathWidth/2,Q=doorX+pathWidth/2
+  const hinge=a+.836,leaf=.793
+  line(hinge,f,hinge,f-leaf,cream,.042)
+  arc(hinge,f,leaf,thin,.021,Math.PI,Math.PI*1.5)
   for(let j=0;j<16;j++)line(stair,f-j*.196,r-.086,f-j*.196,thin)
   line(r-.54,f-2.91,r-.54,f-.18,cream,.024)
   line(r-.678,f-.456,r-.54,f-.18,cream);line(r-.403,f-.456,r-.54,f-.18,cream)
-  rect(l+.096,f,port-.04,4.65,wash,cream)
-  for(let j=0;j<3;j++)rect(l+.12,4.65+j*.241,port-.058,4.89+j*.241,wash,thin)
+  rect(q,f,Q,landingEnd,wash,cream)
+  for(let j=0;j<steps;j++)rect(q,landingEnd+j*stepDepth,Q,landingEnd+(j+1)*stepDepth,wash,thin)
+  rect(q,pathStart,Q,7.5,wash,cream)
+  for(let j=1;j<4;j++)line(q,pathStart+(7.5-pathStart)*j/4,Q,pathStart+(7.5-pathStart)*j/4,thin,.016)
   rect(port,f,r,7.45,wash,thin)
   for(let j=1;j<10;j++)line(port,f+.51*j,r,f+.51*j,faint,.012)
   for(let i=1;i<9;i++)line(port+(r-port)*i/9,f,port+(r-port)*i/9,7.45,faint,.012)
@@ -116,9 +121,9 @@ export function drawPlan(site,width=1944,animate=false){
     for(const y of [-1.462,1.368])line(-h+.097,y,h-.097,y,rose)
     c.restore()
   }
-  hatch(l,-7.47,r,b-.12,.163);hatch(l,5.47,port,7.47,.105)
+  hatch(l,-7.47,r,b-.12,.163);hatch(l,pathStart,q,7.47,.105);hatch(Q,pathStart,port,7.47,.105)
   for(let j=0;j<4;j++)bush(l+.51+j*(w-1)/3,-7.22,.31+rand()*.157)
-  for(const [x,z,s] of [[.47,6.03,.48],[1.42,6.633,.68],[.49,7.02,.448],[1.39,5.73,.28]])bush(l+x,z,s)
+  for(const [x,z] of [[q-.17,6.03],[Q+.17,6.48],[q-.17,7.02],[Q+.18,7.12]])bush(x,z,.145)
   type('GROUND FLOOR    /    ILLUSTRATIVE',0,8.23,.274)
   pass()
   function frontStudy(){
@@ -179,11 +184,12 @@ export function drawPlan(site,width=1944,animate=false){
       arc(entry-.062,-2.635,.781,cream,.062,Math.PI,tau)
       arc(entry-.062,-2.635,.864,rose,.021,Math.PI,tau)
     }
-    for(const j of [-.211,.211])line(entry+j,-2.614,entry+j,-.213,rose)
+    rect(a,-2.38,a+doorWidth,-.03,deep,cream,.034)
+    line(a+doorWidth-.277,-2.38,a+doorWidth-.277,-.03,rose,.023)
     rect(port-.089,-3.441,r,-.089,wash,cream,.027);cornice(port-.128,r,-3.31)
     rect(port+.14,-3.04,r-.18,0,wash,rose,.024)
     for(const x of round)disc(x,-1.993)
-    for(let i=0;i<7;i++)bush(l+.25+i*.275,-.344,.31+rand()*.14)
+    for(const x of [q-.17,Q+.17])bush(x,-.125,.145)
   }
   frontStudy();c.restore()
   pass()
