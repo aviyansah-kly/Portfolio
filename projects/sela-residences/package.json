@@ -1,0 +1,36 @@
+{
+  "name": "sela-residences",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "deploy": "npm run build && wrangler deploy",
+    "qa": "node qa/check.mjs",
+    "geometry": "node --experimental-strip-types qa/geometry.mjs",
+    "posters": "node qa/posters.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "0.181.2",
+    "@react-three/fiber": "^9.4.0",
+    "@react-three/drei": "^10.7.7",
+    "lucide-react": "^0.561.0",
+    "@fontsource-variable/dm-sans": "^5.2.6",
+    "@fontsource/instrument-serif": "^5.2.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@types/three": "^0.181.0",
+    "@vitejs/plugin-react": "^5.1.1",
+    "vite": "^7.2.4",
+    "typescript": "~5.9.3",
+    "playwright": "^1.57.0",
+    "wrangler": "^4.129.0"
+  }
+}
