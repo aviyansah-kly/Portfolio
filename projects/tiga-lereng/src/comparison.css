@@ -531,3 +531,16 @@ dd {
     transform: none;
   }
 }
+
+
+/* Use the same edge-free studio lighting for portrait comparison stills. */
+@media (max-width: 575px), (aspect-ratio < 9/10) {
+  .ready #stage::after { content: none; }
+  .still::before {
+    content: '';
+    position: absolute;
+    inset: 1%;
+    background: radial-gradient(ellipse at 48% 51%, var(--wash), transparent 70%);
+  }
+  .still .hills { display: none; }
+}
