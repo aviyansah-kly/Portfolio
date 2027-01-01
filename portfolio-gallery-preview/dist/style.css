@@ -192,7 +192,6 @@ h1{font-size:var(--headline);line-height:1.12;letter-spacing:-.02em}
 .row:hover h3{transform:translateX(9px)}
 .row:hover span{color:var(--ink)}
 .row:hover svg{transform:translateX(-5px)}
-.playground{padding-bottom:120px}
 .board{height:clamp(430px,40vw,544px);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:4px;border-radius:16px;overflow:hidden;isolation:isolate;position:relative}
 .demo{min-width:0;min-height:0;position:relative;overflow:hidden;background:#141414;display:block}
 .demo:focus-visible{outline:2px solid white;outline-offset:-5px}
@@ -219,6 +218,45 @@ h1{font-size:var(--headline);line-height:1.12;letter-spacing:-.02em}
 .showcase figcaption span{font-size:14px;color:#aaa}
 .viewer-controls{justify-content:center;gap:20px}
 .viewer-controls span{font-size:14px;font-variant-numeric:tabular-nums}
+
+/* Client reviews. The edge fade extends beyond the text column. */
+.testimonials{padding-bottom:80px}
+.testimonials .intro p{text-wrap:balance}
+.reviews{margin-top:64px}
+.review-window{
+  --fade:clamp(24px,7vw,96px);
+  margin-inline:calc(-1 * var(--pad));overflow-x:auto;scroll-snap-type:x mandatory;
+  mask-image:linear-gradient(to right,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);
+}
+.review-window:focus-visible{outline-offset:-2px}
+.review-window.enhanced{overflow:clip;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.review-window.dragging{cursor:grabbing}
+.review-track{display:flex;gap:20px;padding-inline:var(--pad)}
+.review{
+  display:flex;flex-direction:column;justify-content:space-between;gap:20px;
+  flex:0 0 min(82vw,360px);min-height:249px;padding:24px;scroll-snap-align:center;
+  border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:20px;
+}
+.review blockquote{margin:0;font-size:14.61px;line-height:1.55;color:var(--muted)}
+.review figcaption{
+  display:grid;align-items:center;grid-template-columns:44px 1fr auto;column-gap:14px;
+  grid-template-rows:repeat(3,22px);font-size:14px;color:var(--muted);
+}
+.review .initial{
+  grid-row:1/4;width:44px;height:44px;display:grid;place-items:center;
+  border-radius:50%;background:#e8c5ab;color:#462317;font-weight:500;font-size:18px;
+}
+.review:nth-child(7n+2) .initial{background:#a9c0c7;color:#1a303a}
+.review:nth-child(7n+3) .initial{background:#c6c1dc;color:#322657}
+.review:nth-child(7n+4) .initial{background:#b8c7b2;color:#203b2e}
+.review:nth-child(7n+5) .initial{background:#d4b3b4;color:#442422}
+.review:nth-child(7n+6) .initial{background:#dbcfaf;color:#332d1c}
+.review:nth-child(7n) .initial{background:#b2bed3;color:#263248}
+.review figcaption strong{font-size:15px;font-weight:500;color:var(--ink)}
+.review figcaption svg{color:#efd395}
+.review figcaption span:not(.initial){grid-column:2/-1}
+.reviews .controls{padding:16px 0 0;gap:12px;justify-content:flex-end}
+.reviews .round{box-shadow:0 5px 16px #ffffff09}
 .footer{border-top:1px solid var(--line);font-size:14px;padding:48px 0}
 .footer .wrap{display:flex;justify-content:space-between;gap:32px}
 .footer .wrap>div{display:flex;flex-direction:column;gap:12px}
@@ -311,7 +349,8 @@ h1{font-size:var(--headline);line-height:1.12;letter-spacing:-.02em}
   .evidence.selectcom figure+figure img{aspect-ratio:4/5}
   .menu-content{padding-bottom:92px}
   .board{height:456px}
-  .playground{padding-bottom:88px}
+  .review-window{--fade:24px}
+  .review-track{padding-inline:0}
 }
 @media(max-width:365px){
   :root{--lead:29px}
@@ -323,6 +362,9 @@ h1{font-size:var(--headline);line-height:1.12;letter-spacing:-.02em}
   .caption>span{font-size:14px}
   .tools{gap:2px}
   .board{height:405px}
+  .review{padding:18px}
+  .review figcaption{column-gap:9px;font-size:13px}
+  .review figcaption svg{width:53px}
 }
 @media(max-height:550px){
   .menu-content{padding:4px var(--pad) 18px;gap:18px}

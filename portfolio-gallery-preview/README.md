@@ -36,6 +36,7 @@ The visual study used the public [homepage](https://www.johntorres.co/), its men
 | Caption | left 24, bottom 44 | Same | Same |
 | Controls | 40 px circles 40 px below the track, right inset 40 | Centered with a progress indicator | 34 px below on mobile to keep the buttons in view |
 | Notes | 120 px after controls, 500 px intro, first divider 64 px after CTA | Single column | Same, rows adapt to copy length |
+| Testimonials | 360 × 249 px cards, 20 px gap and radius, 24 px padding | 320 × 249 px cards, 40 px controls on the right | Same, 16 px from cards to controls and 80 px to the footer |
 | Detail | Title around 69 px, media 783 × 522, split metadata and text | Title around 48 px, media 335 × 447 | Same proportions, stacked at narrow widths |
 
 The 1440 px check placed the main card at x 115, y 464. At 1024 px the corresponding values were x 40, y 455, width 881. The dark section uses a 16 px medium label, a narrow introduction, then a two-column list with a 24 px arrow. The content sets the final row heights.
@@ -51,13 +52,15 @@ Animation durations below are estimates or implementation values. The capture fr
 | Drag follows the pointer. Previous and next move a full card plus the gap with a long deceleration. | An 850 ms snap, no overshoot, with horizontal intent detection and native vertical scrolling. |
 | The header moves off the top while scrolling down. The background switches as the lead area leaves the screen, before the editorial list. | Header returns on upward scroll. The palette fades over 640 ms around 20% of viewport height, capped at 180 px. |
 | Labels entered from 18 px below. The intro and rows had greater travel. | The intro moves 24 px, rows 40 px. Reveal time is 610 ms with small offsets for introductory elements. |
+| Testimonial cards moved about 42 px per second on desktop and stopped on hover. The mobile next button moved one card and its gap. | Desktop drifts at 42 px per second while visible. Hover or focus pauses it. Manual navigation stops the drift and settles in 480 ms. Touch and reduced motion start with a stationary row. |
 | The dark menu fills the screen. Centered links settle upward and shrink away on close. | A 560 ms entry, 42 ms link stagger and 460 ms close. Native dialog focus containment and Escape return focus to the menu button. |
 
 ## Content and credits
 
 - Selectcom covers the migration, responsive fixes and QA of a client-supplied design. The review build and the current company site are linked separately.
 - Panorama covers the bilingual site design and implementation. Liputan6 Quran separates design and prototyping from the team’s implementation. Each retains the previous project link.
-- The three design notes are drafts. The experiments link to the existing Tiga Lereng, Maison Veyra and District Lens demos. No client quote, patent or undisclosed internal project is included.
+- The three design notes are drafts. The experiments link to the existing Tiga Lereng, Maison Veyra and District Lens demos.
+- [Testimonials](https://avi-portfolio-editorial.avi-yansah.workers.dev/#testimonials) uses verbatim excerpts from seven five-star [public Fiverr reviews](https://www.fiverr.com/aviyansah#reviews_header_as_seller). The public username and review date in `content.mjs` identify each source. The link opens the seller’s review list. Colored initials stand in for profile photos. Reviews refer to freelance work in general and are independent of the featured case studies.
 - The six original gallery WebPs are preserved. Additional local WebPs are browser captures of the same projects. Device frames, surfaces, shadows and masks are original CSS. The downloadable résumé is the approved two-page PDF.
 - [BDO Grotesk](https://github.com/LCTipografi/BDO-Grotesk/tree/bbabafbd7bbddb106852d4a5e138fffcc1d3d9ef/Fonts/Webfont) is self-hosted in Regular, Medium and DemiBold. See [SIL Open Font License](dist/fonts/OFL.txt).
 

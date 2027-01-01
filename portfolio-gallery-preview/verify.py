@@ -43,8 +43,8 @@ def check_slide(page, i):
       return Math.abs(x-origin)<1 && document.querySelectorAll('.dots i')[i].classList.contains('on')
     }""",arg=i,timeout=6000)
 
-def drag(page, mobile):
-    b=page.locator('.slide:not([aria-hidden])').first.bounding_box()
+def drag(page, mobile, card):
+    b=card.bounding_box()
     x=round(b['x']+b['width']*.78)
     y=round(b['y']+b['height']*.5)
     dx=round(b['width']*.56)
@@ -60,7 +60,59 @@ def drag(page, mobile):
         page.mouse.down()
         page.mouse.move(x-dx,y+3,steps=10)
         page.mouse.up()
-    check_slide(page,1)
+
+def check_reviews(page, mobile, reduce):
+    rail=page.locator('.reviews')
+    cards=rail.locator('.review')
+    view=rail.locator('.review-window')
+    url='https://www.fiverr.com/aviyansah#reviews_header_as_seller'
+    assert page.locator('#testimonials .pill').get_attribute('href')==url
+    assert cards.count()==7
+    assert len(set(cards.locator('strong').all_text_contents()))==7
+    assert rail.locator('svg[aria-label="5 out of 5 stars"]').count()==7
+    assert cards.locator('blockquote').evaluate_all('''(els,url)=>els.every(
+        e=>e.cite===url && e.textContent.trim().length>0 && e.scrollWidth<=e.clientWidth)''',url)
+    assert cards.locator('figcaption').evaluate_all('''els=>els.every(e=>
+        [...e.children].every(c=>c.getBoundingClientRect().right <= e.getBoundingClientRect().right + .5))''')
+    view.evaluate('e=>e.scrollIntoView({block:"center",behavior:"instant"})')
+    page.wait_for_function("getComputedStyle(document.querySelector('.reviews')).opacity==='1'")
+    def left(): return cards.first.bounding_box()['x']
+    before=left()
+    page.wait_for_timeout(350)
+    if mobile or reduce:
+        assert abs(left()-before)<.5
+    else:
+        assert abs(left()-before)>1
+        view.hover()
+        page.wait_for_timeout(100)
+        paused=left()
+        page.wait_for_timeout(230)
+        assert abs(left()-paused)<.5
+    def settled(i):
+        page.wait_for_function("""i=>{
+          const rail=document.querySelector('.reviews'), card=rail.querySelectorAll('.review')[i];
+          const r=card.getBoundingClientRect();
+          return r.left>=0 && r.right<=innerWidth && rail.querySelector('[data-status]').textContent.includes(
+            card.querySelector('blockquote').textContent)
+        }""",arg=i,timeout=4000)
+    view.focus()
+    page.keyboard.press('Home')
+    settled(0)
+    origin=left()
+    drag(page,mobile,cards.first)
+    settled(1)
+    rail.locator('.prev').click()
+    settled(0)
+    rail.locator('.prev').click()
+    settled(6)
+    rail.locator('.next').click()
+    settled(0)
+    for key,i in [('ArrowRight',1),('ArrowLeft',0),('End',6),('Home',0)]:
+        page.keyboard.press(key)
+        settled(i)
+    assert abs(left()-origin)<.5
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    print('Fiverr reviews, motion, controls, keyboard and gestures OK',flush=True)
 
 def inspect(browser, width, height, reduce=False):
     mobile=width<500
@@ -103,7 +155,8 @@ def inspect(browser, width, height, reduce=False):
     for key,idx in [('ArrowLeft',2),('ArrowRight',0),('End',2),('Home',0)]:
         p.keyboard.press(key)
         check_slide(p,idx)
-    drag(p,mobile)
+    drag(p,mobile,p.locator('.slide:not([aria-hidden])').first)
+    check_slide(p,1)
     assert urlparse(p.url).path=='/'
     p.wait_for_timeout(450)
     active=p.locator('.project[tabindex="0"]')
@@ -128,6 +181,7 @@ def inspect(browser, width, height, reduce=False):
     p.keyboard.press('Escape')
     p.locator('#viewer').wait_for(state="hidden")
     assert p.evaluate("document.activeElement.classList.contains('expand')")
+    check_reviews(p,mobile,reduce)
     if width==390:
         p.locator('.row').nth(1).click()
         p.wait_for_url(ROOT+'/notes/#languages')

@@ -6,6 +6,39 @@ export const profiles = [
   ['GitHub', 'https://github.com/aviyansah-kly']
 ];
 
+// Verbatim excerpts of public seller reviews. The handle and date identify
+// each review in Avi's Fiverr account. No order or buyer contact data is stored.
+export const reviews = [
+  {
+    user: 'trustxone', country: 'United States', date: '2025-07-01', rating: 5,
+    quote: "I've worked with many freelancers over the years, but very few took the time to deeply understand my project like Avi did."
+  },
+  {
+    user: 'carlbresnahan', country: 'United Kingdom', date: '2024-08-05', rating: 5,
+    quote: "Avi did an INCREDIBLE job designing my landing page. The attention to detail and visual appeal truly exceeded my expectations."
+  },
+  {
+    user: 'jbunny26', country: 'United States', date: '2026-04-09', rating: 5,
+    quote: "He was able to recreate some designs pixel perfect in Figma for us, which was exactly what we were looking for."
+  },
+  {
+    user: 'steveclaypool', country: 'United States', date: '2021-02-06', rating: 5,
+    quote: "I had a custom project that was a large web app with many screenshots. It needed only 1 revision."
+  },
+  {
+    user: 'bdzbadiuz', country: 'United Kingdom', date: '2026-04-22', rating: 5,
+    quote: "The final design is sleek, highly professional, and perfectly represents our brand identity."
+  },
+  {
+    user: 'mlwilliams888', country: 'United States', date: '2026-06-23', rating: 5,
+    quote: "I work with Avi often and enjoy his quick service, creative skill, and attention to detail."
+  },
+  {
+    user: 'benloyer75', country: 'Canada', date: '2026-02-14', rating: 5,
+    quote: "I have completed more than a dozen projects with his team. That is not by chance."
+  }
+];
+
 export const projects = [
   {
     slug: 'selectcom', title: 'Selectcom Telecom', category: 'Website migration & QA',

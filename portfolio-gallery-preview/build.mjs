@@ -1,6 +1,6 @@
 import {mkdirSync, writeFileSync, existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {projects, notes, experiments, email, profiles} from './content.mjs';
+import {projects, notes, experiments, email, profiles, reviews} from './content.mjs';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const esc = text => text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
@@ -101,6 +101,22 @@ const viewer=`<dialog id="viewer" aria-label="Playground projects">
   ${experiments.map(e=>`<figure hidden>${image(e.key,e.alt)}<figcaption>${visit(e.url,e.title)}<span>Concept</span></figcaption></figure>`).join('')}
   </div><div class="viewer-controls">${button('prev','Previous concept')}<span aria-live="polite"></span>${button('next','Next concept')}</div>
 </dialog>`;
+const reviewSource=profiles.find(([name])=>name==='Fiverr')[1]+'#reviews_header_as_seller';
+const reviewDate=new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+function testimonial({quote,user,country,date,rating}){
+  const stars=Array.from({length:rating},(_,i)=>
+    `<path transform="translate(${i*13})" d="M6 0.4 7.7 4l4 .54-2.9 2.8.69 4L6 9.45l-3.5 1.9.7-4L.3 4.54 4.3 4Z"/>`).join('');
+  return `<figure class="review">
+    <blockquote cite="${reviewSource}"><p>${esc(quote)}</p></blockquote>
+    <figcaption>
+      <span class="initial" aria-hidden="true">${esc(user[0].toUpperCase())}</span>
+      <strong>${esc(user)}</strong>
+      <svg role="img" aria-label="${rating} out of 5 stars" width="64" height="12" viewBox="0 0 64 12" fill="currentColor">${stars}</svg>
+      <span>${esc(country)}</span>
+      <span>Fiverr review · <time datetime="${date}">${reviewDate.format(new Date(date))}</time></span>
+    </figcaption>
+  </figure>`;
+}
 const heading = 'I design websites and digital products for teams and businesses.';
 page('','Product design & websites',heading,`
   <section class="hero wrap">
@@ -118,6 +134,19 @@ page('','Product design & websites',heading,`
     ${intro('Playground','Three experiments in motion, from a bottle of soda to a city block.')}
     <div class="board" data-rise>${board()}${board(true)}${showButton}</div>
     ${viewer}
+  </section>
+  <section class="wrap block testimonials" id="testimonials">
+    ${intro('Testimonials','A few words from clients I’ve worked with.',
+      `<a data-rise style="--delay:130ms;--dy:10px" class="pill" href="${reviewSource}" target="_blank" rel="noopener noreferrer">View on Fiverr</a>`)}
+    <div class="reviews" data-rise style="--dy:30px" role="region" aria-roledescription="carousel" aria-label="Fiverr reviews">
+      <div class="review-window" tabindex="0" role="group" aria-label="Client testimonials. Use the arrow keys to browse.">
+        <div class="review-track">${reviews.map(testimonial).join('\n')}</div>
+      </div>
+      <div class="controls">
+        ${button('prev','Previous testimonial')}${button('next','Next testimonial')}
+      </div>
+      <span class="sr" data-status aria-live="polite" aria-atomic="true"></span>
+    </div>
   </section>
 `,'home');
 

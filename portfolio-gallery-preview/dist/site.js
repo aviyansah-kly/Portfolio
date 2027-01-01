@@ -254,6 +254,116 @@ function setupCarousel(region) {
 }
 document.querySelectorAll('.carousel').forEach(setupCarousel);
 
+function setupReviews(rail) {
+  const view=rail.querySelector('.review-window');
+  const track=rail.querySelector('.review-track');
+  const cards=[...track.children];
+  const count=cards.length;
+  const status=rail.querySelector('[data-status]');
+  const desktop=matchMedia('(hover:hover) and (pointer:fine)');
+  const wrap=i=>((i%count)+count)%count;
+  let step, inset, position=0, target=null, drag=null;
+  let visible=false, manual=false, frame, lastTime;
+
+  // Reposition each card only beyond the clipped edges. No duplicated reviews
+  // or hidden copies in the reading order.
+  function draw(at) {
+    position=at;
+    cards.forEach((card,i)=>{
+      const slot=wrap(i-at+2)-2;
+      card.style.transform='translate3d('+(inset+(slot-i)*step)+'px,0,0)';
+    });
+  }
+  function size() {
+    const style=getComputedStyle(track);
+    const gap=parseFloat(style.columnGap);
+    const width=view.clientWidth-2*parseFloat(style.paddingLeft);
+    step=cards[0].getBoundingClientRect().width+gap;
+    const columns=Math.max(1,Math.floor((width+gap)/step));
+    inset=(width+gap-columns*step)/2;
+    draw(position);
+  }
+  function glide(now) {
+    const dt=Math.min(100,now-lastTime);
+    draw(wrap(position+42*dt/1000/step));
+    lastTime=now;
+    frame=requestAnimationFrame(glide);
+  }
+  function playback() {
+    if (target!==null || drag) return;
+    cancelAnimationFrame(frame);
+    if (!visible || manual || !desktop.matches || reduced.matches ||
+        rail.matches(':hover,:focus-within') || document.hidden) return;
+    lastTime=performance.now();
+    frame=requestAnimationFrame(glide);
+  }
+  function go(to) {
+    if (drag) return;
+    manual=true;
+    cancelAnimationFrame(frame);
+    const from=position, start=performance.now();
+    target=to;
+    function advance(now) {
+      const t=reduced.matches ? 1 : Math.max(0,Math.min(1,(now-start)/480));
+      draw(from+(to-from)*(1-(1-t)**4));
+      if (t<1) {frame=requestAnimationFrame(advance);return}
+      const i=wrap(to);
+      target=null;
+      draw(i);
+      status.textContent=(i+1)+' of '+count+'. '+cards[i].querySelector('blockquote').textContent+
+        ' — '+cards[i].querySelector('strong').textContent;
+    }
+    advance(start);
+  }
+  function move(delta) {go(Math.round(target??position)+delta)}
+  rail.querySelector('.prev').addEventListener('click',()=>move(-1));
+  rail.querySelector('.next').addEventListener('click',()=>move(1));
+  rail.addEventListener('keydown',e=>{
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key==='ArrowRight') move(1);
+    else if (e.key==='ArrowLeft') move(-1);
+    else if (e.key==='Home') go(0);
+    else if (e.key==='End') go(count-1);
+    else return;
+    e.preventDefault();
+  });
+  view.addEventListener('pointerdown',e=>{
+    if (!e.isPrimary || e.button!==0 || drag) return;
+    cancelAnimationFrame(frame);
+    target=null;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,from:position};
+    view.setPointerCapture(e.pointerId);
+  });
+  view.addEventListener('pointermove',e=>{
+    if (drag?.id!==e.pointerId) return;
+    const dx=drag.x-e.clientX;
+    if (!drag.active && (Math.abs(dx)<6 || Math.abs(dx)<Math.abs(drag.y-e.clientY))) return;
+    drag.active=true;
+    view.classList.add('dragging');
+    draw(drag.from+dx/step);
+  });
+  function release(e) {
+    if (drag?.id!==e.pointerId) return;
+    const {active,from}=drag;
+    drag=null;
+    view.classList.remove('dragging');
+    if (e.type==='pointercancel' && !active) {playback();return}
+    const distance=position-from;
+    go(Math.round(from)+(Math.abs(distance)>.14 ? Math.sign(distance)*Math.max(1,Math.round(Math.abs(distance))) : 0));
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) view.addEventListener(type,release);
+  view.classList.add('enhanced');
+  size();
+  new ResizeObserver(size).observe(view);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;playback()}).observe(view);
+  for (const type of ['pointerenter','pointerleave','focusin']) rail.addEventListener(type,playback);
+  rail.addEventListener('focusout',()=>queueMicrotask(playback));
+  document.addEventListener('visibilitychange',playback);
+  desktop.addEventListener('change',playback);
+  reduced.addEventListener('change',()=>{if (reduced.matches) draw(wrap(Math.round(position)));playback()});
+}
+document.querySelectorAll('.reviews').forEach(setupReviews);
+
 const viewer=document.querySelector('#viewer');
 if (viewer) {
   const figures=[...viewer.querySelectorAll('figure')];
