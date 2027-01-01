@@ -483,3 +483,6 @@ h1{font-size:var(--headline);line-height:1.12;letter-spacing:-.02em}
 }
 @media(prefers-reduced-motion:reduce){.contact-drawer[open],.contact-drawer[open]::backdrop{animation:none}}
 @media(scripting:none){[data-case-contact]{display:none}}
+.drawer-sentence input[name="name"]{width:11ch}
+.drawer-links>a{display:inline-flex;align-items:center;gap:6px;justify-self:start}
+.drawer-links>a svg{flex:none}
