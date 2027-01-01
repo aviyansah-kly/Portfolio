@@ -375,3 +375,13 @@ h1{font-size:var(--headline);line-height:1.12;letter-spacing:-.02em}
   .project:hover,.project:hover .art,.demo:hover img,.row:hover>*,.secondary:hover svg{transform:none!important}
   .wait{opacity:1!important;transform:none!important}
 }
+
+/* Portfolio introduction and verified client proof. */
+.hero-detail{max-width:48ch;margin:17px 0 0;color:var(--muted);font-size:clamp(16px,1.4vw,19px);line-height:1.45;text-wrap:pretty}
+.seller-proof{box-sizing:border-box;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;max-width:560px;margin:32px 0 0;padding:20px 0;border-block:1px solid rgba(255,255,255,.16)}
+.seller-proof>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px}
+.seller-proof dt{color:var(--sub);font-size:13px;line-height:1.3}
+.seller-proof dd{margin:0;font-size:clamp(23px,3vw,32px);line-height:1.1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.seller-proof a{text-underline-offset:.18em;text-decoration-thickness:1px}
+.seller-proof a:hover{text-decoration-line:underline}
+@media(max-width:600px){.hero-detail{margin-top:15px;max-width:34ch}.seller-proof{margin-top:25px;gap:9px;padding:16px 0}}

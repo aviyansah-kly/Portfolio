@@ -6,6 +6,14 @@ export const profiles = [
   ['GitHub', 'https://github.com/aviyansah-kly']
 ];
 
+// Public Fiverr seller metrics checked January 1, 2027. Order count is as displayed.
+export const fiverrStats = {
+  rating: '5.0/5',
+  reviews: '651',
+  orders: '1,000',
+  ordersSource: 'https://www.fiverr.com/aviyansah/help-convert-sketch-file-to-psd-file-on-otherwise'
+};
+
 // Verbatim excerpts of public seller reviews. The handle and date identify
 // each review in Avi's Fiverr account. No order or buyer contact data is stored.
 export const reviews = [

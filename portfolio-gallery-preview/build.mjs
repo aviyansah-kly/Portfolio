@@ -1,6 +1,6 @@
 import {mkdirSync, writeFileSync, existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {projects, notes, experiments, email, profiles, reviews} from './content.mjs';
+import {projects, notes, experiments, email, profiles, reviews, fiverrStats} from './content.mjs';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const esc = text => text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
@@ -117,10 +117,20 @@ function testimonial({quote,user,country,date,rating}){
     </figcaption>
   </figure>`;
 }
-const heading = 'I design websites and digital products for teams and businesses.';
-page('','Product design & websites',heading,`
+const heading = 'I design and build websites that give customers a reason to choose you.';
+const heroDetail = 'I work with businesses and agencies, from the first Figma design to a live WordPress site.';
+const sellerMetrics = [
+  ['Seller rating', fiverrStats.rating, reviewSource],
+  ['Client reviews', fiverrStats.reviews, reviewSource],
+  ['Orders completed', fiverrStats.orders, fiverrStats.ordersSource]
+];
+const sellerProof = `<dl class="seller-proof" data-rise aria-label="Fiverr seller stats">
+  ${sellerMetrics.map(([label, value, source]) => `<div><dt>${label}</dt><dd><a href="${source}" target="_blank" rel="noopener noreferrer" aria-label="${value} ${label.toLowerCase()} on Fiverr">${value}</a></dd></div>`).join('')}
+</dl>`;
+page('','Product design & websites',heading+' '+heroDetail,`
   <section class="hero wrap">
-    <h1 data-headline>I design websites and digital products<br> for teams and businesses.</h1>
+    <h1 data-headline>I design and build websites<br> that give customers a reason to choose you.</h1>
+    <p class="hero-detail" data-rise>${heroDetail}</p>
     <a class="secondary" href="/Avi-Yansah-CV.pdf" download="Avi-Yansah-CV.pdf">${down}<span>Download résumé</span></a>
   </section>
   ${carousel(projects.map(p=>({name:p.title,url:'/work/'+p.slug+'/',media:cover(p.slug)+caption(p)})),'Selected case studies','featured')}
@@ -138,6 +148,7 @@ page('','Product design & websites',heading,`
   <section class="wrap block testimonials" id="testimonials">
     ${intro('Testimonials','A few words from clients I’ve worked with.',
       `<a data-rise style="--delay:130ms;--dy:10px" class="pill" href="${reviewSource}" target="_blank" rel="noopener noreferrer">View on Fiverr</a>`)}
+    ${sellerProof}
     <div class="reviews" data-rise style="--dy:30px" role="region" aria-roledescription="carousel" aria-label="Fiverr reviews">
       <div class="review-window" tabindex="0" role="group" aria-label="Client testimonials. Use the arrow keys to browse.">
         <div class="review-track">${reviews.map(testimonial).join('\n')}</div>
