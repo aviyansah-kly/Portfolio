@@ -11,6 +11,8 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-italic.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2">
     <link rel="stylesheet" href="/src/style.css">
+    <link rel="stylesheet" href="/src/controls.css">
+    <link rel="stylesheet" href="/src/comparison.css">
     <link rel="preload" as="image" href="/poster/awal.webp" media="(min-aspect-ratio: 11/10)">
     <link rel="preload" as="image" href="/poster/awal-p.webp" media="(aspect-ratio < 3/5)">
     <link rel="preload" as="image" href="/poster/awal-t.webp" media="(3/5 <= aspect-ratio < 11/10)">
@@ -33,11 +35,44 @@
     <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7.5-7.5L20 12l-7.5 7.5"/></symbol>
       <symbol id="soda" viewBox="0 0 26 26"><circle cx="9" cy="16" r="6"/><circle cx="17.5" cy="5.5" r="3.4"/><circle cx="21.5" cy="18.5" r="1.7"/></symbol>
+      <symbol id="hills" viewBox="0 0 280 280">
+        <defs>
+          <path id="ridge" d="M-6 120C45 116 60 76 91 89S146 152 201 143S245 114 290 110"/>
+          <path id="field" d="M-6 186C30 156 72 191 128 155S188 96 226 122S263 141 290 131"/>
+          <path id="bank" d="M-6 200Q38 164 92 193T183 197T290 153"/>
+          <g id="terrace">
+            <use href="#bank"/><use href="#bank" y="6"/><use href="#bank" y="12"/>
+            <use href="#bank" y="18"/><use href="#bank" y="24"/><use href="#bank" y="30"/>
+          </g>
+        </defs>
+        <g stroke="currentColor" stroke-width="1">
+          <g opacity=".21">
+            <use href="#ridge"/><use href="#ridge" y="8"/><use href="#ridge" y="16"/>
+            <use href="#ridge" y="24"/><use href="#ridge" y="32"/><use href="#ridge" y="40"/>
+            <use href="#ridge" y="48"/><use href="#ridge" y="56"/><use href="#ridge" y="64"/>
+          </g>
+          <path d="M-6 186C30 156 72 191 128 155S188 96 226 122S263 141 290 131V285H-6Z" fill="var(--wash)" stroke="none"/>
+          <g opacity=".28">
+            <use href="#field"/><use href="#field" y="6"/><use href="#field" y="12"/>
+            <use href="#field" y="18"/><use href="#field" y="24"/><use href="#field" y="30"/>
+            <use href="#field" y="36"/><use href="#field" y="42"/><use href="#field" y="48"/>
+            <use href="#field" y="54"/><use href="#field" y="60"/>
+          </g>
+          <path d="M-6 200Q38 164 92 193T183 197T290 153V285H-6Z" fill="var(--wash)" stroke="none"/>
+          <g opacity=".36">
+            <use href="#terrace"/><use href="#terrace" y="36"/><use href="#terrace" y="72"/>
+            <use href="#terrace" y="108"/>
+          </g>
+        </g>
+      </symbol>
     </svg>
     <a href="#stroberi" class="skip">Lompat ke konten</a>
     <header>
       <a href="#awal" class="brand" aria-label="Tiga Lereng, ke awal"><img src="/lereng.svg" width="59" height="38" alt="">TIGA LERENG</a>
-      <button type="button" id="choose" aria-controls="choices" aria-expanded="false">Pilih rasa <span aria-hidden="true"></span></button>
+      <button type="button" id="choose" aria-controls="choices" aria-expanded="false">
+        <span class="roll"><span>Pilih rasa</span></span>
+        <span class="burger" aria-hidden="true"></span>
+      </button>
       <nav id="choices" aria-label="Pilih rasa" hidden>
         <a href="#stroberi"><i></i>Stroberi &amp; Basil</a>
         <a href="#kasturi"><i></i>Kasturi &amp; Garam Laut</a>
@@ -54,7 +89,10 @@
             <div class="copy">
               <p class="eyebrow"><svg aria-hidden="true"><use href="#soda"/></svg>Soda botani <span>·</span> Non-alkohol</p>
               <h1 id="title" tabindex="-1">Tiga rasa<br>dari <em>lereng.</em></h1>
-              <a href="#stroberi" class="action">Lihat tiga rasa <svg class="down"><use href="#arrow"/></svg></a>
+              <a href="#stroberi" class="action">
+                <span class="roll"><span>Lihat tiga rasa</span></span>
+                <span class="roundel" aria-hidden="true"><svg class="down"><use href="#arrow"/></svg></span>
+              </a>
             </div>
           </section>
           <section id="stroberi" aria-labelledby="red">
@@ -92,7 +130,10 @@
             <picture><source media="(aspect-ratio < 3/5)" srcset="/poster/tiga-rasa-p.webp"><source media="(aspect-ratio < 11/10)" srcset="/poster/tiga-rasa-t.webp"><img loading="lazy" src="/poster/tiga-rasa.webp" alt="Ketiga botol Tiga Lereng berjajar di satu permukaan."></picture>
             <div class="copy">
               <h2 id="together" tabindex="-1">Pilih rasa<br><em>pertama</em><br>kamu.</h2>
-              <a href="#perbandingan" class="action">Bandingkan rasa <svg class="down"><use href="#arrow"/></svg></a>
+              <a href="#perbandingan" class="action">
+                <span class="roll"><span>Bandingkan rasa</span></span>
+                <span class="roundel" aria-hidden="true"><svg class="down"><use href="#arrow"/></svg></span>
+              </a>
             </div>
           </section>
           <nav class="rail" aria-label="Navigasi bab">
@@ -114,15 +155,71 @@
         </div>
       </div>
     </main>
-    <footer id="perbandingan">
-      <h2 tabindex="-1">Bandingkan <em>rasa.</em></h2>
-      <dl>
-        <div><dt><i></i>Stroberi &amp; Basil</dt><dd>Manis buah matang, lalu harum basil.</dd></div>
-        <div><dt><i></i>Kasturi &amp; Garam Laut</dt><dd>Segar dan asam, dengan sentuhan asin.</dd></div>
-        <div><dt><i></i>Jahe &amp; Asam Jawa</dt><dd>Hangat di awal, asam di akhir.</dd></div>
-      </dl>
-      <div class="end"><a class="brand" href="#awal"><img src="/lereng.svg" width="59" height="38" alt="">TIGA LERENG</a>
-        <a class="action" href="#awal">Kembali ke awal <svg class="up"><use href="#arrow"/></svg></a></div>
+    <footer id="perbandingan" aria-labelledby="compare-title">
+      <h2 id="compare-title" tabindex="-1"><span>Bandingkan <em>rasa.</em></span></h2>
+      <div class="tasting">
+        <a class="taste" href="#stroberi">
+          <div class="still" aria-hidden="true">
+            <svg class="hills" viewBox="0 0 280 280"><use href="#hills"/></svg>
+            <span class="shadow"></span>
+            <span class="fizz"></span>
+            <img class="bottle" src="/rasa/stroberi.webp" width="320" height="1000" alt="" loading="lazy">
+            <img class="fruit f1" src="/buah/stroberi.webp" alt="" loading="lazy">
+            <img class="fruit f2" src="/buah/basil.webp" alt="" loading="lazy">
+            <img class="fruit f3" src="/buah/belah.webp" alt="" loading="lazy">
+          </div>
+          <div class="profile">
+            <h3>Stroberi &amp; Basil <span class="go" aria-hidden="true"><svg><use href="#arrow"/></svg></span></h3>
+            <dl>
+              <div><dt>Di awal</dt><dd>Manis stroberi</dd></div>
+              <div><dt>Di akhir</dt><dd>Harum basil</dd></div>
+            </dl>
+          </div>
+        </a>
+        <a class="taste" href="#kasturi">
+          <div class="still" aria-hidden="true">
+            <svg class="hills" viewBox="0 0 280 280"><use href="#hills"/></svg>
+            <span class="shadow"></span>
+            <span class="fizz"></span>
+            <img class="bottle" src="/rasa/kasturi.webp" width="320" height="1000" alt="" loading="lazy">
+            <img class="fruit f1" src="/buah/kasturi.webp" alt="" loading="lazy">
+            <img class="fruit f2" src="/rasa/garam.webp" alt="" loading="lazy">
+            <img class="fruit f3" src="/rasa/irisan.webp" alt="" loading="lazy">
+          </div>
+          <div class="profile">
+            <h3>Kasturi &amp; Garam Laut <span class="go" aria-hidden="true"><svg><use href="#arrow"/></svg></span></h3>
+            <dl>
+              <div><dt>Di awal</dt><dd>Asam segar</dd></div>
+              <div><dt>Di akhir</dt><dd>Sedikit asin</dd></div>
+            </dl>
+          </div>
+        </a>
+        <a class="taste" href="#jahe">
+          <div class="still" aria-hidden="true">
+            <svg class="hills" viewBox="0 0 280 280"><use href="#hills"/></svg>
+            <span class="shadow"></span>
+            <span class="fizz"></span>
+            <img class="bottle" src="/rasa/jahe.webp" width="320" height="1000" alt="" loading="lazy">
+            <img class="fruit f1" src="/buah/jahe.webp" alt="" loading="lazy">
+            <img class="fruit f2" src="/buah/iris.webp" alt="" loading="lazy">
+            <img class="fruit f3" src="/buah/asam.webp" alt="" loading="lazy">
+          </div>
+          <div class="profile">
+            <h3>Jahe &amp; Asam Jawa <span class="go" aria-hidden="true"><svg><use href="#arrow"/></svg></span></h3>
+            <dl>
+              <div><dt>Di awal</dt><dd>Hangat jahe</dd></div>
+              <div><dt>Di akhir</dt><dd>Asam jawa</dd></div>
+            </dl>
+          </div>
+        </a>
+      </div>
+      <div class="end">
+        <a class="brand" href="#awal" aria-label="Tiga Lereng, ke awal"><img src="/lereng.svg" width="59" height="38" alt=""><span>TIGA LERENG</span></a>
+        <a class="action" href="#awal">
+          <span class="roll"><span>Kembali ke awal</span></span>
+          <span class="roundel" aria-hidden="true"><svg class="up"><use href="#arrow"/></svg></span>
+        </a>
+      </div>
     </footer>
     <script>
       // Resolve the initial poster before deferred modules and native fragment scrolling.

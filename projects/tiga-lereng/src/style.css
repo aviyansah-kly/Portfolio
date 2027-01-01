@@ -63,8 +63,7 @@ button,
 .rail,
 .track,
 .steps,
-.end,
-dt {
+.end {
   display: flex;
   align-items: center;
 }
@@ -151,45 +150,6 @@ header > *,
   height: auto;
   width: 2.32em;
 }
-#choose,
-.steps a {
-  border: 1px solid #22251d9c;
-  border-radius: 80px;
-  justify-content: center;
-  transition:
-    background 0.3s,
-    color 0.3s,
-    transform 0.3s;
-}
-#choose {
-  height: clamp(46px, 5.4svh, 58px);
-  gap: 20px;
-  font-size: 15px;
-  font-weight: 580;
-  letter-spacing: -0.025em;
-  padding: 0 23px;
-  background: #fff8ed25;
-  backdrop-filter: blur(9px);
-}
-#choose span {
-  display: grid;
-  gap: 5px;
-}
-#choose span:before,
-#choose span:after {
-  content: '';
-  width: 18px;
-  height: 1.5px;
-  border-radius: 2px;
-  background: currentColor;
-  transition: transform 0.3s;
-}
-#choose[aria-expanded='true'] span:before {
-  transform: translateY(3.25px) rotate(45deg);
-}
-#choose[aria-expanded='true'] span:after {
-  transform: translateY(-3.25px) rotate(-45deg);
-}
 #choices {
   position: absolute;
   right: 0;
@@ -225,12 +185,12 @@ i {
 }
 #kasturi,
 #choices a:nth-child(2),
-dl div:nth-child(2) {
+.taste:nth-child(2) {
   --accent: var(--green);
 }
 #jahe,
 #choices a:nth-child(3),
-dl div:nth-child(3) {
+.taste:nth-child(3) {
   --accent: var(--gold);
 }
 #story,
@@ -283,8 +243,7 @@ section#bahan {
   width: 37vw;
 }
 h1,
-h2,
-dt {
+h2 {
   font:
     480 var(--heading) / 0.96 Fraunces,
     Georgia,
@@ -333,25 +292,8 @@ h2 {
   max-width: 19em;
   text-wrap: balance;
 }
-.action {
-  background: var(--red);
-  color: #fff9ee;
-  border-radius: 90px;
-  gap: 30px;
-  min-height: clamp(52px, 7svh, 76px);
-  font-weight: 590;
-  font-size: clamp(16px, 1.18vw, 22px);
-  padding: 0 1.65em;
-  letter-spacing: -0.022em;
-  transition:
-    background 0.3s,
-    transform 0.3s;
-}
 .copy .action {
   margin-top: 1.2svh;
-}
-.action svg {
-  transition: translate 0.3s;
 }
 .rail {
   bottom: var(--foot);
@@ -398,47 +340,6 @@ h2 {
   opacity: 0.42;
   pointer-events: none;
 }
-footer {
-  background: #fbf4e8;
-  min-height: 93svh;
-  padding: calc(var(--head) + 6svh) var(--inset) 7svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8svh;
-}
-footer h2 {
-  font-size: min(7.4vw, 13svh);
-}
-dl > div {
-  display: grid;
-  grid-template-columns: 52% 1fr;
-  align-items: center;
-  gap: 14px;
-  border-top: 1px solid #22251d45;
-  padding: 3.6svh 0;
-}
-dl > div:last-child {
-  border-bottom: 1px solid #22251d45;
-}
-dt {
-  font-size: clamp(24px, 3.25vw, 60px);
-  letter-spacing: -0.04em;
-  gap: 0.55em;
-  color: var(--accent);
-}
-dt i {
-  width: 0.39em;
-  height: 0.39em;
-}
-dd {
-  font-size: clamp(16px, 1.4vw, 25px);
-  letter-spacing: -0.02em;
-  line-height: 1.4;
-}
-.end {
-  justify-content: space-between;
-}
 .motion #story {
   height: calc(100svh + var(--distance, 990svh));
 }
@@ -477,26 +378,6 @@ dd {
 .motion:not(.ready) #studio {
   visibility: hidden;
 }
-@media (hover: hover) {
-  .action:hover {
-    background: #71141c;
-    transform: translateY(-2px);
-  }
-  .action:hover .down {
-    translate: 0 4px;
-  }
-  .action:hover .up {
-    translate: 0 -4px;
-  }
-  #choose:hover,
-  .steps a:hover {
-    color: var(--paper);
-    background: var(--ink);
-  }
-  #choices a:hover {
-    color: var(--accent);
-  }
-}
 @media (aspect-ratio < 11/10) {
   :root {
     --side: 5vw;
@@ -508,16 +389,6 @@ dd {
   .brand {
     font-size: clamp(15px, 4vw, 23px);
     gap: 0.33em;
-  }
-  #choose {
-    font-size: 14px;
-    padding: 0 17px;
-    gap: 12px;
-    height: 44px;
-  }
-  #choose span:after,
-  #choose span:before {
-    width: 16px;
   }
   section,
   section#bahan {
@@ -546,12 +417,6 @@ dd {
   }
   .copy .action {
     margin-top: 0.4svh;
-  }
-  .action {
-    font-size: 16px;
-    min-height: clamp(46px, 6.25svh, 60px);
-    gap: 22px;
-    padding: 0 22px;
   }
   .eyebrow {
     font-size: clamp(10px, 2.55vw, 13px);
@@ -591,30 +456,6 @@ dd {
   .steps {
     gap: 8px;
   }
-  footer {
-    gap: 5svh;
-    justify-content: center;
-    min-height: 100svh;
-    padding: calc(var(--head) + 2svh) var(--inset) 6svh;
-  }
-  footer h2 {
-    font-size: 10.25vw;
-  }
-  dt {
-    font-size: clamp(22px, 6.8vw, 35px);
-  }
-  dd {
-    padding-left: clamp(21px, 6.4vw, 33px);
-  }
-  dl > div {
-    grid-template-columns: 1fr;
-    gap: 11px;
-    padding: 3.55svh 0;
-  }
-  .end {
-    gap: 32px;
-    flex-direction: column-reverse;
-  }
 }
 @media (max-width: 500px) {
   .track a {
@@ -642,14 +483,6 @@ dd {
   .copy {
     gap: 10px;
   }
-  .action {
-    min-height: 44px;
-    font-size: 15px;
-  }
-  #choose {
-    font-size: 13px;
-    padding: 0 13px;
-  }
 }
 @media (max-height: 500px) and (min-aspect-ratio: 11/10) {
   :root {
@@ -660,15 +493,10 @@ dd {
   .copy {
     gap: 3svh;
   }
-  .action {
-    min-height: 44px;
-    font-size: 14px;
-  }
   .brand {
     font-size: 16px;
   }
-  .steps a,
-  #choose {
+  .steps a {
     height: 44px;
   }
   .eyebrow {
@@ -682,8 +510,11 @@ dd {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
+    animation: none !important;
   }
 }
 /* Keep posters proportional at the edges of each viewport range. */
@@ -730,21 +561,6 @@ picture img {
     max-width: 18em;
   }
 }
-@media (max-width: 370px), (max-height: 670px) and (aspect-ratio < 11/10) {
-  footer {
-    min-height: 100svh;
-    gap: 5svh;
-    padding: 9svh var(--inset);
-  }
-  dl > div {
-    padding: 2.7svh 0;
-    gap: 8px;
-  }
-  .end .brand {
-    display: none;
-  }
-}
-
 @media (aspect-ratio < 11/10) {
   picture img {
     width: min(100%, 75svh);

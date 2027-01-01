@@ -1,0 +1,289 @@
+:root {
+  --swing: cubic-bezier(0.19, 1, 0.25, 1);
+  --settle: cubic-bezier(0.23, 1.45, 0.47, 1);
+}
+
+/* The same wave rises behind the label on the main actions and navigation. */
+.action,
+#choose,
+.steps a {
+  --fill: var(--ink);
+  --lift: 0;
+  --press: 1;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 99px;
+  transition:
+    transform 0.48s var(--settle),
+    color 0.28s,
+    box-shadow 0.4s;
+  transform: translateY(calc(var(--lift) * -2px)) scale(var(--press));
+}
+.action,
+#choose {
+  font:
+    590 clamp(18px, 1.42vw, 25px) / 1.4 Fraunces,
+    Georgia,
+    serif;
+  font-variation-settings: 'opsz' 29;
+  letter-spacing: -0.023em;
+  white-space: nowrap;
+}
+.action {
+  --size: clamp(54px, 7svh, 78px);
+  --in: calc(var(--size) * 0.11);
+  gap: 1.45em;
+  padding: var(--in) var(--in) var(--in) 1.38em;
+  min-height: var(--size);
+  background: var(--red);
+  color: #fff9ee;
+}
+.action::before,
+#choose::before,
+.steps a::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: -35%;
+  width: 170%;
+  height: 225%;
+  border-radius: 50% 42% 0 0;
+  background: var(--fill);
+  transform: translateY(calc(55% - var(--lift) * 81%)) rotate(calc(7deg - var(--lift) * 10deg));
+  transition: transform 0.6s var(--swing);
+}
+.roll {
+  display: block;
+  overflow: hidden;
+}
+.roll span {
+  display: block;
+}
+.roundel {
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  color: var(--red);
+  background: #fff6e4;
+  height: calc(var(--size) - 2 * var(--in));
+  aspect-ratio: 1;
+  border-radius: 100%;
+  transition:
+    transform 0.6s var(--settle),
+    color 0.3s;
+  transform: scale(calc(1 - var(--lift) * 0.075));
+}
+.roundel svg {
+  width: 1.16em;
+  height: 1.16em;
+  stroke-width: 1.95;
+}
+#choose,
+.steps a {
+  border: 1px solid #22251da6;
+  justify-content: center;
+}
+#choose {
+  height: clamp(46px, 5.4svh, 58px);
+  gap: 1.14em;
+  font-size: clamp(16px, 1.2vw, 21px);
+  padding: 0 1.34em;
+  background: #fff8ed25;
+  backdrop-filter: blur(9px);
+}
+.burger {
+  display: grid;
+  gap: 5px;
+}
+.burger::before,
+.burger::after {
+  content: '';
+  width: 1.08em;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.45s var(--swing);
+}
+#choose[aria-expanded='true'] .burger::before {
+  transform: translateY(3.25px) rotate(45deg);
+}
+#choose[aria-expanded='true'] .burger::after {
+  transform: translateY(-3.25px) rotate(-45deg);
+}
+#choices {
+  transform-origin: 90% top;
+}
+#choices a {
+  transition:
+    color 0.25s,
+    transform 0.38s var(--swing);
+}
+#choices i {
+  transition: transform 0.38s var(--settle);
+}
+
+:is(.action, #choose, .steps a):is(:focus-visible, :active, [aria-expanded='true']) {
+  --lift: 1;
+  color: #fff9ee;
+}
+:is(.action, #choose, .steps a):active {
+  --press: 0.95;
+  transition-duration: 0.09s;
+}
+.action:is(:focus-visible, :active) .roundel {
+  color: var(--ink);
+}
+@media (hover: hover) {
+  :is(.action, #choose, .steps a):not([aria-disabled='true']):hover {
+    --lift: 1;
+    color: #fff9ee;
+  }
+  .action:hover {
+    box-shadow: 0 8px 22px #65171022;
+  }
+  .action:hover .roundel {
+    color: var(--ink);
+  }
+  #choices a:hover {
+    color: var(--accent);
+    transform: translateX(4px);
+  }
+  #choices a:hover i {
+    transform: scale(1.24);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .action::after {
+    content: '';
+    z-index: -1;
+    position: absolute;
+    left: 10%;
+    bottom: -9px;
+    width: 0.24em;
+    height: 0.24em;
+    border-radius: 100%;
+    background-color: #ffedbf91;
+    box-shadow:
+      0.48em 0.75em 0 -0.045em #ffedbfbb,
+      3.35em 0.28em 0 0.038em #ffedbf63,
+      5.9em 0.65em 0 -0.045em #ffedbf99,
+      6.4em 1.18em 0 0.055em #ffedbf87,
+      8em 0.4em 0 #ffedbf4f;
+    opacity: calc(0.9 - 0.9 * var(--lift));
+    transform: translate(0.4em, calc(-5em * var(--lift)));
+    transition: none;
+  }
+  .action:is(:active, :focus-visible)::after {
+    transition:
+      transform 0.75s ease-out,
+      opacity 0.56s 0.16s;
+  }
+  .roll span {
+    text-shadow: 0 1.4em 0 currentColor;
+    transition: transform 0.56s var(--swing);
+    transform: translateY(calc(-100% * var(--lift)));
+  }
+  #choices:not([hidden]) {
+    animation: open-menu 0.38s var(--swing) both;
+  }
+  #choices:not([hidden]) a {
+    animation: list-in 0.44s var(--swing) backwards;
+  }
+  #choices a:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  #choices a:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+  #choices a:nth-child(4) {
+    animation-delay: 0.15s;
+  }
+  .action:is(:focus-visible, :active) .roundel svg,
+  .steps a:is(:focus-visible, :active) svg {
+    animation: send-arrow 0.54s var(--swing);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .action:hover::after {
+    transition:
+      transform 0.75s ease-out,
+      opacity 0.56s 0.16s;
+  }
+  .action:hover .roundel svg,
+  .steps a:hover svg {
+    animation: send-arrow 0.54s var(--swing);
+  }
+}
+@keyframes send-arrow {
+  0% {
+    transform: rotate(var(--angle, 0deg)) translateX(0);
+  }
+  35% {
+    transform: rotate(var(--angle, 0deg)) translateX(180%);
+  }
+  35.1% {
+    transform: rotate(var(--angle, 0deg)) translateX(-180%);
+  }
+  100% {
+    transform: rotate(var(--angle, 0deg)) translateX(0);
+  }
+}
+.down {
+  --angle: 90deg;
+}
+.up {
+  --angle: -90deg;
+}
+.left {
+  --angle: 180deg;
+}
+@keyframes open-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-9px) scale(0.95);
+  }
+}
+@keyframes list-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (aspect-ratio < 11/10) {
+  #choose {
+    font-size: clamp(15px, 3.65vw, 18px);
+    padding: 0 1.05em;
+    gap: 0.85em;
+    height: 44px;
+  }
+  .action {
+    --size: clamp(46px, 6.35svh, 60px);
+    font-size: clamp(17px, 3.95vw, 20px);
+    gap: 1.25em;
+  }
+}
+@media (max-height: 650px) and (aspect-ratio < 11/10), (max-height: 500px) {
+  .action {
+    --size: 44px;
+    font-size: 16px;
+  }
+  #choose {
+    font-size: 14px;
+    padding: 0 1em;
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .action,
+  .roundel,
+  #choose,
+  .steps a,
+  #choices a:hover,
+  #choices a:hover i {
+    transform: none;
+  }
+}

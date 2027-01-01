@@ -167,7 +167,9 @@ async function setup(initial = false) {
   const key = ++version
   const prev = initial
     ? location.hash
-    : hashes[steps.findLastIndex((e) => e.getBoundingClientRect().top <= innerHeight * 0.5)]
+    : footer.getBoundingClientRect().top <= innerHeight * 0.5
+      ? '#perbandingan'
+      : hashes[steps.findLastIndex((e) => e.getBoundingClientRect().top <= innerHeight * 0.5)]
   motion = true
   root.classList.add('motion')
   duration()
@@ -258,6 +260,7 @@ listen(window, 'pagehide', (e) => {
     studio?.dispose()
     events.abort()
     observer.disconnect()
+    entrance.disconnect()
   }
 })
 host.addEventListener('webglcontextlost', () => fallback(), { capture: true, signal: events.signal })
@@ -270,5 +273,13 @@ const observer = new ResizeObserver(() => {
   studio?.resize()
   invalidate()
 })
+// The footer is outside the sticky stage. Animate only when the item enters
+// the viewport, with no scroll handler or animation loop of its own.
+const entrance = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    entry.target.classList.toggle('entered', entry.isIntersecting)
+  }
+})
+footer.querySelectorAll('h2, .taste').forEach((el) => entrance.observe(el))
 observer.observe(stage)
 void setup(true)

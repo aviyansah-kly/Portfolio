@@ -1,0 +1,533 @@
+/* A full comparison in normal document flow. Reserve the still life before images load. */
+footer {
+  --rule: #7043243d;
+  --art: clamp(218px, min(23vw, 38svh), 480px);
+  background-color: #fbf4e8;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23t)' fill='%23000' opacity='.065' d='M0 0h150v150H0z'/%3E%3C/svg%3E");
+  padding: clamp(40px, 6.6svh, 94px) var(--side) max(4svh, 26px, env(safe-area-inset-bottom));
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: clamp(35px, 5svh, 74px);
+  overflow: clip;
+}
+footer h2 {
+  text-align: center;
+  font-size: clamp(56px, min(6.85vw, 11.1svh), 148px);
+}
+.tasting,
+.end {
+  width: min(100%, 1860px);
+}
+.end {
+  border-top: 1px solid var(--rule);
+  justify-content: space-between;
+  padding-top: clamp(22px, 3.7svh, 58px);
+}
+.tasting {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.taste {
+  --delay: 0s;
+  --tilt: 11deg;
+  --wash: #f3d5c8;
+  --active: 0;
+  position: relative;
+  flex-direction: column;
+  gap: clamp(20px, 3.6svh, 54px);
+  padding-block: 0 0.55em;
+  text-align: center;
+}
+.taste:nth-child(2) {
+  --wash: #dee4c2;
+  --tilt: -9deg;
+  --delay: 0.105s;
+}
+.taste:nth-child(3) {
+  --wash: #f4ddb8;
+  --tilt: 10deg;
+  --delay: 0.21s;
+}
+.taste + .taste::before {
+  content: '';
+  position: absolute;
+  inset: 3% auto 0 0;
+  width: 1px;
+  background: var(--rule);
+}
+.still {
+  position: relative;
+  width: var(--art);
+  aspect-ratio: 1;
+  flex: none;
+  color: var(--accent);
+  pointer-events: none;
+  user-select: none;
+  transition: transform 0.45s var(--settle);
+}
+.still > * {
+  position: absolute;
+}
+.still img {
+  height: auto;
+}
+.hills {
+  left: 10%;
+  top: 13%;
+  width: 80%;
+  height: 80%;
+  border-radius: 50%;
+  background: var(--wash);
+  transform: scale(calc(1 + var(--active) * 0.07));
+  transition: transform 0.76s var(--swing);
+}
+.taste:nth-child(2) .hills {
+  scale: -1 1;
+}
+/* Fizz follows the shoulder of each bottle. It rises once per interaction. */
+.fizz {
+  width: 3.2%;
+  left: 37%;
+  top: 25%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 58%, transparent);
+  background: radial-gradient(circle at 34% 29%, #fff 0 12%, transparent 19% 50%, #fff9);
+  box-shadow: inset -1px -1px 2px #9e4e2436;
+  opacity: 0;
+}
+.fizz::before,
+.fizz::after {
+  content: '';
+  position: absolute;
+  aspect-ratio: 1;
+  border: inherit;
+  background: inherit;
+  border-radius: 50%;
+  box-shadow: inherit;
+}
+.fizz::before {
+  width: 50%;
+  left: 160%;
+  top: -230%;
+}
+.fizz::after {
+  width: 65%;
+  right: 150%;
+  top: 194%;
+}
+.shadow {
+  bottom: -2%;
+  left: 22%;
+  height: 5%;
+  width: 57%;
+  background: radial-gradient(closest-side, #60380d3d, transparent);
+  filter: blur(3px);
+  opacity: calc(1 - var(--active) * 0.55);
+  transition: opacity 0.5s;
+}
+.bottle {
+  width: 32%;
+  left: 34%;
+  top: 0;
+  filter: drop-shadow(3px 6px 4px #64220623);
+  transform: translateY(calc(-4% * var(--active))) rotate(calc((1 - var(--active)) * var(--tilt)))
+    scale(calc(1 + 0.09 * var(--active)));
+  transition: transform 0.68s var(--settle);
+}
+.fruit {
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  filter: drop-shadow(3px 7px 6px #72381823);
+  transform: translate(-50%, -50%)
+    translate(calc(var(--dx) * var(--active)), calc(var(--dy) * var(--active)))
+    rotate(calc(var(--spin) + var(--twist) * var(--active)));
+  transition: transform 0.72s var(--settle);
+}
+.f1 {
+  --x: 22%;
+  --y: 38%;
+  --w: 20%;
+  --spin: -27deg;
+  --dx: -28%;
+  --dy: -32%;
+  --twist: -15deg;
+}
+.f2 {
+  --x: 82%;
+  --y: 26%;
+  --w: 13%;
+  --spin: 57deg;
+  --dx: 24%;
+  --dy: -33%;
+  --twist: 24deg;
+}
+.f3 {
+  --x: 80%;
+  --y: 74%;
+  --w: 21%;
+  --spin: 26deg;
+  --dx: 24%;
+  --dy: 14%;
+  --twist: 17deg;
+}
+.taste:nth-child(2) .f1 {
+  --x: 16%;
+  --y: 67%;
+  --w: 26%;
+  --spin: 22deg;
+  --dy: 24%;
+}
+.taste:nth-child(2) .f2 {
+  --x: 79%;
+  --y: 65%;
+  --w: 36%;
+  filter: drop-shadow(1px 3px 2px #6237054a);
+  --spin: -14deg;
+  --dy: 6%;
+}
+.taste:nth-child(2) .f3 {
+  --x: 77%;
+  --y: 29%;
+  --w: 22%;
+  --spin: -56deg;
+  --dy: -35%;
+}
+.taste:nth-child(3) .f1 {
+  --x: 16%;
+  --y: 40%;
+  --w: 25%;
+  --spin: -36deg;
+}
+.taste:nth-child(3) .f2 {
+  --x: 81%;
+  --y: 28%;
+  --w: 15%;
+  --spin: 23deg;
+}
+.taste:nth-child(3) .f3 {
+  --x: 78%;
+  --y: 71%;
+  --w: 24%;
+  --spin: -9deg;
+}
+.profile {
+  width: 100%;
+}
+.profile h3 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  color: var(--accent);
+  font:
+    525 clamp(22px, 2.43vw, 49px) / 1.14 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 0.86em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 52%, transparent);
+  transition:
+    background 0.32s,
+    color 0.32s,
+    transform 0.48s var(--settle);
+  transform: rotate(-45deg) scale(calc(1 + var(--active) * 0.1));
+}
+.go svg {
+  width: 0.56em;
+  height: 0.56em;
+  stroke-width: 2;
+}
+.profile dl {
+  display: grid;
+  grid-template-columns: 1fr clamp(30px, 3.3vw, 72px) 1fr;
+  align-items: center;
+  width: 84%;
+  margin: clamp(15px, 2.6svh, 34px) auto 0;
+}
+.profile dl::before {
+  content: '';
+  width: 74%;
+  height: 12px;
+  grid-area: 1/2;
+  justify-self: center;
+  align-self: flex-end;
+  margin-bottom: 0.45em;
+  background: var(--accent);
+  clip-path: polygon(
+    0 45%,
+    calc(100% - 2px) 45%,
+    calc(100% - 7px) 8%,
+    calc(100% - 6px) 0,
+    100% 50%,
+    calc(100% - 6px) 100%,
+    calc(100% - 7px) 92%,
+    calc(100% - 2px) 55%,
+    0 55%
+  );
+  transform-origin: center;
+  transition: transform 0.48s var(--swing);
+  transform: scaleX(calc(0.82 + var(--active) * 0.18));
+}
+dt {
+  font-weight: 480;
+  color: #6e5c4f;
+  font-size: clamp(13px, 1.05vw, 19px);
+}
+dd {
+  margin-top: 0.2em;
+  font-size: clamp(15px, 1.32vw, 24px);
+  font-weight: 535;
+  letter-spacing: -0.022em;
+}
+.taste:is(:active, :focus-visible) {
+  --active: 1;
+}
+.taste:is(:active, :focus-visible) .go {
+  background: var(--accent);
+  color: #fff8ed;
+}
+.taste:active .still {
+  transform: scale(0.93);
+  transition-duration: 0.09s;
+}
+@media (hover: hover) {
+  .taste:hover {
+    --active: 1;
+  }
+  .taste:hover .go {
+    background: var(--accent);
+    color: #fff8ed;
+  }
+}
+
+@media (max-width: 959px), (aspect-ratio < 9/10) {
+  footer {
+    --art: clamp(102px, min(31.6vw, 18.5svh), 248px);
+    padding: max(5svh, 24px, env(safe-area-inset-top)) 5vw max(3.25svh, 20px, env(safe-area-inset-bottom));
+    gap: clamp(18px, 2.4svh, 32px);
+  }
+  footer h2 {
+    font-size: min(11.3vw, 8.4svh);
+  }
+  .tasting {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+  .taste {
+    flex-direction: row;
+    flex-grow: 1;
+    gap: 3.5vw;
+    justify-content: center;
+    text-align: left;
+    padding-block: clamp(14px, 2.1svh, 28px);
+    border-top: 1px solid var(--rule);
+  }
+  .taste + .taste::before {
+    display: none;
+  }
+  .profile {
+    width: min(56vw, 480px);
+  }
+  .profile h3 {
+    justify-content: space-between;
+    font-size: clamp(15px, min(4.84vw, 4.1svh), 38px);
+    gap: 0.24em;
+  }
+  .go {
+    width: 1.2em;
+  }
+  .go svg {
+    width: 0.78em;
+    height: 0.78em;
+  }
+  .profile dl {
+    width: 100%;
+    grid-template-columns: 1fr;
+    row-gap: 0.32em;
+    margin-top: clamp(10px, 1.65svh, 18px);
+  }
+  .profile dl::before {
+    display: none;
+  }
+  .profile dl div {
+    display: grid;
+    grid-template-columns: 35% 1fr;
+    align-items: baseline;
+  }
+  dt {
+    font-size: clamp(12px, 3.42vw, 19px);
+  }
+  dd {
+    margin: 0;
+    font-size: clamp(13px, 3.9vw, 22px);
+  }
+  .end {
+    padding-top: clamp(18px, 3.15svh, 38px);
+  }
+  .end .action {
+    gap: 0.85em;
+    padding-left: 1.1em;
+  }
+}
+@media (max-width: 575px) {
+  .end .action {
+    --size: clamp(44px, 6svh, 52px);
+    font-size: clamp(14px, 3.94vw, 18px);
+  }
+  .end .brand {
+    font-size: clamp(13px, 3.7vw, 16px);
+  }
+}
+@media (max-width: 369px) {
+  .end .action {
+    gap: 0.65em;
+  }
+  .end .brand {
+    font-size: 22px;
+  }
+  .end .brand span {
+    display: none;
+  }
+}
+@media (max-height: 585px) and (max-width: 420px) {
+  .taste {
+    padding-block: 12px;
+  }
+}
+@media (max-width: 319px) {
+  .end {
+    flex-direction: column-reverse;
+    gap: 12px;
+  }
+}
+
+/* Only entrance animations use the independent transform properties, so a
+   pointer or keyboard can take control of a product even while it settles. */
+@media (prefers-reduced-motion: no-preference) {
+  #compare-title span {
+    display: block;
+  }
+  #compare-title.entered span {
+    animation: reveal-title 0.85s var(--swing) backwards;
+  }
+  .entered .hills {
+    animation: sunrise 0.98s var(--swing) var(--delay) backwards;
+  }
+  .entered .bottle {
+    animation: arrive 0.88s var(--swing) var(--delay) backwards;
+  }
+  .entered .fruit {
+    animation: bloom 0.72s var(--settle) calc(0.14s + var(--delay)) backwards;
+  }
+  .entered .f2 {
+    animation-delay: calc(0.25s + var(--delay));
+  }
+  .entered .f3 {
+    animation-delay: calc(0.32s + var(--delay));
+  }
+  .entered .profile {
+    animation: list-in 0.66s var(--swing) calc(0.12s + var(--delay)) backwards;
+  }
+  .entered dl::before {
+    animation: draw 0.76s var(--swing) calc(0.31s + var(--delay)) backwards;
+  }
+  .entered .go {
+    animation: bloom 0.65s var(--settle) calc(0.36s + var(--delay)) backwards;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .taste:hover .fizz {
+    animation: fizz 0.95s ease-out;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .taste:focus-visible .fizz {
+    animation: fizz 0.95s ease-out;
+  }
+}
+@keyframes fizz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 280%) scale(0.4);
+  }
+  21% {
+    opacity: 0.9;
+  }
+  65% {
+    opacity: 0.85;
+    transform: translate(-50%, -300%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(35%, -650%) scale(1.18);
+  }
+}
+@keyframes reveal-title {
+  from {
+    translate: 0 27%;
+    clip-path: inset(0 -8% 100%);
+  }
+  to {
+    clip-path: inset(-30% -8% -30%);
+  }
+}
+@keyframes sunrise {
+  from {
+    opacity: 0.2;
+    transform: translateY(12%) scale(0.76);
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 15%;
+    rotate: calc(var(--tilt) * 1.65);
+    scale: 0.78;
+  }
+  60% {
+    opacity: 1;
+    translate: 0 -2%;
+    rotate: calc(var(--tilt) * -0.2);
+    scale: 1.03;
+  }
+}
+@keyframes bloom {
+  from {
+    opacity: 0;
+    translate: 0 24%;
+    rotate: -20deg;
+    scale: 0.52;
+  }
+}
+@keyframes draw {
+  from {
+    scale: 0 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taste:is(:hover, :active, :focus-visible) {
+    --active: 0;
+  }
+  .taste:active .still {
+    transform: none;
+  }
+}
