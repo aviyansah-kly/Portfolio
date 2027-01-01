@@ -15,6 +15,18 @@
     <link rel="preload" as="image" href="/poster/awal-p.webp" media="(aspect-ratio < 3/5)">
     <link rel="preload" as="image" href="/poster/awal-t.webp" media="(3/5 <= aspect-ratio < 11/10)">
     <noscript><style>#choose{display:none} header{position:absolute}</style></noscript>
+    <script>
+      // Reserve the sticky layout before the first paint, including deep links.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion', 'primed')
+        window.addEventListener('error', function recover(event) {
+          if (event.target instanceof HTMLScriptElement && document.documentElement.classList.contains('primed')) {
+            document.documentElement.classList.remove('motion', 'primed')
+            window.removeEventListener('error', recover, true)
+          }
+        }, true)
+      }
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -112,5 +124,15 @@
       <div class="end"><a class="brand" href="#awal"><img src="/lereng.svg" width="59" height="38" alt="">TIGA LERENG</a>
         <a class="action" href="#awal">Kembali ke awal <svg class="up"><use href="#arrow"/></svg></a></div>
     </footer>
+    <script>
+      // Resolve the initial poster before deferred modules and native fragment scrolling.
+      if (location.hash && document.documentElement.classList.contains('primed')) {
+        const entry = document.getElementById(location.hash.slice(1))
+        if (entry?.matches('#stage > section')) {
+          entry.classList.add('current')
+          entry.querySelector('img').loading = 'eager'
+        }
+      }
+    </script>
   </body>
 </html>

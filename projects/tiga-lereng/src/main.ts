@@ -138,7 +138,7 @@ function fallback() {
   studio?.dispose()
   studio = undefined
   host.replaceChildren()
-  root.classList.remove('motion', 'ready')
+  root.classList.remove('motion', 'ready', 'primed')
   steps.forEach((s) => {
     s.inert = false
     s.classList.remove('current')
@@ -173,6 +173,7 @@ async function setup(initial = false) {
   duration()
   if (hashes.includes(prev) || prev === '#perbandingan') navigate(prev)
   text(progress())
+  root.classList.remove('primed')
   releaseHeader()
   try {
     const { start } = await import('./stage')

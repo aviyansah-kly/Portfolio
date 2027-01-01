@@ -772,3 +772,25 @@ header::before {
     background: #fff6e4;
   }
 }
+
+/* An incoming hash selects its own still while the application module loads. */
+.primed #stage:has(section.current) #awal:not(.current) {
+  visibility: hidden;
+  opacity: 0;
+}
+.primed #stage section.current {
+  visibility: visible;
+  opacity: 1;
+}
+.primed #stage section.current picture {
+  display: block;
+}
+@media (aspect-ratio < 11/10) {
+  .primed #story {
+    --distance: 800svh;
+  }
+}
+#count {
+  width: 1.4em;
+  text-align: center;
+}
