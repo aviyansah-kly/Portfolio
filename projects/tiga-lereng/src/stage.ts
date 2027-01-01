@@ -16,7 +16,6 @@ function backdrop(light: ReturnType<typeof lighting>) {
       ...light,
       shadow: { value: gobo() },
       pan: { value: 0 },
-      size: { value: new T.Vector2() },
       mobile: { value: 0 },
     },
     depthTest: false,
@@ -25,7 +24,6 @@ function backdrop(light: ReturnType<typeof lighting>) {
     fragmentShader: `
       uniform float pan,side,time,mobile;
       uniform vec3 tint;
-      uniform vec2 size;
       uniform sampler2D shadow;
       varying vec2 st;
       float noise(vec2 p){
@@ -35,34 +33,31 @@ function backdrop(light: ReturnType<typeof lighting>) {
       }
       void main(){
         vec2 uv=st;
-        float d=uv.y-.42*uv.x;
-        // Window light, floor bounce and a diffused shadow from outside the frame.
-        vec2 cookie=uv*vec2(.9,.93)+vec2(.047,.048)+vec2(sin(pan*3.)*.031,.012*cos(pan*5.));
-        float shadowTone=texture2D(shadow,cookie).r;
-        // Keep the botanical shadow optically soft when the light cookie is
-        // squeezed into a narrow portrait frame. Never filter the 3D scene.
+        float grain=(noise(gl_FragCoord.xy)+noise(gl_FragCoord.xy*.79)-1.);
+        // Portrait gets one continuous studio falloff, not several copies of
+        // the leaf silhouette compressed into the same narrow space.
         if (mobile>.5) {
-          vec2 dx=vec2(clamp(17./size.x,.015,.057),0.);
-          shadowTone=.32*shadowTone
-            +.23*(texture2D(shadow,cookie-dx).r+texture2D(shadow,cookie+dx).r)
-            +.11*(texture2D(shadow,cookie-2.*dx).r+texture2D(shadow,cookie+2.*dx).r);
+          vec2 q=(uv-vec2(.52+.034*sin(pan*4.),.62))*vec2(.92,1.14);
+          q.x+=.26*q.y;
+          float spill=exp(-3.6*dot(q,q));
+          vec3 col=mix(tint*vec3(.88,.86,.83),tint+vec3(.055,.056,.052),spill);
+          gl_FragColor=vec4(col+.006*grain,1.);
+          return;
         }
-        float occlusion=1.-shadowTone;
-        vec2 focal=vec2(mix(.65,.5,mobile),mix(.55,.64,mobile));
+        float d=uv.y-.42*uv.x;
+        // Desktop keeps its diffused botanical window shadow.
+        vec2 cookie=uv*vec2(.9,.93)+vec2(.047,.048)+vec2(sin(pan*3.)*.031,.012*cos(pan*5.));
+        float occlusion=1.-texture2D(shadow,cookie).r;
+        vec2 focal=vec2(.65,.55);
         float key=1.-smoothstep(.04,.53,length((uv-focal)*vec2(1.,.83)));
         float beam=smoothstep(-.38,-.03,d)*(1.-smoothstep(.3,.77,d));
         float fold=smoothstep(-.21,-.04,d)*(1.-smoothstep(.01,.08,d));
-        if (mobile>.5) {
-          fold=smoothstep(-.24,-.07,d)*(1.-smoothstep(.035,.15,d));
-          fold*=.67;
-        }
-        float grain=(noise(gl_FragCoord.xy)+noise(gl_FragCoord.xy*.79)-1.);
         vec3 col=tint+vec3(.04,.042,.044)*key+vec3(.014,.017,.019)*beam;
         col-=vec3(.074,.087,.097)*(1.-beam)*(.88+.47*side);
         col-=vec3(.10,.13,.12)*occlusion*(.89+.35*side);
         col-=vec3(.027,.039,.044)*fold;
         col+=vec3(.02,.026,.036)*smoothstep(.78,1.,uv.y);
-        col+=mix(.018,.012,mobile)*grain;
+        col+=.018*grain;
         gl_FragColor=vec4(col,1.);
       }`,
   })
@@ -208,7 +203,6 @@ export async function start(host: HTMLElement, fail: () => void, context?: WebGL
     )
     renderer.setSize(width, height, false)
     screen.material.uniforms.mobile.value = portrait ? 1 : 0
-    screen.material.uniforms.size.value.set(width, height)
   }
   resize()
 
