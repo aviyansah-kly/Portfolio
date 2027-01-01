@@ -409,3 +409,9 @@ h1{font-size:var(--headline);line-height:1.12;letter-spacing:-.02em}
 .case-stage{position:relative;aspect-ratio:3/2;max-width:900px;overflow:hidden;border-radius:16px}
 .single-case figcaption{margin-top:12px;color:var(--sub);font-size:14px}
 @media(max-width:600px){.single-case{margin-top:24px}.case-stage{border-radius:12px}.art-fiverr-web .browser-shot{width:82%}}
+
+/* Let prospective clients verify the reviews or start a conversation. */
+.testimonials .intro .testimonial-detail{max-width:46ch;margin-top:13px;color:var(--sub);font-size:16px;line-height:1.5;letter-spacing:0;text-wrap:pretty}
+.testimonial-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:23px}
+.testimonial-actions .pill{margin:0;min-height:44px}
+.testimonial-source{font-size:14px;padding-block:8px}

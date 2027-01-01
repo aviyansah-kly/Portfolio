@@ -148,8 +148,12 @@ page('','Product design & websites',heading+' '+heroDetail,`
   </section>
   <section class="wrap block testimonials" id="testimonials">
     <div class="testimonials-head">
-    ${intro('Testimonials','A few words from clients I’ve worked with.',
-      `<a data-rise style="--delay:130ms;--dy:10px" class="pill" href="${reviewSource}" target="_blank" rel="noopener noreferrer">View on Fiverr</a>`)}
+    ${intro('Testimonials','Why clients come back.',
+      `<p class="testimonial-detail" data-rise>From landing pages to complex web apps, my clients value the same things: taking their brief seriously and getting the details right.</p>
+      <div class="testimonial-actions" data-rise>
+        <a class="pill" href="mailto:${email}">Tell me about your project</a>
+        <a class="underline testimonial-source" href="${reviewSource}" target="_blank" rel="noopener noreferrer">Read Fiverr reviews</a>
+      </div>`)}
     ${sellerProof}
     </div>
     <div class="reviews" data-rise style="--dy:30px" role="region" aria-roledescription="carousel" aria-label="Fiverr reviews">

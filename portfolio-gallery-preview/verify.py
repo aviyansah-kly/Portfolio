@@ -66,7 +66,7 @@ def check_reviews(page, mobile, reduce):
     cards=rail.locator('.review')
     view=rail.locator('.review-window')
     url='https://www.fiverr.com/aviyansah#reviews_header_as_seller'
-    assert page.locator('#testimonials .pill').get_attribute('href')==url
+    assert page.locator('#testimonials .testimonial-source').get_attribute('href')==url
     assert cards.count()==7
     assert len(set(cards.locator('strong').all_text_contents()))==7
     assert rail.locator('svg[aria-label="5 out of 5 stars"]').count()==7
