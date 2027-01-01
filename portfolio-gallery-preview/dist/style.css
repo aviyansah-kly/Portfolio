@@ -385,3 +385,27 @@ h1{font-size:var(--headline);line-height:1.12;letter-spacing:-.02em}
 .seller-proof a{text-underline-offset:.18em;text-decoration-thickness:1px}
 .seller-proof a:hover{text-decoration-line:underline}
 @media(max-width:600px){.hero-detail{margin-top:15px;max-width:34ch}.seller-proof{margin-top:25px;gap:9px;padding:16px 0}}
+
+/* Balance the testimonial opening without changing the review cards. */
+.testimonials-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,470px);gap:clamp(32px,6vw,88px);align-items:center}
+.testimonials-head .seller-proof{max-width:none;margin:0}
+.hero-detail{max-width:52ch}
+.hero .secondary{margin-top:32px}
+@media(max-width:840px){.testimonials-head{grid-template-columns:1fr;gap:28px}.testimonials-head .seller-proof{max-width:560px}}
+@media(max-width:600px){.hero-detail{max-width:34ch}.hero .secondary{margin-top:27px}.testimonials-head{gap:24px}}
+.art-enkai{background:#e5ddd4}
+.art-metom{background:#e2ded7}
+.art-fiverr-web{background:#e1e8e9}
+.art-enkai .frame,.art-metom .frame,.art-fiverr-web .frame{width:82%}
+.browser-shot{display:block;width:77%;overflow:hidden;background:#fff;border-radius:clamp(4px,.7vw,9px);box-shadow:0 14px 42px #1d211c26;border:1px solid rgba(26,26,22,.15)}
+.art .browser-shot img{width:100%;height:auto;display:block;object-fit:cover}
+@media(max-width:600px){.browser-shot{width:87%}}
+.art-enkai{background:radial-gradient(ellipse at 55% 30%,#887267,#49372c 88%)}
+.art-metom{background:radial-gradient(ellipse at 55% 30%,#85786b,#3e332a 88%)}
+.art-fiverr-web{background:radial-gradient(ellipse at 55% 30%,#3e435d,#202333 88%)}
+.art-fiverr-web .browser-shot{width:68%;background:#151b2c}
+.art-fiverr-web .browser-shot img{aspect-ratio:1.8;object-fit:cover;object-position:center 39%}
+.single-case{margin:36px auto 0}
+.case-stage{position:relative;aspect-ratio:3/2;max-width:900px;overflow:hidden;border-radius:16px}
+.single-case figcaption{margin-top:12px;color:var(--sub);font-size:14px}
+@media(max-width:600px){.single-case{margin-top:24px}.case-stage{border-radius:12px}.art-fiverr-web .browser-shot{width:82%}}

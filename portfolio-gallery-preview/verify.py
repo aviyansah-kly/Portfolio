@@ -152,7 +152,7 @@ def inspect(browser, width, height, reduce=False):
     rail.locator('.prev').click()
     check_slide(p,0)
     rail.focus()
-    for key,idx in [('ArrowLeft',2),('ArrowRight',0),('End',2),('Home',0)]:
+    for key,idx in [('ArrowLeft',rail.locator('.slide:not([aria-hidden])').count()-1),('ArrowRight',0),('End',rail.locator('.slide:not([aria-hidden])').count()-1),('Home',0)]:
         p.keyboard.press(key)
         check_slide(p,idx)
     drag(p,mobile,p.locator('.slide:not([aria-hidden])').first)
@@ -168,7 +168,7 @@ def inspect(browser, width, height, reduce=False):
     p.locator('.carousel .next').click()
     check_slide(p,1)
     print(width,'menu, arrow keys, wrap, controls,',('swipe' if mobile else 'drag'), 'and card navigation OK',flush=True)
-    for route in ['/work/selectcom/','/work/quran/','/notes/','/about/']:
+    for route in ['/work/selectcom/','/work/quran/','/work/enkai/','/work/metom/','/work/fiverr-web/','/notes/','/about/']:
         navigate(p,route)
     navigate(p,'/#playground')
     p.locator('.expand').click()

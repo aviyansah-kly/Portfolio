@@ -67,6 +67,7 @@ function cover(id,alt='',lazy=false){
   if(id==='selectcom') surface=`<span class="grooves"></span><span class="device">${pic}</span>`;
   if(id==='panorama') surface=`<span class="model">${pic}</span>`;
   if(id==='quran') surface=`<span class="reader">${pic}</span>`;
+  if(['enkai','metom','fiverr-web'].includes(id)) surface=`<span class="browser-shot">${pic}</span>`;
   return `<span class="art art-${id}">${surface}</span>`;
 }
 const caption = p => `<span class="caption"><strong>${p.title}</strong><span>${esc(p.category)}</span></span>`;
@@ -117,8 +118,8 @@ function testimonial({quote,user,country,date,rating}){
     </figcaption>
   </figure>`;
 }
-const heading = 'I design and build websites that give customers a reason to choose you.';
-const heroDetail = 'I work with businesses and agencies, from the first Figma design to a live WordPress site.';
+const heading = 'Good websites make the next step obvious. I design and build them.';
+const heroDetail = 'I work with businesses and agencies to turn ideas into websites people can use, from the first Figma layout to a live WordPress build.';
 const sellerMetrics = [
   ['Seller rating', fiverrStats.rating, reviewSource],
   ['Client reviews', fiverrStats.reviews, reviewSource],
@@ -129,11 +130,11 @@ const sellerProof = `<dl class="seller-proof" data-rise aria-label="Fiverr selle
 </dl>`;
 page('','Product design & websites',heading+' '+heroDetail,`
   <section class="hero wrap">
-    <h1 data-headline>I design and build websites<br> that give customers a reason to choose you.</h1>
+    <h1 data-headline>Good websites make the next step obvious.<br> I design and build them.</h1>
     <p class="hero-detail" data-rise>${heroDetail}</p>
     <a class="secondary" href="/Avi-Yansah-CV.pdf" download="Avi-Yansah-CV.pdf">${down}<span>Download résumé</span></a>
   </section>
-  ${carousel(projects.map(p=>({name:p.title,url:'/work/'+p.slug+'/',media:cover(p.slug)+caption(p)})),'Selected case studies','featured')}
+  ${carousel(projects.map((p,i)=>({name:p.title,url:'/work/'+p.slug+'/',media:cover(p.slug,'',i>1)+caption(p)})),'Selected case studies','featured')}
   <section class="wrap block" id="notes">
     ${intro('Design Notes','Working notes on the small decisions behind websites and digital products.', '<a data-rise style="--delay:130ms;--dy:10px" class="pill" href="/notes/">Explore</a>')}
     <div class="rows">${notes.map((n,i)=>`
@@ -146,9 +147,11 @@ page('','Product design & websites',heading+' '+heroDetail,`
     ${viewer}
   </section>
   <section class="wrap block testimonials" id="testimonials">
+    <div class="testimonials-head">
     ${intro('Testimonials','A few words from clients I’ve worked with.',
       `<a data-rise style="--delay:130ms;--dy:10px" class="pill" href="${reviewSource}" target="_blank" rel="noopener noreferrer">View on Fiverr</a>`)}
     ${sellerProof}
+    </div>
     <div class="reviews" data-rise style="--dy:30px" role="region" aria-roledescription="carousel" aria-label="Fiverr reviews">
       <div class="review-window" tabindex="0" role="group" aria-label="Client testimonials. Use the arrow keys to browse.">
         <div class="review-track">${reviews.map(testimonial).join('\n')}</div>
@@ -166,7 +169,7 @@ projects.forEach((p,i)=>{
   const pair=p.figures.slice(1);
   page('work/'+p.slug+'/', p.title,p.summary,`
    <div class="wrap title"><h1 data-headline>${p.title}</h1><p>${p.summary}</p></div>
-   ${carousel(p.figures.map(([img,alt],j)=>({media:j===0?cover(img,alt):`<span class="art screen ${img}">${image(img,alt,j>1)}</span>`,name:alt})),p.title+' screens','screens')}
+   ${p.figures.length > 1 ? carousel(p.figures.map(([img,alt],j)=>({media:j===0?cover(img,alt):`<span class="art screen ${img}">${image(img,alt,j>1)}</span>`,name:alt})),p.title+' screens','screens') : `<figure class="wrap single-case"><div class="case-stage">${cover(...p.figures[0])}</div><figcaption>${p.figures[0][1]}</figcaption></figure>`}
    <article class="wrap case">
      <div class="pair overview" data-rise>
        <dl>${[['Role',p.role],['Year',p.year],['Type',p.type]].map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -174,7 +177,7 @@ projects.forEach((p,i)=>{
      </div>
      <section class="pair" data-rise><h2>The problem</h2><p>${p.problem}</p></section>
      <section class="pair" data-rise><h2>${p.decision}</h2><p>${p.rationale}</p></section>
-     <div class="evidence ${p.slug}" data-rise>${pair.map(([img,alt])=>`<figure>${image(img,alt)}<figcaption>${alt}</figcaption></figure>`).join('')}</div>
+     ${pair.length ? `<div class="evidence ${p.slug}" data-rise>${pair.map(([img,alt])=>`<figure>${image(img,alt)}<figcaption>${alt}</figcaption></figure>`).join('')}</div>` : ''}
      <section class="pair" data-rise><h2>What shipped</h2><div><p>${p.result}</p><div class="sources">${p.links.map(([label,url])=>visit(url,label)).join('')}</div></div></section>
      <div class="pair end" data-rise><h2>Next project</h2><a class="lead" href="/work/${next.slug}/">${next.title} ${arrow}</a></div>
    </article>

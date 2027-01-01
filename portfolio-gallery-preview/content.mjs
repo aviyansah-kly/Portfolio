@@ -3,7 +3,7 @@ export const email = 'aviyansah@gmail.com';
 export const profiles = [
   ['Dribbble', 'https://dribbble.com/aviyansah'],
   ['Fiverr', 'https://www.fiverr.com/aviyansah'],
-  ['GitHub', 'https://github.com/aviyansah-kly']
+  ['Figma Community', 'https://www.figma.com/@aviyansah']
 ];
 
 // Public Fiverr seller metrics checked January 1, 2027. Order count is as displayed.
@@ -98,6 +98,45 @@ export const projects = [
       ['quran-reader', 'Al-Fatihah reader with audio, translation and verse controls']
     ],
     links: [['Open the reader', 'https://www.liputan6.com/quran'], ['Original project', 'https://portfolio.avi-yansah.workers.dev/work/quran.html']]
+  },
+  {
+    slug: 'enkai', title: 'Enkai.id', category: 'E-commerce design & WooCommerce',
+    summary: 'A storefront redesign focused on finding products and checking out on mobile.',
+    role: 'UX design and WooCommerce development', type: 'Client storefront', year: '2026',
+    intro: 'Enkai needed an online store that made it easier to browse the catalogue and move from a product page to an order.',
+    credit: 'I worked on the storefront and mobile UX, then implemented the redesign in WordPress and WooCommerce.',
+    problem: 'The shopping experience had to stay clear across product discovery, account access and checkout, especially on a phone.',
+    decision: 'Keep the path to purchase clear',
+    rationale: 'I revised the homepage hierarchy, simplified destination and checkout fields, and made sign-in easier with Google sign-in. Each step was designed to ask for what shoppers needed to provide at that point.',
+    result: 'The work covered the responsive storefront and checkout flow. The cover shows the redesign published in my Fiverr portfolio.',
+    figures: [['enkai', 'Enkai storefront redesign, shown on desktop and mobile']],
+    links: [['Visit Enkai.id', 'https://enkai.id/'], ['View redesign on Fiverr', 'https://www.fiverr.com/users/aviyansah/portfolio/NmE4ZTZhYWQxMjE5ZmMxYzdkMjQ1Zjhm']]
+  },
+  {
+    slug: 'metom', title: 'Metom Design', category: 'Website design & development',
+    summary: 'A website for an interior design and build studio in Malang.',
+    role: 'Website design and development', type: 'Client website', year: '2026',
+    intro: 'Metom Design works on interiors and construction. The website gives prospective clients a place to see past work and understand what the studio can take on.',
+    credit: 'My work covered the new website design and development, plus follow-up improvements to the service pages and site structure.',
+    problem: 'Visitors need more than a gallery. They want to know whether the studio can help with their type of space and how to ask for a consultation.',
+    decision: 'Give the work and services their own paths',
+    rationale: 'The site puts project examples and service information within easy reach. The navigation, service links and consultation entry points help visitors go from browsing to an enquiry.',
+    result: 'Metom’s live site brings together the studio’s services, portfolio and consultation options.',
+    figures: [['metom', 'Metom Design’s public homepage']],
+    links: [['Visit Metom.id', 'https://metom.id/']]
+  },
+  {
+    slug: 'fiverr-web', title: 'Dynamic SaaS', category: 'SaaS landing page design',
+    summary: 'A landing page design that gives a software product room to show how it works.',
+    role: 'Landing page design', type: 'Fiverr portfolio project', year: '2024',
+    intro: 'Dynamic SaaS is a landing page design from my Fiverr portfolio.',
+    credit: 'The layout pairs product screens with a clear value proposition and uses a dark visual system throughout.',
+    problem: 'A SaaS landing page has to explain the product before asking visitors to compare plans or take the next step.',
+    decision: 'Show the product early',
+    rationale: 'I put the dashboard preview close to the opening message. The following sections explain the features, plans and common questions in that order.',
+    result: 'The published portfolio sample shows the landing page design. It is presented as design work, not as a live product launch.',
+    figures: [['fiverr-web', 'Dynamic SaaS landing page artwork from Avi’s public Fiverr portfolio']],
+    links: [['View on Fiverr', 'https://www.fiverr.com/users/aviyansah/portfolio/NjY0YWQ5Zjg0N2YwMGMwMDAxNTZiMzIz']]
   }
 ];
 
