@@ -1,0 +1,163 @@
+import {mkdirSync, writeFileSync, existsSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {projects, notes, experiments, email, profiles} from './content.mjs';
+
+process.chdir(fileURLToPath(new URL('.', import.meta.url)));
+const esc = text => text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+const svg = (d, c='') => `<svg class="${c}" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const arrow = svg('M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5');
+const external = svg('M5.5 18.5l13-13m-11 0h11v11','external');
+const cross = svg('M4 4l16 16M20 4L4 20','cross');
+const down = `<svg width="21" height="21" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v9m-4-4 4 4 4-4" fill="none" stroke="var(--paper)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const visit = (url,label,cls='') => `<a class="${cls}" href="${url}" target="_blank" rel="noopener noreferrer">${esc(label)}${external}</a>`;
+const mail = `<a class="underline" href="mailto:${email}">${email}</a>`;
+const logo = '<a class="brand" href="/">Avi Yansah</a>';
+const navigation = [['Home','/'],['Case Studies','/#work'],['Design Notes','/#notes'],['Playground','/#playground'],['About','/about/']];
+const links = (first=0) => navigation.slice(first).map(([name,url],i)=>`<a href="${url}" style="--i:${i}">${name}</a>`).join('\n');
+const head = `
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap bar">${logo}<div class="tools">
+  <a class="contact underline" href="mailto:${email}">Contact</a>
+  <button type="button" class="hamburger icon" aria-label="Open menu" aria-controls="navigation" aria-expanded="false" aria-haspopup="dialog"><span></span></button>
+</div></div></header>
+<dialog id="navigation" class="menu" aria-label="Navigation">
+  <div class="bar wrap">${logo}<button type="button" class="icon close" autofocus aria-label="Close menu">${cross}</button></div>
+  <div class="menu-content"><nav aria-label="Main">${links()}</nav>${mail}</div>
+</dialog>`;
+const foot = `
+<footer class="footer"><div class="wrap">
+  <div>${logo}<nav aria-label="Footer">${links(1)}</nav></div>
+  <div>${mail}<nav aria-label="Social profiles">${profiles.map(([name,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`).join('')}</nav></div>
+</div></footer>`;
+function page(path,title,description,body,layout='detail'){
+  const dark = layout === 'journal';
+  const dir = 'dist/'+path;
+  mkdirSync(dir,{recursive:true});
+  writeFileSync(dir+'index.html',`<!doctype html>
+<html lang="en" class="${dark?'dark':''}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="${dark?'#0a0a0a':'#f5f5f2'}">
+<title>${esc(title)} — Avi Yansah</title>
+<meta name="description" content="${esc(description)}">
+<link rel="icon" type="image/svg+xml" href="/avi.svg">
+<link rel="preload" href="/fonts/BDOGrotesk-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="/site.js" defer></script>
+</head>
+<body class="${layout}">${head}
+<main id="main" tabindex="-1">${body}</main>
+${foot}
+</body>
+</html>
+`);
+}
+
+const image = (id,alt='',lazy=true) => {
+  if(!existsSync(`dist/thumbs/${id}.webp`))throw new Error('Missing image '+id);
+  return `<img src="/thumbs/${id}.webp" alt="${esc(alt)}" draggable="false" decoding="async" ${lazy?'loading="lazy"':id==='selectcom'?'fetchpriority="high"':''}>`;
+};
+function cover(id,alt='',lazy=false){
+  // The screens are screenshots. The mat, frame and lighting are drawn in CSS.
+  const pic=image(id,alt,lazy);
+  let surface=pic;
+  if(id==='selectcom') surface=`<span class="grooves"></span><span class="device">${pic}</span>`;
+  if(id==='panorama') surface=`<span class="model">${pic}</span>`;
+  if(id==='quran') surface=`<span class="reader">${pic}</span>`;
+  return `<span class="art art-${id}">${surface}</span>`;
+}
+const caption = p => `<span class="caption"><strong>${p.title}</strong><span>${esc(p.category)}</span></span>`;
+const button = (dir,name) => `<button class="round ${dir}" type="button" aria-label="${name}">${svg('M9 6l6 6-6 6')}</button>`;
+function carousel(slides,label,mode=''){
+  return `<section class="carousel ${mode}" aria-label="${label}" aria-roledescription="carousel" tabindex="0" ${mode==='featured'?'id="work"':''}>
+    <div class="stage"><div class="track">
+    ${slides.map(({media,url,name},i)=>`<div class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${slides.length}" data-title="${esc(name)}">${url?
+       `<a href="${url}" draggable="false" class="project">${media}</a>`:
+       `<div class="still">${media}</div>`}</div>`).join('\n')}
+    </div></div>
+    <div class="controls">${button('prev','Previous slide')}<span class="dots" aria-hidden="true">${slides.map(()=>'<i></i>').join('')}</span>${button('next','Next slide')}</div>
+    <span class="sr" data-status aria-live="polite" aria-atomic="true"></span>
+  </section>`;
+}
+const intro = (label,copy,cta='') => `<div class="intro">
+   <h2 data-rise>${label}</h2>
+   <p data-rise style="--dy:24px;--delay:65ms">${copy}</p>
+   ${cta}
+ </div>`;
+const board = (extra=false)=>experiments.map((exp,i)=>{
+  const shot=extra?exp.other:exp.key;
+  return `<a href="${exp.url}" target="_blank" rel="noopener noreferrer" class="demo ${exp.key} ${extra?'alternate':''}" aria-label="Open ${exp.title} concept${extra?', '+exp.second:''}" ${extra?'tabindex="-1" aria-hidden="true"':''}>
+    ${image(shot,extra?exp.second:exp.alt)}
+    ${extra?'':`<span class="demo-name"><strong>${exp.title}</strong><span>Concept ${external}</span></span>`}
+  </a>`;
+}).join('\n');
+const showButton=`<button type="button" class="expand icon" aria-label="Expand playground" aria-controls="viewer" aria-haspopup="dialog">${svg('M14 4h6v6m0-6-6.5 6.5M10 20H4v-6m0 6 6.5-6.5')}</button>`;
+const viewer=`<dialog id="viewer" aria-label="Playground projects">
+  <div class="viewer-head"><strong>Playground</strong><button type="button" autofocus class="icon close" aria-label="Close gallery">${cross}</button></div>
+  <div class="showcase">
+  ${experiments.map(e=>`<figure hidden>${image(e.key,e.alt)}<figcaption>${visit(e.url,e.title)}<span>Concept</span></figcaption></figure>`).join('')}
+  </div><div class="viewer-controls">${button('prev','Previous concept')}<span aria-live="polite"></span>${button('next','Next concept')}</div>
+</dialog>`;
+const heading = 'I design websites and digital products for teams and businesses.';
+page('','Product design & websites',heading,`
+  <section class="hero wrap">
+    <h1 data-headline>I design websites and digital products<br> for teams and businesses.</h1>
+    <a class="secondary" href="/Avi-Yansah-CV.pdf" download="Avi-Yansah-CV.pdf">${down}<span>Download résumé</span></a>
+  </section>
+  ${carousel(projects.map(p=>({name:p.title,url:'/work/'+p.slug+'/',media:cover(p.slug)+caption(p)})),'Selected case studies','featured')}
+  <section class="wrap block" id="notes">
+    ${intro('Design Notes','Working notes on the small decisions behind websites and digital products.', '<a data-rise style="--delay:130ms;--dy:10px" class="pill" href="/notes/">Explore</a>')}
+    <div class="rows">${notes.map((n,i)=>`
+      <a class="row" data-rise style="--dy:40px" href="/notes/#${n.id}"><h3>${n.title}</h3><span>${n.summary}</span>${arrow}</a>`).join('')}
+    </div>
+  </section>
+  <section class="wrap block playground" id="playground">
+    ${intro('Playground','Three experiments in motion, from a bottle of soda to a city block.')}
+    <div class="board" data-rise>${board()}${board(true)}${showButton}</div>
+    ${viewer}
+  </section>
+`,'home');
+
+projects.forEach((p,i)=>{
+  const next=projects[(i+1)%projects.length];
+  const pair=p.figures.slice(1);
+  page('work/'+p.slug+'/', p.title,p.summary,`
+   <div class="wrap title"><h1 data-headline>${p.title}</h1><p>${p.summary}</p></div>
+   ${carousel(p.figures.map(([img,alt],j)=>({media:j===0?cover(img,alt):`<span class="art screen ${img}">${image(img,alt,j>1)}</span>`,name:alt})),p.title+' screens','screens')}
+   <article class="wrap case">
+     <div class="pair overview" data-rise>
+       <dl>${[['Role',p.role],['Year',p.year],['Type',p.type]].map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('')}</dl>
+       <div><p class="lead">${p.intro}</p><p>${p.credit}</p></div>
+     </div>
+     <section class="pair" data-rise><h2>The problem</h2><p>${p.problem}</p></section>
+     <section class="pair" data-rise><h2>${p.decision}</h2><p>${p.rationale}</p></section>
+     <div class="evidence ${p.slug}" data-rise>${pair.map(([img,alt])=>`<figure>${image(img,alt)}<figcaption>${alt}</figcaption></figure>`).join('')}</div>
+     <section class="pair" data-rise><h2>What shipped</h2><div><p>${p.result}</p><div class="sources">${p.links.map(([label,url])=>visit(url,label)).join('')}</div></div></section>
+     <div class="pair end" data-rise><h2>Next project</h2><a class="lead" href="/work/${next.slug}/">${next.title} ${arrow}</a></div>
+   </article>
+  `);
+});
+page('notes/','Design Notes','Draft notes from three of my projects.',`
+  <div class="wrap title"><h1 data-headline>Design Notes</h1><p>Three drafts from my design notebook.</p></div>
+  <div class="wrap journal-body">${notes.map(n=>`
+    <article class="pair" id="${n.id}" data-rise>
+      <h2>${n.title}</h2>
+      <div>${n.paragraphs.map(t=>`<p>${t}</p>`).join('')}
+        <div class="sources"><a href="${n.link[0]}">${n.link[1]} ${arrow}</a></div>
+      </div>
+    </article>`).join('')}
+    <a class="pill" href="/#notes">Back to home</a>
+  </div>
+`,'journal');
+page('about/','About','Avi Yansah, product designer and web developer in Malang, Indonesia.',`
+  <div class="wrap title"><h1 data-headline>About me</h1></div>
+  <div class="wrap about-copy">
+    <div class="pair"><h2>Avi Yansah</h2><div><p class="lead">I’m a product designer and web developer based in Malang, Indonesia.</p>
+    <p>I lead a product design team at KapanLagi Youniverse. We work on the tools editors use to publish stories and the ways people read them.</p>
+    <p>I also work with businesses and agencies on websites, from the first page structure to front-end development.</p></div></div>
+    <div class="pair"><h2>Get in touch</h2><div>${mail}<div class="sources">${profiles.map(([label,url])=>visit(url,label)).join('')}</div></div></div>
+  </div>
+`);

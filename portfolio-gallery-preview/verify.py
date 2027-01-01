@@ -1,0 +1,157 @@
+"""Playwright smoke tests. Pass the URL of a local server or the preview."""
+import hashlib
+import os
+from pathlib import Path
+import sys
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+
+ROOT = sys.argv[1].rstrip("/")
+DIST = Path(__file__).parent / "dist"
+SIZES = [(1440, 900), (1024, 768), (390, 844), (320, 640)]
+CASES = ["selectcom", "panorama", "quran"]
+errors = []
+external = set()
+links = set()
+
+def layout(page):
+    page.evaluate("document.fonts.ready")
+    width, limit, name = page.evaluate("""() => [
+        document.documentElement.scrollWidth, innerWidth, document.title
+    ]""")
+    assert width <= limit, (name, width, limit)
+    assert page.get_by_role("heading", level=1).count() == 1
+    assert page.evaluate("document.fonts.check('400 16px \"BDO Grotesk\"')")
+    assert page.evaluate("""() => [...document.querySelectorAll('h1,.pair h2,.row h3,.footer a')].every(
+      e => e.getBoundingClientRect().right <= innerWidth+0.5)"""), name
+    for href in page.locator('a').evaluate_all("els=>els.map(e=>e.href)"):
+        assert href and not href.endswith('#'), (name, href)
+        if href.startswith(ROOT): links.add(href)
+        elif href.startswith("mailto:"): assert href == "mailto:aviyansah@gmail.com"
+        else: external.add(href)
+
+def navigate(page, path):
+    r=page.goto(ROOT+path,wait_until="load")
+    assert r.status == 200, (path,r.status)
+    layout(page)
+
+def check_slide(page, i):
+    page.wait_for_function("""i => {
+      let list = [...document.querySelectorAll('.slide:not([aria-hidden])')];
+      let x = list[i].getBoundingClientRect().left;
+      let origin = document.querySelector('h1').getBoundingClientRect().left;
+      return Math.abs(x-origin)<1 && document.querySelectorAll('.dots i')[i].classList.contains('on')
+    }""",arg=i,timeout=6000)
+
+def drag(page, mobile):
+    b=page.locator('.slide:not([aria-hidden])').first.bounding_box()
+    x=round(b['x']+b['width']*.78)
+    y=round(b['y']+b['height']*.5)
+    dx=round(b['width']*.56)
+    if mobile:
+        session=page.context.new_cdp_session(page)
+        for i in range(10):
+            session.send('Input.dispatchTouchEvent',dict(type='touchStart' if i==0 else 'touchMove',
+                          touchPoints=[dict(x=x-round(i*dx/9),y=y)]))
+        session.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+        session.detach()
+    else:
+        page.mouse.move(x,y)
+        page.mouse.down()
+        page.mouse.move(x-dx,y+3,steps=10)
+        page.mouse.up()
+    check_slide(page,1)
+
+def inspect(browser, width, height, reduce=False):
+    mobile=width<500
+    p=browser.new_page(viewport=dict(width=width,height=height), is_mobile=mobile,has_touch=mobile,
+                       reduced_motion='reduce' if reduce else 'no-preference')
+    p.set_default_timeout(16000)
+    p.on('pageerror',lambda error:errors.append(str(error)))
+    p.on('response',lambda r:errors.append((r.status,r.url)) if r.status>=400 else None)
+    navigate(p,'/')
+    print(width,'reduced' if reduce else 'motion','start',flush=True)
+    if not reduce: p.wait_for_timeout(1300)
+    assert p.get_by_role('heading',level=1).inner_text()
+    assert p.locator('h1').evaluate('e=>getComputedStyle(e).opacity==="1"')
+    if reduce:
+        assert p.evaluate('document.getAnimations().length===0')
+        assert p.locator('[data-rise]').evaluate_all("els=>els.every(e=>getComputedStyle(e).opacity==='1')")
+    if width==1440 and not reduce:
+        with p.expect_download() as file:
+            p.locator('.secondary').click()
+        assert hashlib.sha256(file.value.path().read_bytes()).digest()==hashlib.sha256((DIST/'Avi-Yansah-CV.pdf').read_bytes()).digest()
+    p.locator('.hamburger').click()
+    p.locator('#navigation').wait_for(state='visible')
+    assert p.locator('#navigation nav a').count()==5
+    assert p.evaluate("document.activeElement.closest('dialog')?.id==='navigation'")
+    p.keyboard.press('Escape')
+    p.locator('#navigation').wait_for(state='hidden')
+    assert p.locator('.hamburger').evaluate("b=>document.activeElement===b")
+    p.locator('.hamburger').click()
+    p.locator('#navigation nav a[href="/#work"]').click()
+    p.wait_for_url(ROOT+'/#work')
+    p.wait_for_function("Math.abs(scrollY-document.querySelector('#work').offsetTop)<2")
+    p.wait_for_function("document.documentElement.classList.contains('dark')")
+    check_slide(p,0)
+    rail=p.locator('#work')
+    rail.locator('.next').click()
+    check_slide(p,1)
+    rail.locator('.prev').click()
+    check_slide(p,0)
+    rail.focus()
+    for key,idx in [('ArrowLeft',2),('ArrowRight',0),('End',2),('Home',0)]:
+        p.keyboard.press(key)
+        check_slide(p,idx)
+    drag(p,mobile)
+    assert urlparse(p.url).path=='/'
+    p.wait_for_timeout(450)
+    active=p.locator('.project[tabindex="0"]')
+    assert '/work/panorama/' in active.get_attribute('href')
+    if mobile: active.tap()
+    else: active.click()
+    p.wait_for_url(ROOT+'/work/panorama/')
+    layout(p)
+    p.locator('.carousel .next').click()
+    check_slide(p,1)
+    print(width,'menu, arrow keys, wrap, controls,',('swipe' if mobile else 'drag'), 'and card navigation OK',flush=True)
+    for route in ['/work/selectcom/','/work/quran/','/notes/','/about/']:
+        navigate(p,route)
+    navigate(p,'/#playground')
+    p.locator('.expand').click()
+    p.locator('#viewer').wait_for(state="visible")
+    assert p.locator('#viewer figure:visible').count()==1
+    p.locator('#viewer .next').click()
+    assert 'Maison Veyra' in p.locator('#viewer figure:visible').inner_text()
+    p.keyboard.press('ArrowLeft')
+    assert 'Tiga Lereng' in p.locator('#viewer figure:visible').inner_text()
+    p.keyboard.press('Escape')
+    p.locator('#viewer').wait_for(state="hidden")
+    assert p.evaluate("document.activeElement.classList.contains('expand')")
+    if width==390:
+        p.locator('.row').nth(1).click()
+        p.wait_for_url(ROOT+'/notes/#languages')
+        assert p.locator('#languages').is_visible()
+    print(width,'six page widths, gallery, focus and notes OK',flush=True)
+    p.close()
+
+with sync_playwright() as pw:
+    args={}
+    if os.environ.get("CHROMIUM"): args["executable_path"]=os.environ["CHROMIUM"]
+    if ROOT.startswith('https:') and os.environ.get('HTTPS_PROXY'): args['proxy']={'server':os.environ['HTTPS_PROXY']}
+    browser=pw.chromium.launch(**args)
+    for size in SIZES:
+        inspect(browser,*size)
+    for size in [SIZES[0], SIZES[2]]:
+        inspect(browser,*size,reduce=True)
+    browser.close()
+assert not errors, errors
+for url in sorted(links):
+    parsed=urlparse(url)
+    path=DIST / parsed.path.lstrip('/')
+    if path.is_dir(): path=path/'index.html'
+    assert path.is_file(),url
+    if parsed.fragment:
+        assert 'id="'+parsed.fragment+'"' in path.read_text(),url
+print("Internal destinations checked",len(links))
+print("External links to check on the network", *sorted(external),sep='\n')

@@ -1,7 +1,7 @@
 {
-  "name": "portfolio-home-preview",
+  "name": "avi-portfolio-editorial",
   "compatibility_date": "2027-01-01",
   "workers_dev": true,
   "preview_urls": false,
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist", "html_handling": "auto-trailing-slash" }
 }
