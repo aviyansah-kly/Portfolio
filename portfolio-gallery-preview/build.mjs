@@ -119,7 +119,7 @@ function testimonial({quote,user,country,date,rating}){
   </figure>`;
 }
 const heading = 'Good websites make the next step obvious. I design and build them.';
-const heroDetail = 'I work with businesses and agencies to turn ideas into websites people can use, from the first Figma layout to a live WordPress build.';
+const heroDetail = 'I work with businesses and agencies on marketing sites, online stores, dashboards, and interactive web apps.';
 const sellerMetrics = [
   ['Seller rating', fiverrStats.rating, reviewSource],
   ['Client reviews', fiverrStats.reviews, reviewSource],
