@@ -486,3 +486,111 @@ h1{font-size:var(--headline);line-height:1.12;letter-spacing:-.02em}
 .drawer-sentence input[name="name"]{width:11ch}
 .drawer-links>a{display:inline-flex;align-items:center;gap:6px;justify-self:start}
 .drawer-links>a svg{flex:none}
+
+/* Reading width and edge-to-edge project photography compositions. */
+.work-detail{--case-pad:40px}
+.work-detail .wrap{padding-inline:var(--case-pad)}
+.work-detail .title{padding-top:169px}
+.work-detail .title>p{max-width:365px;font-size:20px;line-height:1.3;margin-top:24px}
+.work-detail .feature-reel{--width:min(86vw,810px);--gap:20px;padding-top:55px}
+.work-detail .feature-reel .stage{padding-top:26px;padding-bottom:12px}
+.work-detail .feature-reel .slide{aspect-ratio:1.48}
+.work-detail .feature-reel .still{border-radius:15px}
+.work-detail .feature-reel .controls{gap:6px;padding-right:var(--left);min-height:38px}
+.work-detail .feature-reel .round{width:34px;height:34px;background:none}
+.case-art{isolation:isolate;background:var(--shot-base,#272421);perspective:900px}
+.case-art-light{position:absolute;inset:-22%;background:radial-gradient(ellipse at 30% 5%,var(--shot-lift,#b5a290),transparent 62%),linear-gradient(128deg,transparent 28%,#0004 58%,#0008 87%);transform:rotate(-9deg);opacity:.86}
+.case-art::after{content:"";position:absolute;inset:0;background:url(/grain.svg);mix-blend-mode:soft-light;opacity:.26;pointer-events:none}
+.case-art-screen{width:78%;max-height:87%;overflow:hidden;position:relative;z-index:1;background:#111;border:clamp(4px,.85vw,11px) solid #151616;border-radius:clamp(6px,1.25vw,18px);box-shadow:10px 25px 45px #0008,2px 5px 10px #0009,0 0 0 1px #fff3;transform:rotate(-8deg) rotateY(-9deg) rotateX(6deg);aspect-ratio:1.52}
+.case-art-screen img{height:100%;width:100%;object-fit:cover;object-position:center top;display:block}
+.composition-alternate .case-art-screen{width:84%;transform:translate(10%,0) rotate(8deg) rotateY(10deg);border-color:#171616}
+.composition-detail .case-art-screen{width:91%;transform:translate(-12%,4%) rotate(-5deg) rotateY(10deg)}
+.case-art-selectcom{--shot-base:#3a2118;--shot-lift:#ac6953}
+.case-art-panorama{--shot-base:#242a24;--shot-lift:#9b9c75}
+.case-art-quran{--shot-base:#172921;--shot-lift:#668f78}
+.case-art-metom{--shot-base:#392a21;--shot-lift:#bb9b79}
+.case-art-quran .case-art-screen{width:40%;height:90%;aspect-ratio:auto;border-radius:clamp(10px,2vw,29px)}
+.case-art-quran .case-art-screen img{object-fit:cover;object-position:top}
+.case-art-quran.composition-alternate .case-art-screen{width:45%;transform:translate(25%,0) rotate(9deg)}
+.case-art-quran.composition-detail .case-art-screen{transform:translate(-28%,2%) rotate(-10deg)}
+.case-art-selectcom.composition-hero .case-art-screen,
+.case-art-panorama.composition-detail .case-art-screen,
+.case-art-enkai .case-art-screen,.case-art-fiverr-web .case-art-screen{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;transform:none}
+.case-art-selectcom.composition-hero .case-art-screen img,
+.case-art-panorama.composition-detail .case-art-screen img,
+.case-art-enkai .case-art-screen img,.case-art-fiverr-web .case-art-screen img{object-position:center}
+.case-art-enkai.composition-alternate .case-art-screen img{transform:scale(1.48);transform-origin:76% 65%}
+.case-art-fiverr-web.composition-alternate .case-art-screen img{transform:scale(1.48);transform-origin:78% 42%}
+.work-detail .overview{padding:52px 0 82px}
+.work-detail .overview .lead{max-width:32ch;line-height:1.23}
+.work-detail .pair{grid-template-columns:minmax(0,1fr) minmax(0,1.97fr);column-gap:0}
+.work-detail .case .pair:not(.overview){padding-block:72px 92px}
+.work-detail .case .case-decision:has(+.evidence){padding-bottom:60px}
+.work-detail .evidence{gap:24px;padding-bottom:84px}
+.work-detail .evidence img{border-radius:15px}
+.outcome-list{margin:36px 0 0;list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.outcome-list .outcome-row{margin:0;display:flex;flex-direction:column;justify-content:space-between;min-height:220px;border-top:1px solid var(--line);padding:20px 14px 8px 0}
+.outcome-list .outcome-row span{font-size:13px}
+.outcome-list .outcome-row p{max-width:28ch;font-size:clamp(21px,2.4vw,32px)}
+.case-credits dl{margin-top:28px;max-width:920px}
+.case-closing{gap:20px}
+.case-closing>div{padding-block:32px}
+.case-closing .case-next{isolation:isolate;position:relative;overflow:hidden;min-height:260px;background:#0d0c0c;color:#fff;padding:28px;align-items:flex-start;justify-content:flex-end;border:0}
+.case-next-visual{position:absolute;inset:0;z-index:-2;opacity:.74;transition:transform .65s var(--ease)}
+.case-next:hover .case-next-visual{transform:scale(1.06)}
+.case-next::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0d0b0a 2%,#0d0b0ad4 30%,transparent 85%)}
+.next-panel-copy>span{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:9px}
+.next-panel-copy>span svg{width:17px;height:17px}
+.case-next .next-panel-copy p{color:#e2dbd5;margin-top:6px}
+@media(max-width:700px){
+ .work-detail{--case-pad:24px}
+ .work-detail .title{padding-top:145px}
+ .work-detail .title>p{font-size:17px;margin-top:15px;max-width:28ch}
+ .work-detail .feature-reel{--width:calc(100vw - 56px);--gap:12px;padding-top:28px}
+ .work-detail .feature-reel .stage{padding-top:20px;padding-bottom:10px}
+ .work-detail .feature-reel .slide{aspect-ratio:3/4}
+ .work-detail .feature-reel .still{border-radius:12px}
+ .case-art-screen{width:92%}
+ .case-art-quran .case-art-screen{width:64%;height:86%}
+ .case-art-quran.composition-alternate .case-art-screen{width:64%;transform:translate(12%,0) rotate(9deg)}
+ .work-detail .pair{grid-template-columns:minmax(0,1fr);gap:22px}
+ .work-detail .overview{padding:32px 0 52px}
+ .work-detail .case .pair:not(.overview){padding-block:40px 49px}
+ .work-detail .case .case-decision:has(+.evidence){padding-bottom:28px}
+ .work-detail .evidence{gap:16px;padding-bottom:45px}
+ .outcome-list{grid-template-columns:minmax(0,1fr);margin-top:25px}
+ .outcome-list .outcome-row{min-height:0;padding:14px 0;gap:14px}
+ .case-closing>div{padding-block:6px 22px}
+ .case-closing .case-next{min-height:215px;padding:19px}
+}
+@media(prefers-reduced-motion:reduce){.case-next:hover .case-next-visual{transform:none}}
+
+/* Match the reference's quiet filmstrip, single-column evidence and closing grid. */
+.work-detail .feature-reel{position:relative;--width:min(60vw,1080px);--left:max(40px,calc((100% - 1190px)/2))}
+.work-detail .feature-reel .slide{aspect-ratio:3/2}
+.work-detail .feature-reel .stage{padding-bottom:0}
+.work-detail .feature-reel .controls{position:absolute;right:0;bottom:14px;padding-right:var(--case-pad);opacity:0;transition:opacity .2s}
+.work-detail .feature-reel:hover .controls,.work-detail .feature-reel:focus-within .controls{opacity:1}
+.work-detail .feature-reel .round{background:var(--paper);width:40px;height:40px}
+.work-detail .overview{padding-top:75px}
+.work-detail .pair{grid-template-columns:minmax(0,341fr) minmax(0,795fr);column-gap:clamp(32px,5.3vw,64px)}
+.work-detail .evidence,.work-detail .evidence.selectcom{grid-template-columns:minmax(0,1fr);gap:40px}
+.work-detail .evidence figure{grid-template-rows:auto auto}
+.work-detail .evidence :is(img,figure+figure img){width:100%;aspect-ratio:auto;max-height:760px;object-fit:contain;background:#ecebe5;padding:0}
+.work-detail .evidence.quran img{max-height:660px;aspect-ratio:auto}
+.work-detail .evidence figcaption{margin-top:-4px}
+.outcome-list{gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.outcome-list .outcome-row{border:0;min-height:184px;padding:36px 32px 36px 0;gap:22px}
+.outcome-list .outcome-row+.outcome-row{border-left:1px solid var(--line);padding-left:32px}
+.case-closing{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px}
+@media(max-width:700px){
+ .work-detail .feature-reel{--width:calc(100vw - 56px);--left:24px}
+ .work-detail .feature-reel .slide{aspect-ratio:3/4}
+ .work-detail .feature-reel .controls{bottom:9px}
+ .work-detail .feature-reel .round{width:44px;height:44px}
+ .work-detail .overview{padding-top:44px}
+ .work-detail .pair,.case-closing{grid-template-columns:minmax(0,1fr);gap:22px}
+ .work-detail .evidence,.work-detail .evidence.selectcom{gap:24px}
+ .outcome-list .outcome-row{min-height:0;padding:18px 0}
+ .outcome-list .outcome-row+.outcome-row{border-left:0;border-top:1px solid var(--line);padding-left:0}
+}

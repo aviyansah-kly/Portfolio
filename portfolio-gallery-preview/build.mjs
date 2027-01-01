@@ -79,9 +79,9 @@ ${foot}
 `);
 }
 
-const image = (id,alt='',lazy=true) => {
+const image = (id,alt='',lazy=true,priority=id==='selectcom') => {
   if(!existsSync(`dist/thumbs/${id}.webp`))throw new Error('Missing image '+id);
-  return `<img src="/thumbs/${id}.webp" alt="${esc(alt)}" draggable="false" decoding="async" ${lazy?'loading="lazy"':id==='selectcom'?'fetchpriority="high"':''}>`;
+  return `<img src="/thumbs/${id}.webp" alt="${esc(alt)}" draggable="false" decoding="${priority==='case'?'auto':'async'}" ${lazy?'loading="lazy"':priority?'fetchpriority="high"':''}>`;
 };
 function cover(id,alt='',lazy=false){
   // The screens are screenshots. The mat, frame and lighting are drawn in CSS.
@@ -196,12 +196,34 @@ const industries = {
   enkai:'Retail & e-commerce', metom:'Interior design & build', 'fiverr-web':'Software as a service'
 };
 const clientNames = {selectcom:'Selectcom Telecom',panorama:'Panorama Advisory',quran:'Liputan6 / KLY',enkai:'Enkai Indonesia',metom:'Metom Design'};
+const caseOutcomes = {
+  selectcom:['The bilingual site moved to Cloudflare Pages.','The review covered responsive layouts, language switching and paths into enquiry forms.'],
+  panorama:['The English and French homepages are live.','Both languages offer direct routes into brokerage and advisory.'],
+  quran:['Readers can search chapters or jump straight to a verse.','The published reader includes a return-to-reading shortcut and verse audio.'],
+  enkai:['The storefront redesign included a responsive WooCommerce implementation.','The checkout work simplified destination fields and added another way to sign in.'],
+  metom:['The published website brings services and completed interiors together.','Visitors can move from browsing projects to requesting a consultation.'],
+  'fiverr-web':['The design shows the product interface early, followed by features, pricing and questions.','The public Fiverr sample shows the design, not a live product release.']
+};
+const compositionNames=['hero','alternate','detail'];
+function caseArtwork(id, alt, slug, style, lazy){
+  const imgs = image(id,alt,lazy,lazy?false:'case');
+  return `<div class="art case-art case-art-${slug} composition-${style}">
+   <div class="case-art-light" aria-hidden="true"></div>
+   <div class="case-art-screen">${imgs}</div>
+  </div>`;
+}
+function caseGallery(p){
+  const visual = p.slug === 'panorama' ? [p.figures[1],p.figures[2],p.figures[0]]
+    : p.slug === 'quran' ? [p.figures[0],p.figures[2],p.figures[1]]
+    : p.figures.length > 1 ? p.figures : [p.figures[0],[p.figures[0][0],p.figures[0][1]+' (detail)']];
+  return carousel(visual.map(([id,alt],i)=>({name:alt,media:caseArtwork(id,alt,p.slug,compositionNames[i%3],i>0)})),p.title+' project gallery','screens feature-reel');
+}
 projects.forEach((p,i)=>{
   const next=projects[(i+1)%projects.length];
   const evidence=p.figures.slice(1);
   page('work/'+p.slug+'/', p.title,p.summary,`
    <div class="wrap title"><h1 data-headline>${p.title}</h1><p>${p.summary}</p></div>
-   ${p.figures.length>1 ? carousel(p.figures.map(([img,alt],j)=>({media:j===0?cover(img,alt):`<span class="art screen ${img}">${image(img,alt,j>1)}</span>`,name:alt})),p.title+' screens','screens') : `<figure class="wrap single-case"><div class="case-stage">${cover(...p.figures[0])}</div><figcaption>${p.figures[0][1]}</figcaption></figure>`}
+   ${caseGallery(p)}
    <article class="wrap case">
      <div class="pair overview" data-rise>
        <dl>${[['Year',p.year],['Industry',industries[p.slug]],['Project',p.type]].map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -210,7 +232,10 @@ projects.forEach((p,i)=>{
      <section class="pair" data-rise><h2>The problem</h2><p>${p.problem}</p></section>
      <section class="pair case-decision" data-rise><h2>${p.decision}</h2><p>${p.rationale}</p></section>
      ${evidence.length ? `<div class="evidence ${p.slug}" data-rise>${evidence.map(([img,alt])=>`<figure>${image(img,alt)}<figcaption>${alt}</figcaption></figure>`).join('')}</div>` : ''}
-     <section class="case-outcome" data-rise><h2 class="case-kicker">Outcome</h2><div class="outcome-row"><span aria-hidden="true">01</span><p>${p.result}</p></div></section>
+     <section class="case-outcome" aria-label="Project outcome">
+       <h2 class="case-kicker" data-rise>Outcome</h2>
+       <ol class="outcome-list">${caseOutcomes[p.slug].map((item,n)=>`<li class="outcome-row" data-rise><span aria-hidden="true">${String(n+1).padStart(2,'0')}</span><p>${item}</p></li>`).join('')}</ol>
+     </section>
      <section class="case-project-links" data-rise><h2 class="case-kicker">Project links</h2><div class="sources">${p.links.map(([label,url])=>visit(url,label)).join('')}</div></section>
      <section class="case-credits" data-rise><h2 class="case-kicker">Credits</h2><dl>
        <div><dt>Role</dt><dd>${p.role}</dd></div><div><dt>By</dt><dd>Avi Yansah</dd></div>
@@ -218,7 +243,10 @@ projects.forEach((p,i)=>{
      </dl></section>
      <section class="case-closing" aria-label="Work together" data-rise>
        <div><h2>Work together</h2><p>Have a website or digital product in mind?</p>${contactTrigger('Get in touch','pill case-enquire')}</div>
-       <a class="case-next" href="/work/${next.slug}/"><span>Next case study ${arrow}</span><strong>${next.title}</strong><p>${next.summary}</p></a>
+       <a class="case-next" href="/work/${next.slug}/">
+         <div class="next-panel-copy"><span>Next case study ${arrow}</span><strong>${next.title}</strong><p>${next.summary}</p></div>
+         <div class="case-next-visual" aria-hidden="true">${cover(next.slug,'',true)}</div>
+       </a>
      </section>
    </article>
   `,'work-detail');
