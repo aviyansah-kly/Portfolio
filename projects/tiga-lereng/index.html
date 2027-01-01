@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f3e9d7">
+    <meta name="description" content="Tiga Lereng, tiga soda botani non-alkohol. Kenali Stroberi &amp; Basil, Kasturi &amp; Garam Laut, dan Jahe &amp; Asam Jawa.">
+    <title>TIGA LERENG — Soda Botani Non-Alkohol</title>
+    <link rel="icon" href="/lereng.svg" type="image/svg+xml">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-italic.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2">
+    <link rel="stylesheet" href="/src/style.css">
+    <link rel="preload" as="image" href="/poster/awal.webp" media="(min-aspect-ratio: 11/10)">
+    <link rel="preload" as="image" href="/poster/awal-p.webp" media="(aspect-ratio < 3/5)">
+    <link rel="preload" as="image" href="/poster/awal-t.webp" media="(3/5 <= aspect-ratio < 11/10)">
+    <noscript><style>#choose{display:none} header{position:absolute}</style></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7.5-7.5L20 12l-7.5 7.5"/></symbol>
+      <symbol id="soda" viewBox="0 0 26 26"><circle cx="9" cy="16" r="6"/><circle cx="17.5" cy="5.5" r="3.4"/><circle cx="21.5" cy="18.5" r="1.7"/></symbol>
+    </svg>
+    <a href="#stroberi" class="skip">Lompat ke konten</a>
+    <header>
+      <a href="#awal" class="brand" aria-label="Tiga Lereng, ke awal"><img src="/lereng.svg" width="59" height="38" alt="">TIGA LERENG</a>
+      <button type="button" id="choose" aria-controls="choices" aria-expanded="false">Pilih rasa <span aria-hidden="true"></span></button>
+      <nav id="choices" aria-label="Pilih rasa" hidden>
+        <a href="#stroberi"><i></i>Stroberi &amp; Basil</a>
+        <a href="#kasturi"><i></i>Kasturi &amp; Garam Laut</a>
+        <a href="#jahe"><i></i>Jahe &amp; Asam Jawa</a>
+        <a href="#perbandingan">Bandingkan rasa <svg class="down"><use href="#arrow"/></svg></a>
+      </nav>
+    </header>
+    <main>
+      <div id="story">
+        <div id="stage">
+          <div id="studio" aria-hidden="true"></div>
+          <section id="awal" aria-labelledby="title">
+            <picture><source media="(aspect-ratio < 3/5)" srcset="/poster/awal-p.webp"><source media="(aspect-ratio < 11/10)" srcset="/poster/awal-t.webp"><img fetchpriority="high" src="/poster/awal.webp" alt="Botol soda merah Tiga Lereng di antara stroberi dan daun basil."></picture>
+            <div class="copy">
+              <p class="eyebrow"><svg aria-hidden="true"><use href="#soda"/></svg>Soda botani <span>·</span> Non-alkohol</p>
+              <h1 id="title" tabindex="-1">Tiga rasa<br>dari <em>lereng.</em></h1>
+              <a href="#stroberi" class="action">Lihat tiga rasa <svg class="down"><use href="#arrow"/></svg></a>
+            </div>
+          </section>
+          <section id="stroberi" aria-labelledby="red">
+            <picture><source media="(aspect-ratio < 3/5)" srcset="/poster/stroberi-p.webp"><source media="(aspect-ratio < 11/10)" srcset="/poster/stroberi-t.webp"><img loading="lazy" src="/poster/stroberi.webp" alt="Botol Stroberi &amp; Basil dengan label kertas bergambar lereng merah."></picture>
+            <div class="copy">
+              <p class="eyebrow"><i></i>Rasa 01</p>
+              <h2 id="red" tabindex="-1">Stroberi<br><em>&amp; Basil</em></h2>
+              <p>Stroberi matang, dengan aroma basil di akhir.</p>
+            </div>
+          </section>
+          <section id="bahan" aria-labelledby="close">
+            <picture><source media="(aspect-ratio < 3/5)" srcset="/poster/bahan-p.webp"><source media="(aspect-ratio < 11/10)" srcset="/poster/bahan-t.webp"><img loading="lazy" src="/poster/bahan.webp" alt="Belahan stroberi, daun basil, dan irisan jeruk kasturi dari dekat."></picture>
+            <div class="copy">
+              <h2 id="close" tabindex="-1">Dari buah<br><em>dan daun.</em></h2>
+              <p>Manis stroberi dan wangi basil, lalu segarnya jeruk kasturi.</p>
+            </div>
+          </section>
+          <section id="kasturi" aria-labelledby="green">
+            <picture><source media="(aspect-ratio < 3/5)" srcset="/poster/kasturi-p.webp"><source media="(aspect-ratio < 11/10)" srcset="/poster/kasturi-t.webp"><img loading="lazy" src="/poster/kasturi.webp" alt="Botol Kasturi &amp; Garam Laut di antara irisan kasturi."></picture>
+            <div class="copy">
+              <p class="eyebrow"><i></i>Rasa 02</p>
+              <h2 id="green" tabindex="-1">Kasturi<br><em>&amp; Garam Laut</em></h2>
+              <p>Kasturi yang cerah, dengan sedikit garam laut.</p>
+            </div>
+          </section>
+          <section id="jahe" aria-labelledby="gold">
+            <picture><source media="(aspect-ratio < 3/5)" srcset="/poster/jahe-p.webp"><source media="(aspect-ratio < 11/10)" srcset="/poster/jahe-t.webp"><img loading="lazy" src="/poster/jahe.webp" alt="Botol Jahe &amp; Asam Jawa, rimpang jahe, dan polong asam jawa."></picture>
+            <div class="copy">
+              <p class="eyebrow"><i></i>Rasa 03</p>
+              <h2 id="gold" tabindex="-1">Jahe<br><em>&amp; Asam Jawa</em></h2>
+              <p>Hangatnya jahe, diikuti asam jawa.</p>
+            </div>
+          </section>
+          <section id="tiga-rasa" aria-labelledby="together">
+            <picture><source media="(aspect-ratio < 3/5)" srcset="/poster/tiga-rasa-p.webp"><source media="(aspect-ratio < 11/10)" srcset="/poster/tiga-rasa-t.webp"><img loading="lazy" src="/poster/tiga-rasa.webp" alt="Ketiga botol Tiga Lereng berjajar di satu permukaan."></picture>
+            <div class="copy">
+              <h2 id="together" tabindex="-1">Pilih rasa<br><em>pertama</em><br>kamu.</h2>
+              <a href="#perbandingan" class="action">Bandingkan rasa <svg class="down"><use href="#arrow"/></svg></a>
+            </div>
+          </section>
+          <nav class="rail" aria-label="Navigasi bab">
+            <div class="track">
+              <span id="count" aria-hidden="true">01</span>
+              <a href="#awal" aria-label="Pembuka" aria-current="step"></a>
+              <a href="#stroberi" aria-label="Stroberi dan basil"></a>
+              <a href="#bahan" aria-label="Bahan dari dekat"></a>
+              <a href="#kasturi" aria-label="Kasturi dan garam laut"></a>
+              <a href="#jahe" aria-label="Jahe dan asam jawa"></a>
+              <a href="#tiga-rasa" aria-label="Ketiga rasa"></a>
+              <span aria-hidden="true">06</span>
+            </div>
+            <div class="steps">
+              <a id="prev" href="#awal" aria-label="Bab sebelumnya"><svg class="left"><use href="#arrow"/></svg></a>
+              <a id="next" href="#stroberi" aria-label="Bab berikutnya"><svg><use href="#arrow"/></svg></a>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </main>
+    <footer id="perbandingan">
+      <h2 tabindex="-1">Bandingkan <em>rasa.</em></h2>
+      <dl>
+        <div><dt><i></i>Stroberi &amp; Basil</dt><dd>Manis buah matang, lalu harum basil.</dd></div>
+        <div><dt><i></i>Kasturi &amp; Garam Laut</dt><dd>Segar dan asam, dengan sentuhan asin.</dd></div>
+        <div><dt><i></i>Jahe &amp; Asam Jawa</dt><dd>Hangat di awal, asam di akhir.</dd></div>
+      </dl>
+      <div class="end"><a class="brand" href="#awal"><img src="/lereng.svg" width="59" height="38" alt="">TIGA LERENG</a>
+        <a class="action" href="#awal">Kembali ke awal <svg class="up"><use href="#arrow"/></svg></a></div>
+    </footer>
+  </body>
+</html>
