@@ -415,3 +415,71 @@ h1{font-size:var(--headline);line-height:1.12;letter-spacing:-.02em}
 .testimonial-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:23px}
 .testimonial-actions .pill{margin:0;min-height:44px}
 .testimonial-source{font-size:14px;padding-block:8px}
+
+/* Case-study reading and contact. The fixed header remains available on project pages. */
+.work-detail .top.away:not(:focus-within){transform:none}
+.work-detail .top .contact{min-height:44px}
+.work-detail .screens{--width:min(86vw,810px)}
+.work-detail .single-case .case-stage{max-width:810px}
+.work-detail .overview{padding-top:56px}
+.work-detail .overview dl>div{display:block;border:0;padding:0 0 20px}
+.work-detail .overview dt,.case-kicker,.case-credits dt{font-weight:500;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--sub)}
+.work-detail .overview dd,.case-credits dd{margin:5px 0 0;font-size:16px}
+.work-detail .overview .lead{font-size:clamp(23px,3vw,36px);line-height:1.22;letter-spacing:-.03em}
+.work-detail .case-decision:has(+.evidence){padding-bottom:36px}
+.case-outcome,.case-project-links,.case-credits{padding:56px 0;border-top:1px solid var(--line)}
+.outcome-row{display:grid;grid-template-columns:52px 1fr;gap:20px;align-items:baseline;margin-top:28px}
+.outcome-row span{font-size:13px;color:var(--sub)}
+.outcome-row p{max-width:43ch;font-size:clamp(22px,3vw,34px);line-height:1.25;letter-spacing:-.025em}
+.case-project-links .sources{margin-top:24px}
+.case-credits dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:24px 0 0}
+.case-closing{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch;padding:56px 0;border-top:1px solid var(--line)}
+.case-closing h2{font-size:clamp(30px,4vw,48px);letter-spacing:-.035em;line-height:1.05}
+.case-closing p{color:var(--sub);font-size:16px;line-height:1.45;margin-top:12px}
+.case-enquire{min-height:44px}
+.case-next{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:#ecece6;border-radius:14px;padding:24px 28px;border:1px solid var(--line);min-height:160px;transition:background .25s}
+.case-next:hover{background:#e3e3da}
+.case-next>span{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:14px;margin-bottom:10px}
+.case-next>span svg{width:18px;height:18px}
+.case-next strong{font-size:clamp(24px,3vw,37px);line-height:1.05;font-weight:500;letter-spacing:-.027em}
+.contact-drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(480px,100%);height:100dvh;max-height:100dvh;overflow:auto;scrollbar-width:thin;background:#f5f5f2;color:#140700;padding:24px clamp(20px,3vw,32px) max(28px,env(safe-area-inset-bottom));box-shadow:-18px 0 54px #150b0026}
+.contact-drawer::backdrop{background:#1d140c63}
+.contact-drawer[open]{animation:contact-in .38s var(--ease) both}
+.contact-drawer[open]::backdrop{animation:contact-shade .32s ease both}
+@keyframes contact-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes contact-shade{from{opacity:0}to{opacity:1}}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.drawer-head h2{font-size:29px;line-height:1;letter-spacing:-.04em}
+.drawer-head .close{width:44px;height:44px;margin-right:-10px}
+.drawer-sentence{font-size:clamp(19px,4.5vw,24px);line-height:1.95;letter-spacing:-.021em;margin:0 0 22px}
+.drawer-sentence :is(input,select){display:inline-block;vertical-align:baseline;background:transparent;border:0;border-radius:0;border-bottom:1px solid #140700;color:inherit;font:inherit;min-height:34px;line-height:1.25;max-width:100%;padding:1px 3px}
+.drawer-sentence input::placeholder,.case-contact-form textarea::placeholder{color:#6b6057;opacity:1}
+.drawer-sentence input[name="name"]{width:7ch}
+.drawer-sentence input[name="company"]{width:15ch}
+.drawer-sentence input[name="email"]{width:19ch}
+.drawer-sentence select{width:12ch;font-size:.87em}
+.drawer-label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+.drawer-label span,.character-count,.drawer-help,.drawer-links{color:#645953;font-weight:400}
+.case-contact-form textarea{display:block;width:100%;background:transparent;color:inherit;border:1px solid #beb8af;border-radius:5px;padding:12px;font:inherit;min-height:112px;resize:vertical}
+.character-count{text-align:right;margin:5px 0 13px;font-size:12px}
+.drawer-help,.drawer-status,.drawer-links,.drawer-copy{font-size:13px;line-height:1.5}
+.drawer-send{display:block;width:100%;background:#170c05;color:#fff;min-height:48px;border-radius:4px;margin-top:10px;font-weight:500}
+.drawer-send:hover{background:#49362a}
+.drawer-copy{display:block;min-height:42px;text-align:left}
+.drawer-status:empty{display:none}
+.drawer-status{padding:8px 0;font-weight:500}
+.drawer-links{border-top:1px solid #d6d0c9;margin-top:12px;padding-top:14px;display:grid;gap:10px}
+.drawer-links svg{width:15px;height:15px;vertical-align:middle}
+@media(max-width:700px){
+ .work-detail .overview{padding-top:32px}
+ .work-detail .overview dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .work-detail .overview dl>div{padding-bottom:0}
+ .work-detail .overview dd,.case-credits dd{font-size:14px}
+ .case-outcome,.case-project-links,.case-credits{padding:38px 0}
+ .outcome-row{grid-template-columns:29px 1fr;gap:12px;margin-top:18px}
+ .case-closing{grid-template-columns:1fr;gap:24px;padding:38px 0}
+ .contact-drawer{padding-top:max(15px,env(safe-area-inset-top))}
+ .drawer-head{margin-bottom:15px}
+}
+@media(prefers-reduced-motion:reduce){.contact-drawer[open],.contact-drawer[open]::backdrop{animation:none}}
+@media(scripting:none){[data-case-contact]{display:none}}

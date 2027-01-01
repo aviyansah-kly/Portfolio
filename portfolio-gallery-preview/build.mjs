@@ -14,16 +14,39 @@ const mail = `<a class="underline" href="mailto:${email}">${email}</a>`;
 const logo = '<a class="brand" href="/">Avi Yansah</a>';
 const navigation = [['Home','/'],['Case Studies','/#work'],['Design Notes','/#notes'],['Playground','/#playground'],['About','/about/']];
 const links = (first=0) => navigation.slice(first).map(([name,url],i)=>`<a href="${url}" style="--i:${i}">${name}</a>`).join('\n');
-const head = `
+const contactTrigger = (label, cls='') => `<button type="button" class="${cls}" data-case-contact aria-haspopup="dialog" aria-controls="case-contact" aria-expanded="false">${label}</button>`;
+const contactPanel = `<dialog class="contact-drawer" id="case-contact" aria-labelledby="contact-title">
+  <div class="drawer-head"><h2 id="contact-title">Contact</h2><button type="button" class="icon close" data-case-dismiss aria-label="Close contact panel">${cross}</button></div>
+  <form class="case-contact-form" data-email="${email}">
+    <p class="drawer-sentence">
+      I’m <input name="name" aria-label="Your name" placeholder="your name" autocomplete="name" maxlength="120" required autofocus>,
+      and I’d like help with <select name="kind" aria-label="Project type" required>
+        <option value="" selected disabled>choose one</option><option>Website design &amp; build</option><option>Landing page</option><option>Online store</option><option>Product design or web app</option><option>Something else</option>
+      </select>.
+      I’m with <input name="company" aria-label="Company (optional)" placeholder="company (optional)" autocomplete="organization" maxlength="120">.
+      You can reach me at <input name="email" type="email" aria-label="Your email" placeholder="your email" autocomplete="email" maxlength="254" required>.
+    </p>
+    <label class="drawer-label" for="contact-note">Anything else? <span>Optional</span></label>
+    <textarea id="contact-note" name="note" maxlength="1300" rows="5" placeholder="What are you building? A little context or your ideal timeline is helpful."></textarea>
+    <p class="character-count"><span data-case-count>0</span>/1300</p>
+    <p class="drawer-help">This opens a draft in your email app. Nothing is sent here.</p>
+    <button class="drawer-send" type="submit">Open email draft</button>
+    <button type="button" class="drawer-copy underline" data-case-copy>Copy message instead</button>
+    <p class="drawer-status" data-case-status aria-live="polite"></p>
+  </form>
+  <div class="drawer-links"><p>Prefer email? ${mail}</p><a class="underline" href="/Avi-Yansah-CV.pdf" download="Avi-Yansah-CV.pdf">${down} Download résumé (PDF)</a></div>
+</dialog>`;
+const head = (isCase=false) => `
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap bar">${logo}<div class="tools">
-  <a class="contact underline" href="mailto:${email}">Contact</a>
+  ${isCase ? contactTrigger("Contact","contact underline") : `<a class="contact underline" href="mailto:${email}">Contact</a>`}
   <button type="button" class="hamburger icon" aria-label="Open menu" aria-controls="navigation" aria-expanded="false" aria-haspopup="dialog"><span></span></button>
 </div></div></header>
 <dialog id="navigation" class="menu" aria-label="Navigation">
   <div class="bar wrap">${logo}<button type="button" class="icon close" autofocus aria-label="Close menu">${cross}</button></div>
   <div class="menu-content"><nav aria-label="Main">${links()}</nav>${mail}</div>
-</dialog>`;
+</dialog>
+${isCase ? contactPanel : ""}`;
 const foot = `
 <footer class="footer"><div class="wrap">
   <div>${logo}<nav aria-label="Footer">${links(1)}</nav></div>
@@ -48,7 +71,7 @@ function page(path,title,description,body,layout='detail'){
 <script>document.documentElement.classList.add('js')</script>
 <script src="/site.js" defer></script>
 </head>
-<body class="${layout}">${head}
+<body class="${layout}">${head(layout === "work-detail")}
 <main id="main" tabindex="-1">${body}</main>
 ${foot}
 </body>
@@ -168,24 +191,37 @@ page('','Product design & websites',heading+' '+heroDetail,`
   </section>
 `,'home');
 
+const industries = {
+  selectcom:'Telecommunications', panorama:'Commercial real estate', quran:'Digital publishing',
+  enkai:'Retail & e-commerce', metom:'Interior design & build', 'fiverr-web':'Software as a service'
+};
+const clientNames = {selectcom:'Selectcom Telecom',panorama:'Panorama Advisory',quran:'Liputan6 / KLY',enkai:'Enkai Indonesia',metom:'Metom Design'};
 projects.forEach((p,i)=>{
   const next=projects[(i+1)%projects.length];
-  const pair=p.figures.slice(1);
+  const evidence=p.figures.slice(1);
   page('work/'+p.slug+'/', p.title,p.summary,`
    <div class="wrap title"><h1 data-headline>${p.title}</h1><p>${p.summary}</p></div>
-   ${p.figures.length > 1 ? carousel(p.figures.map(([img,alt],j)=>({media:j===0?cover(img,alt):`<span class="art screen ${img}">${image(img,alt,j>1)}</span>`,name:alt})),p.title+' screens','screens') : `<figure class="wrap single-case"><div class="case-stage">${cover(...p.figures[0])}</div><figcaption>${p.figures[0][1]}</figcaption></figure>`}
+   ${p.figures.length>1 ? carousel(p.figures.map(([img,alt],j)=>({media:j===0?cover(img,alt):`<span class="art screen ${img}">${image(img,alt,j>1)}</span>`,name:alt})),p.title+' screens','screens') : `<figure class="wrap single-case"><div class="case-stage">${cover(...p.figures[0])}</div><figcaption>${p.figures[0][1]}</figcaption></figure>`}
    <article class="wrap case">
      <div class="pair overview" data-rise>
-       <dl>${[['Role',p.role],['Year',p.year],['Type',p.type]].map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('')}</dl>
+       <dl>${[['Year',p.year],['Industry',industries[p.slug]],['Project',p.type]].map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('')}</dl>
        <div><p class="lead">${p.intro}</p><p>${p.credit}</p></div>
      </div>
      <section class="pair" data-rise><h2>The problem</h2><p>${p.problem}</p></section>
-     <section class="pair" data-rise><h2>${p.decision}</h2><p>${p.rationale}</p></section>
-     ${pair.length ? `<div class="evidence ${p.slug}" data-rise>${pair.map(([img,alt])=>`<figure>${image(img,alt)}<figcaption>${alt}</figcaption></figure>`).join('')}</div>` : ''}
-     <section class="pair" data-rise><h2>What shipped</h2><div><p>${p.result}</p><div class="sources">${p.links.map(([label,url])=>visit(url,label)).join('')}</div></div></section>
-     <div class="pair end" data-rise><h2>Next project</h2><a class="lead" href="/work/${next.slug}/">${next.title} ${arrow}</a></div>
+     <section class="pair case-decision" data-rise><h2>${p.decision}</h2><p>${p.rationale}</p></section>
+     ${evidence.length ? `<div class="evidence ${p.slug}" data-rise>${evidence.map(([img,alt])=>`<figure>${image(img,alt)}<figcaption>${alt}</figcaption></figure>`).join('')}</div>` : ''}
+     <section class="case-outcome" data-rise><h2 class="case-kicker">Outcome</h2><div class="outcome-row"><span aria-hidden="true">01</span><p>${p.result}</p></div></section>
+     <section class="case-project-links" data-rise><h2 class="case-kicker">Project links</h2><div class="sources">${p.links.map(([label,url])=>visit(url,label)).join('')}</div></section>
+     <section class="case-credits" data-rise><h2 class="case-kicker">Credits</h2><dl>
+       <div><dt>Role</dt><dd>${p.role}</dd></div><div><dt>By</dt><dd>Avi Yansah</dd></div>
+       <div><dt>${clientNames[p.slug] ? 'Client / brand' : 'Source'}</dt><dd>${clientNames[p.slug] ?? 'Fiverr portfolio'}</dd></div>
+     </dl></section>
+     <section class="case-closing" aria-label="Work together" data-rise>
+       <div><h2>Work together</h2><p>Have a website or digital product in mind?</p>${contactTrigger('Get in touch','pill case-enquire')}</div>
+       <a class="case-next" href="/work/${next.slug}/"><span>Next case study ${arrow}</span><strong>${next.title}</strong><p>${next.summary}</p></a>
+     </section>
    </article>
-  `);
+  `,'work-detail');
 });
 page('notes/','Design Notes','Draft notes from three of my projects.',`
   <div class="wrap title"><h1 data-headline>Design Notes</h1><p>Three drafts from my design notebook.</p></div>

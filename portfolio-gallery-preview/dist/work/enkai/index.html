@@ -13,10 +13,10 @@
 <script>document.documentElement.classList.add('js')</script>
 <script src="/site.js" defer></script>
 </head>
-<body class="detail">
+<body class="work-detail">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap bar"><a class="brand" href="/">Avi Yansah</a><div class="tools">
-  <a class="contact underline" href="mailto:aviyansah@gmail.com">Contact</a>
+  <button type="button" class="contact underline" data-case-contact aria-haspopup="dialog" aria-controls="case-contact" aria-expanded="false">Contact</button>
   <button type="button" class="hamburger icon" aria-label="Open menu" aria-controls="navigation" aria-expanded="false" aria-haspopup="dialog"><span></span></button>
 </div></div></header>
 <dialog id="navigation" class="menu" aria-label="Navigation">
@@ -27,19 +27,48 @@
 <a href="/#playground" style="--i:3">Playground</a>
 <a href="/about/" style="--i:4">About</a></nav><a class="underline" href="mailto:aviyansah@gmail.com">aviyansah@gmail.com</a></div>
 </dialog>
+<dialog class="contact-drawer" id="case-contact" aria-labelledby="contact-title">
+  <div class="drawer-head"><h2 id="contact-title">Contact</h2><button type="button" class="icon close" data-case-dismiss aria-label="Close contact panel"><svg class="cross" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16M20 4L4 20"/></svg></button></div>
+  <form class="case-contact-form" data-email="aviyansah@gmail.com">
+    <p class="drawer-sentence">
+      I’m <input name="name" aria-label="Your name" placeholder="your name" autocomplete="name" maxlength="120" required autofocus>,
+      and I’d like help with <select name="kind" aria-label="Project type" required>
+        <option value="" selected disabled>choose one</option><option>Website design &amp; build</option><option>Landing page</option><option>Online store</option><option>Product design or web app</option><option>Something else</option>
+      </select>.
+      I’m with <input name="company" aria-label="Company (optional)" placeholder="company (optional)" autocomplete="organization" maxlength="120">.
+      You can reach me at <input name="email" type="email" aria-label="Your email" placeholder="your email" autocomplete="email" maxlength="254" required>.
+    </p>
+    <label class="drawer-label" for="contact-note">Anything else? <span>Optional</span></label>
+    <textarea id="contact-note" name="note" maxlength="1300" rows="5" placeholder="What are you building? A little context or your ideal timeline is helpful."></textarea>
+    <p class="character-count"><span data-case-count>0</span>/1300</p>
+    <p class="drawer-help">This opens a draft in your email app. Nothing is sent here.</p>
+    <button class="drawer-send" type="submit">Open email draft</button>
+    <button type="button" class="drawer-copy underline" data-case-copy>Copy message instead</button>
+    <p class="drawer-status" data-case-status aria-live="polite"></p>
+  </form>
+  <div class="drawer-links"><p>Prefer email? <a class="underline" href="mailto:aviyansah@gmail.com">aviyansah@gmail.com</a></p><a class="underline" href="/Avi-Yansah-CV.pdf" download="Avi-Yansah-CV.pdf"><svg width="21" height="21" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v9m-4-4 4 4 4-4" fill="none" stroke="var(--paper)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Download résumé (PDF)</a></div>
+</dialog>
 <main id="main" tabindex="-1">
    <div class="wrap title"><h1 data-headline>Enkai.id</h1><p>A storefront redesign focused on finding products and checking out on mobile.</p></div>
    <figure class="wrap single-case"><div class="case-stage"><span class="art art-enkai"><span class="browser-shot"><img src="/thumbs/enkai.webp" alt="Enkai storefront redesign, shown on desktop and mobile" draggable="false" decoding="async" ></span></span></div><figcaption>Enkai storefront redesign, shown on desktop and mobile</figcaption></figure>
    <article class="wrap case">
      <div class="pair overview" data-rise>
-       <dl><div><dt>Role</dt><dd>UX design and WooCommerce development</dd></div><div><dt>Year</dt><dd>2026</dd></div><div><dt>Type</dt><dd>Client storefront</dd></div></dl>
+       <dl><div><dt>Year</dt><dd>2026</dd></div><div><dt>Industry</dt><dd>Retail & e-commerce</dd></div><div><dt>Project</dt><dd>Client storefront</dd></div></dl>
        <div><p class="lead">Enkai needed an online store that made it easier to browse the catalogue and move from a product page to an order.</p><p>I worked on the storefront and mobile UX, then implemented the redesign in WordPress and WooCommerce.</p></div>
      </div>
      <section class="pair" data-rise><h2>The problem</h2><p>The shopping experience had to stay clear across product discovery, account access and checkout, especially on a phone.</p></section>
-     <section class="pair" data-rise><h2>Keep the path to purchase clear</h2><p>I revised the homepage hierarchy, simplified destination and checkout fields, and made sign-in easier with Google sign-in. Each step was designed to ask for what shoppers needed to provide at that point.</p></section>
+     <section class="pair case-decision" data-rise><h2>Keep the path to purchase clear</h2><p>I revised the homepage hierarchy, simplified destination and checkout fields, and made sign-in easier with Google sign-in. Each step was designed to ask for what shoppers needed to provide at that point.</p></section>
      
-     <section class="pair" data-rise><h2>What shipped</h2><div><p>The work covered the responsive storefront and checkout flow. The cover shows the redesign published in my Fiverr portfolio.</p><div class="sources"><a class="" href="https://enkai.id/" target="_blank" rel="noopener noreferrer">Visit Enkai.id<svg class="external" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 18.5l13-13m-11 0h11v11"/></svg></a><a class="" href="https://www.fiverr.com/users/aviyansah/portfolio/NmE4ZTZhYWQxMjE5ZmMxYzdkMjQ1Zjhm" target="_blank" rel="noopener noreferrer">View redesign on Fiverr<svg class="external" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 18.5l13-13m-11 0h11v11"/></svg></a></div></div></section>
-     <div class="pair end" data-rise><h2>Next project</h2><a class="lead" href="/work/metom/">Metom Design <svg class="" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></a></div>
+     <section class="case-outcome" data-rise><h2 class="case-kicker">Outcome</h2><div class="outcome-row"><span aria-hidden="true">01</span><p>The work covered the responsive storefront and checkout flow. The cover shows the redesign published in my Fiverr portfolio.</p></div></section>
+     <section class="case-project-links" data-rise><h2 class="case-kicker">Project links</h2><div class="sources"><a class="" href="https://enkai.id/" target="_blank" rel="noopener noreferrer">Visit Enkai.id<svg class="external" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 18.5l13-13m-11 0h11v11"/></svg></a><a class="" href="https://www.fiverr.com/users/aviyansah/portfolio/NmE4ZTZhYWQxMjE5ZmMxYzdkMjQ1Zjhm" target="_blank" rel="noopener noreferrer">View redesign on Fiverr<svg class="external" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 18.5l13-13m-11 0h11v11"/></svg></a></div></section>
+     <section class="case-credits" data-rise><h2 class="case-kicker">Credits</h2><dl>
+       <div><dt>Role</dt><dd>UX design and WooCommerce development</dd></div><div><dt>By</dt><dd>Avi Yansah</dd></div>
+       <div><dt>Client / brand</dt><dd>Enkai Indonesia</dd></div>
+     </dl></section>
+     <section class="case-closing" aria-label="Work together" data-rise>
+       <div><h2>Work together</h2><p>Have a website or digital product in mind?</p><button type="button" class="pill case-enquire" data-case-contact aria-haspopup="dialog" aria-controls="case-contact" aria-expanded="false">Get in touch</button></div>
+       <a class="case-next" href="/work/metom/"><span>Next case study <svg class="" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></span><strong>Metom Design</strong><p>A website for an interior design and build studio in Malang.</p></a>
+     </section>
    </article>
   </main>
 

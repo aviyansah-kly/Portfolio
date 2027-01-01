@@ -383,3 +383,65 @@ if (viewer) {
     if (e.key==='ArrowLeft' || e.key==='ArrowRight') {e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}
   });
 }
+
+const caseContact = document.querySelector('#case-contact');
+if (caseContact) {
+  const form = caseContact.querySelector('form');
+  const triggers = [...document.querySelectorAll('[data-case-contact]')];
+  const note = form.elements.namedItem('note');
+  const status = form.querySelector('[data-case-status]');
+  let opener;
+  for (const trigger of triggers) trigger.addEventListener('click', () => {
+    opener = trigger;
+    trigger.setAttribute('aria-expanded','true');
+    status.textContent = '';
+    caseContact.showModal();
+    form.elements.namedItem('name').focus({preventScroll:true});
+  });
+  caseContact.querySelector('[data-case-dismiss]').addEventListener('click',()=>caseContact.close());
+  caseContact.addEventListener('click', e => {
+    if (e.target !== caseContact) return;
+    const r = caseContact.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) caseContact.close();
+  });
+  caseContact.addEventListener('close', () => {
+    opener?.setAttribute('aria-expanded','false');
+    opener?.focus({preventScroll:true});
+  });
+  note.addEventListener('input', () => {
+    form.querySelector('[data-case-count]').textContent=String(note.value.length);
+    status.textContent='';
+  });
+  const nameInput=form.elements.namedItem('name');
+  nameInput.addEventListener('input',()=>nameInput.setCustomValidity(''));
+  function draft() {
+    nameInput.setCustomValidity(nameInput.value.trim() ? '' : 'Please enter your name.');
+    if(!form.reportValidity())return null;
+    const get = key => String(new FormData(form).get(key) ?? '').trim();
+    const project = get('kind');
+    const lines = ['Hi Avi,','','I’d like to talk about '+project+'.','','Name: '+get('name')];
+    const company=get('company');
+    if(company)lines.push('Company: '+company);
+    lines.push('Email: '+get('email'));
+    const details=get('note');
+    if(details)lines.push('','Project details:',details);
+    return {subject:'Project inquiry: '+project, body:lines.join('\r\n')};
+  }
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const value=draft();
+    if(!value)return;
+    location.href='mailto:'+form.dataset.email+'?subject='+encodeURIComponent(value.subject)+'&body='+encodeURIComponent(value.body);
+    status.textContent='Your draft is ready. Send it from your email app, or use Copy message instead.';
+  });
+  form.querySelector('[data-case-copy]').addEventListener('click',async()=>{
+    const value=draft();
+    if(!value)return;
+    try {
+      await navigator.clipboard.writeText('To: '+form.dataset.email+'\nSubject: '+value.subject+'\n\n'+value.body);
+      status.textContent='Message copied. Paste it into an email when you’re ready.';
+    } catch {
+      status.textContent='Copy is unavailable in this browser. Try Open email draft or the email link below.';
+    }
+  });
+}
