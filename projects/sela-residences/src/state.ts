@@ -44,6 +44,7 @@ export function syncURL(s: State) {
 }
 export type Action =
   | { type: 'select' | 'switch-home'; home: Home }
+  | { type: 'chapter'; index: number }
   | { type: 'light'; night: boolean }
   | { type: 'camera'; view: Viewpoint }
   | { type: 'room'; room: string }
@@ -64,6 +65,8 @@ export function reducer(s: State, a: Action): State {
         cut: false,
         zoom: 1,
       }
+    case 'chapter':
+      return { ...s, mode: a.index === 2 ? 'plan' : a.index === 1 ? 'unit' : 'floor', entering: false }
     case 'light':
       return { ...s, night: a.night }
     case 'overview':

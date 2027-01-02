@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowDown,
-  ArrowUp,
   ArrowUpRight,
   ArrowRight,
   ArrowLeft,
@@ -11,18 +9,17 @@ import {
   X,
   Check,
   Scan,
-  Menu,
 } from 'lucide-react'
 import '@fontsource/instrument-serif/latin-400.css'
 import '@fontsource/instrument-serif/latin-400-italic.css'
 import './style.css'
-import { Viewer, Light, type Controls } from './Viewer'
+import { Viewer, type Controls } from './Viewer'
 import { homes, type Home } from './homes'
 import { initial, reducer, syncURL, views } from './state'
 
 function Brand() {
   return (
-    <a className="brand" href="#top" aria-label="Sela Residences home">
+    <div className="brand" aria-label="Sela Residences">
       <svg
         viewBox="0 0 48 52"
         width="46"
@@ -40,45 +37,7 @@ function Brand() {
       <span>
         SELA<small>RESIDENCES</small>
       </span>
-    </a>
-  )
-}
-function Header({ open }: { open: () => void }) {
-  const [menu, setMenu] = useState(false)
-  return (
-    <header
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') setMenu(false)
-      }}
-    >
-      <Brand />
-      <nav className={menu ? 'expanded' : ''} id="nav" aria-label="Primary">
-        <a href="#residences" onClick={() => setMenu(false)}>
-          Residences
-        </a>
-        <a href="#design" onClick={() => setMenu(false)}>
-          Design
-        </a>
-        <button
-          className="outline"
-          onClick={() => {
-            setMenu(false)
-            open()
-          }}
-        >
-          Inquire <ArrowUpRight />
-        </button>
-      </nav>
-      <button
-        className="menu"
-        aria-expanded={menu}
-        aria-controls="nav"
-        aria-label={menu ? 'Close navigation' : 'Open navigation'}
-        onClick={() => setMenu(!menu)}
-      >
-        {menu ? <X /> : <Menu />}
-      </button>
-    </header>
+    </div>
   )
 }
 function Inquiry({ selected, close }: { selected: Home; close: () => void }) {
@@ -315,122 +274,137 @@ function Panel({ s, send }: Controls) {
     </div>
   )
 }
+const chapters = ['Building', 'Interior', 'Floor plan'] as const
+
 function App() {
   const [s, send] = useReducer(reducer, undefined, initial)
   const [inquiry, setInquiry] = useState(false)
   const [reduced, setReduced] = useState(matchMedia('(prefers-reduced-motion:reduce)').matches)
-  const open = () => setInquiry(true)
   const explorer = useRef<HTMLElement>(null)
+  const step = s.mode === 'plan' ? 2 : s.mode === 'unit' ? 1 : 0
+  const input = useRef({ step, zoom: s.zoom, inquiry })
+  useLayoutEffect(() => {
+    input.current = { step, zoom: s.zoom, inquiry }
+  }, [step, s.zoom, inquiry])
+
+  function go(next: number) {
+    if (next >= 0 && next <= 2 && next !== input.current.step)
+      send({ type: 'chapter', index: next })
+  }
+
   useEffect(() => {
     const q = matchMedia('(prefers-reduced-motion:reduce)')
     const handle = () => setReduced(q.matches)
     q.addEventListener('change', handle)
     return () => q.removeEventListener('change', handle)
   }, [])
-  useLayoutEffect(() => {
-    if (s.mode !== 'building' && (!location.hash || location.hash === '#residences'))
-      explorer.current?.scrollIntoView({ behavior: 'instant' })
-  }, [])
-  useEffect(() => {
-    syncURL(s)
-  }, [s])
+  useEffect(() => { syncURL(s) }, [s])
   useEffect(() => {
     if (!s.entering) return
     const id = setTimeout(() => send({ type: 'enter' }), reduced ? 0 : 720)
     return () => clearTimeout(id)
   }, [s.entering, reduced, s.home])
+
+  useEffect(() => {
+    const node = explorer.current!
+    let last = 0, direction = 0, distance = 0, consumed = false
+    let finger: { x: number; y: number; id: number } | null = null
+    const keepGesture = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return false
+      if (target.closest('dialog, select, input, textarea, [contenteditable]')) return true
+      if (target.closest('.drawing') && input.current.zoom > 1) return true
+      const panel = target.closest('.panel')
+      return !!panel && panel.scrollHeight > panel.clientHeight + 2
+    }
+    function wheel(e: WheelEvent) {
+      if (input.current.inquiry || e.ctrlKey || e.metaKey || keepGesture(e.target)) return
+      const { deltaX: x, deltaY: y, deltaMode: mode } = e
+      if (!y || Math.abs(x) >= Math.abs(y)) return
+      e.preventDefault()
+      const now = performance.now()
+      const sign = Math.sign(y)
+      if (now - last > 260 || sign !== direction) { consumed = false; distance = 0 }
+      direction = sign
+      last = now
+      if (consumed) return
+      distance += Math.abs(y) * (mode === 1 ? 16 : mode === 2 ? innerHeight : 1)
+      if (distance < 36) return
+      consumed = true
+      go(input.current.step + sign)
+    }
+    function touchStart(e: TouchEvent) {
+      const t = e.touches[0]
+      finger = !input.current.inquiry && e.touches.length === 1 && !keepGesture(e.target)
+        ? { x: t.clientX, y: t.clientY, id: t.identifier } : null
+    }
+    function touchEnd(e: TouchEvent) {
+      if (!finger) return
+      const t = Array.from(e.changedTouches).find((item) => item.identifier === finger?.id)
+      const start = finger
+      finger = null
+      if (!t) return
+      const y = start.y - t.clientY
+      if (Math.abs(y) > 44 && Math.abs(y) > 1.25 * Math.abs(t.clientX - start.x))
+        go(input.current.step + Math.sign(y))
+    }
+    function touchCancel() { finger = null }
+    function key(e: KeyboardEvent) {
+      if (input.current.inquiry || e.altKey || e.ctrlKey || e.metaKey || keepGesture(e.target)) return
+      if (e.target instanceof Element && e.target.closest('button, a, [role="button"]')) return
+      const advance = ['ArrowDown', 'PageDown'].includes(e.key)
+      const back = ['ArrowUp', 'PageUp'].includes(e.key)
+      if (advance || back) {
+        e.preventDefault()
+        if (!e.repeat) go(input.current.step + (advance ? 1 : -1))
+      }
+    }
+    node.addEventListener('wheel', wheel, { passive: false })
+    node.addEventListener('touchstart', touchStart, { passive: true })
+    node.addEventListener('touchend', touchEnd, { passive: true })
+    node.addEventListener('touchcancel', touchCancel, { passive: true })
+    window.addEventListener('keydown', key)
+    return () => {
+      node.removeEventListener('wheel', wheel)
+      node.removeEventListener('touchstart', touchStart)
+      node.removeEventListener('touchend', touchEnd)
+      node.removeEventListener('touchcancel', touchCancel)
+      window.removeEventListener('keydown', key)
+    }
+  }, [])
+
   const previous = useRef(s.mode)
   useLayoutEffect(() => {
-    if (previous.current !== s.mode) {
-      const target = explorer.current!
-      if (target.getBoundingClientRect().top < 0 && matchMedia('(max-width:900px)').matches)
-        target.scrollIntoView({ behavior: 'instant' })
-      if (document.activeElement === document.body) target.focus({ preventScroll: true })
-      previous.current = s.mode
-    }
+    if (previous.current !== s.mode && document.activeElement === document.body)
+      explorer.current?.focus({ preventScroll: true })
+    previous.current = s.mode
   }, [s.mode])
   return (
     <>
-      <main>
-        <section id="top" className={'hero' + (s.night ? ' night' : '')} aria-label="Sela Residences">
-          <img
-            className="daytime"
-            src="/images/hero-day.webp"
-            alt="The proposed limestone tower above a tree-lined street"
-            fetchPriority="high"
-          />
-          {s.night && (
-            <img
-              className="nighttime"
-              src="/images/hero-night.webp"
-              alt="The same corner at dusk, with the interiors lit"
-            />
-          )}
-          <Header open={open} />
-          <div className="hero-copy">
-            <h1>
-              Find your place
-              <br />
-              in the <em>city.</em>
-            </h1>
-            <a className="primary" href="#residences">
-              Explore residences <ArrowDown />
-            </a>
-          </div>
-          <div className="hero-base">
-            <Light s={s} send={send} />
-            <small>Illustrative plans and imagery</small>
-          </div>
-        </section>
-        <section id="residences" aria-label="Residence explorer" ref={explorer} tabIndex={-1}>
-          <div className="explorer" data-mode={s.mode}>
-            <Viewer s={s} send={send} reduced={reduced} />
-            <Panel s={s} send={send} />
-          </div>
-        </section>
-        <section id="design">
-          <div className="designCopy">
-            <h2>
-              Life on the <em>balcony.</em>
-            </h2>
-            <p>
-              Two metres deep, each balcony has room for a table, a pair of chairs and a garden at the edge.
-              Bronze fins shade the glass, while the oak ceiling brings a softer light indoors.
-            </p>
-          </div>
-          <figure>
-            <img
-              src="/images/balcony.webp"
-              loading="lazy"
-              width="1122"
-              height="1402"
-              alt="Stone table and timber chairs on the planted terrace"
-            />
-          </figure>
-          <figure>
-            <img
-              src="/images/lounge.webp"
-              loading="lazy"
-              width="1448"
-              height="1086"
-              alt="Corner living room with a view through the balcony doors"
-            />
-          </figure>
-        </section>
-        <section className="end">
-          <h2>Residence {s.home.code}</h2>
-          <button className="primary" onClick={open}>
-            Enquire about this residence <ArrowUpRight />
+      <main id="residences" className="experience" aria-label="Residence explorer" ref={explorer} tabIndex={-1}>
+        <header className="tour-header">
+          <Brand />
+          <span className="tour-header-label">Residence explorer</span>
+          <button className="outline" onClick={() => setInquiry(true)}>
+            Inquire <ArrowUpRight />
           </button>
-        </section>
+        </header>
+        <div className="explorer" data-mode={s.mode}>
+          <Viewer s={s} send={send} reduced={reduced} />
+          <Panel s={s} send={send} />
+        </div>
+        <footer className="tour-footer">
+          <div className="tour-steps" role="group" aria-label="Tour chapters">
+            {chapters.map((label, i) => (
+              <button key={label} aria-current={step === i ? 'step' : undefined} onClick={() => go(i)}>
+                <span className="chapter-no">0{i + 1}</span>{label}
+              </button>
+            ))}
+          </div>
+          <span className="tour-hint">
+            {step === 2 ? 'Scroll up to revisit' : 'Scroll or swipe to explore'}
+          </span>
+        </footer>
       </main>
-      <footer>
-        <Brand />
-        <small>Illustrative plans and imagery</small>
-        <a aria-label="Back to top" href="#top">
-          <ArrowUp />
-        </a>
-      </footer>
       {inquiry && <Inquiry selected={s.home} close={() => setInquiry(false)} />}
     </>
   )

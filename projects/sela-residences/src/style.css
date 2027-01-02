@@ -1303,3 +1303,99 @@ body:has(dialog[open]) {
 @media (max-width: 365px) {
   .view-modes button svg { display: none; }
 }
+
+/* Full-screen residence tour. The document never moves; gestures change the view. */
+html:has(.experience) { height: 100%; overflow: hidden; overscroll-behavior: none; scroll-behavior: auto; }
+body:has(.experience) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+#residences.experience {
+  display: grid;
+  grid-template-rows: 76px minmax(0, 1fr) 64px;
+  align-items: stretch; gap: 0; position: fixed; inset: 0; height: 100dvh;
+  min-height: 0; padding: 0; background: var(--ivory);
+  touch-action: pan-y pinch-zoom;
+}
+.experience .tour-header {
+  position: static; padding: 0 max(var(--pad), env(safe-area-inset-right)) 0 max(var(--pad), env(safe-area-inset-left));
+  width: 100%; height: auto; color: var(--ink);
+  display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center;
+}
+.experience .tour-header .brand { color: var(--ink); justify-self: start; }
+.experience .tour-header .brand svg { width: 31px; height: 35px; }
+.experience .tour-header .brand span { font-size: 25px; }
+.experience .tour-header .brand small { font-size: 8px; }
+.tour-header-label { justify-self: center; font-size: 14px; color: #515648; white-space: nowrap; }
+.experience .tour-header .outline {
+  justify-self: end; color: var(--ink); border-color: #21281c4d; min-height: 44px; padding: 0 16px;
+}
+.experience .tour-header .outline:hover { color: #fff; background: #232b21; }
+.experience .explorer { padding: 0 var(--pad); min-height: 0; align-items: stretch; }
+.experience .viewer { height: 100%; min-height: 0; border-radius: 12px; }
+.experience .panel { align-self: stretch; width: auto; margin: 0; overflow: auto; align-content: center; min-height: 0; min-width: 0; overscroll-behavior: contain; }
+.experience .panel .primary, .experience .panel .flat { flex-shrink: 0; }
+.experience .panel:focus-within { scroll-padding: 6px; }
+.experience .tour-footer {
+  position: static; height: auto; margin: 0; padding: 0 var(--pad); border: 0;
+  background: var(--ivory); color: var(--ink); display: flex; align-items: center; justify-content: space-between;
+}
+.tour-steps { display: flex; align-items: center; gap: 6px; }
+.tour-steps button {
+  min-height: 44px; padding: 0 13px; border-radius: 6px; color: #434a3f;
+  border: 1px solid transparent; font-size: 14px; gap: 7px;
+}
+.tour-steps button:hover { border-color: #21281c43; }
+.tour-steps button[aria-current='step'] { background: #293226; color: #f4f1e7; border-color: #293226; }
+.chapter-no { font-size: 11px; font-variant-numeric: tabular-nums; opacity: .84; }
+.tour-hint { font-size: 13px; color: #5b6054; }
+.experience .stage > .poster, .experience .stage > .realtime { animation: reveal .32s ease-out; }
+@media (max-width: 900px) {
+  #residences.experience { grid-template-rows: 55px minmax(0, 1fr) calc(56px + env(safe-area-inset-bottom)); }
+  .experience .explorer {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr); padding: 0; gap: 0;
+  }
+  .experience .viewer { border-radius: 0; }
+  .experience .viewbar { min-height: 52px; padding-block: 4px; }
+  .experience .tour-header .outline { padding-inline: 10px; }
+  .experience .tour-header-label { display: none; }
+  .experience .tour-header { grid-template-columns: 1fr auto; }
+  .experience .tour-footer { padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--line); }
+  .experience .tour-hint { display: none; }
+  .experience .tour-steps { margin: auto; }
+  .experience .panel { padding: 7px var(--pad) 4px; align-content: start; }
+  .experience .crumbs { display: none; }
+  .experience .panel-title h2 { font-size: 33px; margin: 4px 0 6px; }
+  .experience .panel-title p { margin: -3px 0 6px; }
+  .experience .panel .note { margin-top: 7px; }
+  .experience .compact { margin-bottom: 5px; }
+  .experience .floors:not(.compact) button { min-height: 44px; }
+  .experience .floors:not(.compact) span:first-child { font-size: 23px; }
+  .experience dl > div { min-height: 27px; }
+  .experience .actions { margin-top: 5px; }
+  .experience .panel .primary, .experience .panel .flat { min-height: 44px; }
+  .experience .tour-unit { margin-bottom: 5px; }
+  .experience .dimensions { margin-bottom: 4px; }
+}
+@media (max-width: 410px) {
+  .experience .tour-steps { gap: 3px; }
+  .experience .tour-steps button { padding-inline: 9px; font-size: 13px; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  #residences.experience { grid-template-rows: 50px minmax(0, 1fr) 48px; }
+  .experience .explorer {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, .46fr); grid-template-rows: minmax(0, 1fr); gap: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .experience .stage > .poster, .experience .stage > .realtime { animation: none; }
+}
+/* The chapter bar below is the single frame-level navigation. */
+.experience .viewbar { min-height: 47px; padding-block: 7px; }
+.experience .view-modes { display: none; }
+.experience .view-title { display: flex; align-items: center; gap: 12px; }
+.experience .view-title span { border-right: 1px solid #fff4; padding-right: 12px; }
+@media (max-width: 900px) {
+  .experience .viewbar { min-height: 40px; }
+  .experience .view-title { min-height: 25px; }
+  .experience .panel .actions, .experience .panel > .flat,
+  .experience [data-mode='plan'] .panel > .primary { display: none; }
+}
