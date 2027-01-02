@@ -221,7 +221,7 @@ function Panel({ s, send }: Controls) {
             if (home) send({ type: 'switch-home', home })
           }}>
             {homes.map((h) => (
-              <option key={h.code} value={h.code}>{h.code} · {h.beds} bedroom{h.beds > 1 ? 's' : ''}</option>
+              <option key={h.code} value={h.code}>{h.code} · {h.beds} bed{h.beds > 1 ? 's' : ''}</option>
             ))}
           </select>
         </label>
@@ -240,8 +240,7 @@ function Panel({ s, send }: Controls) {
                 {!floor && (
                   <>
                     <span>
-                      {h.code} · {h.beds} bedroom{h.beds > 1 ? 's' : ''}
-                      {h.corner ? ' corner' : ''}
+                      {h.code} · {h.corner ? `${h.beds}-bedroom corner` : `${h.beds} bedroom${h.beds > 1 ? 's' : ''}`}
                     </span>
                     <ArrowUpRight />
                   </>
