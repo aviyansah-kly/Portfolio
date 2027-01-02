@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Minus, Plus, Sun, Moon, Box, PanelsTopLeft } from 'lucide-react'
+import { Minus, Plus, Sun, Moon, Box, PanelsTopLeft, Building2, DoorOpen, ArrowUpRight } from 'lucide-react'
 import { homes } from './homes'
 import { type State, type Action, views } from './state'
 import { Plan, CutPoster } from './Plan'
@@ -77,6 +77,8 @@ export function Viewer({ s, send, reduced }: { reduced: boolean } & Controls) {
     plan = s.mode === 'plan',
     live = gpu && gpu !== 'pending',
     scene = !plan || s.cut
+  const chosen = s.mode !== 'building'
+  const modeLabel = plan ? 'Floor plan' : inside ? s.view : 'Exterior'
   const poster =
     '/images/' +
     (inside ? s.home.code + '-' + views.indexOf(s.view) : 'exterior') +
@@ -90,6 +92,23 @@ export function Viewer({ s, send, reduced }: { reduced: boolean } & Controls) {
       ref={ref}
       data-render={gpu === null ? 'fallback' : show ? 'webgl' : 'poster'}
     >
+      <div className="viewbar">
+        <div className="view-title">
+          <span>{chosen ? `Floor ${s.home.floor} / ${s.home.code}` : 'Sela Residences'}</span>
+          <strong>{modeLabel}</strong>
+        </div>
+        <div className="view-modes" role="group" aria-label="Explorer views">
+          <button aria-label="Building view" title="Building view" aria-pressed={!inside && !plan} onClick={() => send({ type: chosen ? 'return' : 'overview' })}>
+            <Building2 /><span>Building</span>
+          </button>
+          <button aria-label="Interior view" title="Interior view" disabled={!chosen || s.entering} aria-pressed={inside} onClick={() => { if (!inside) send({ type: plan ? 'close' : 'approach' }) }}>
+            <DoorOpen /><span>Interior</span>
+          </button>
+          <button aria-label="Plan view" title="Plan view" disabled={!chosen} aria-pressed={plan} onClick={() => { if (!plan) send({ type: 'plan' }) }}>
+            <PanelsTopLeft /><span>Plan</span>
+          </button>
+        </div>
+      </div>
       {plan ? (
         <div className="maptools">
           <div className="switch">
@@ -172,6 +191,11 @@ export function Viewer({ s, send, reduced }: { reduced: boolean } & Controls) {
           </div>
         )}
         {!plan && <Light s={s} send={send} />}
+        {!plan && !inside && chosen && (
+          <button className="enter-scene" onClick={() => send({ type: 'approach' })} disabled={s.entering}>
+            {s.entering ? 'Entering…' : 'Step inside'} <ArrowUpRight />
+          </button>
+        )}
       </div>
     </div>
   )

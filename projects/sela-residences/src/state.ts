@@ -43,7 +43,7 @@ export function syncURL(s: State) {
   history.replaceState(null, '', url)
 }
 export type Action =
-  | { type: 'select'; home: Home }
+  | { type: 'select' | 'switch-home'; home: Home }
   | { type: 'light'; night: boolean }
   | { type: 'camera'; view: Viewpoint }
   | { type: 'room'; room: string }
@@ -52,10 +52,11 @@ export type Action =
   | { type: 'overview' | 'approach' | 'enter' | 'return' | 'plan' | 'close' }
 export function reducer(s: State, a: Action): State {
   switch (a.type) {
+    case 'switch-home':
     case 'select':
       return {
         ...s,
-        mode: 'floor',
+        mode: a.type === 'switch-home' && (s.mode === 'unit' || s.mode === 'plan') ? s.mode : 'floor',
         home: a.home,
         view: views[0],
         entering: false,

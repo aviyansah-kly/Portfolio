@@ -213,6 +213,19 @@ function Panel({ s, send }: Controls) {
           </p>
         )}
       </div>
+      {(unit || plan) && (
+        <label className="tour-unit">
+          <span>Switch residence</span>
+          <select aria-label="Switch residence" value={u.code} onChange={(e) => {
+            const home = homes.find((h) => h.code === e.target.value)
+            if (home) send({ type: 'switch-home', home })
+          }}>
+            {homes.map((h) => (
+              <option key={h.code} value={h.code}>{h.code} · {h.beds} bedroom{h.beds > 1 ? 's' : ''}</option>
+            ))}
+          </select>
+        </label>
+      )}
       {!unit && !plan && (
         <>
           <div className={'floors ' + (floor ? 'compact' : '')} aria-label="Choose a floor">
@@ -371,7 +384,7 @@ function App() {
           </div>
         </section>
         <section id="residences" aria-label="Residence explorer" ref={explorer} tabIndex={-1}>
-          <div className="explorer">
+          <div className="explorer" data-mode={s.mode}>
             <Viewer s={s} send={send} reduced={reduced} />
             <Panel s={s} send={send} />
           </div>
