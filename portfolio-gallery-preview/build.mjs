@@ -1,6 +1,6 @@
 import {mkdirSync, writeFileSync, existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {projects, notes, experiments, email, profiles, reviews, fiverrStats} from './content.mjs';
+import {projects, sela, notes, experiments, email, profiles, reviews, fiverrStats} from './content.mjs';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const esc = text => text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
@@ -83,15 +83,20 @@ const image = (id,alt='',lazy=true,priority=id==='selectcom') => {
   if(!existsSync(`dist/thumbs/${id}.webp`))throw new Error('Missing image '+id);
   return `<img src="/thumbs/${id}.webp" alt="${esc(alt)}" draggable="false" decoding="${priority==='case'?'auto':'async'}" ${lazy?'loading="lazy"':priority?'fetchpriority="high"':''}>`;
 };
-function cover(id,alt='',lazy=false){
-  // The screens are screenshots. The mat, frame and lighting are drawn in CSS.
-  const pic=image(id,alt,lazy);
-  let surface=pic;
-  if(id==='selectcom') surface=`<span class="grooves"></span><span class="device">${pic}</span>`;
-  if(id==='panorama') surface=`<span class="model">${pic}</span>`;
-  if(id==='quran') surface=`<span class="reader">${pic}</span>`;
-  if(['enkai','metom','fiverr-web'].includes(id)) surface=`<span class="browser-shot">${pic}</span>`;
-  return `<span class="art art-${id}">${surface}</span>`;
+// The same screens are used for each project’s cover and its first gallery slide.
+// Use real mobile captures instead of cropping desktop layouts to portrait.
+function cover(p,lazy=true,first=false) {
+  const [id,alt] = p.figures[0];
+  const shot=(key,desc='')=>image(key,desc,lazy,first && key===id ? 'case':false);
+  const frame=(key,cls,desc='')=>`<span class="${cls}">${shot(key,desc)}</span>`;
+  let face=frame(id,'display',alt);
+  const phones={selectcom:'telecom-phone',panorama:'panorama-mobile',metom:'metom-mobile',enkai:'enkai-mobile','sela-residences':'sela-mobile'};
+  if(p.slug==='quran'){
+    face=frame('quran-directory','handset directory',alt)+frame('quran-passage','handset reading','Al-Fatihah and the controls for each verse');
+  } else if (phones[p.slug]) {
+    face+=frame(phones[p.slug],'handset companion',p.title+' on mobile');
+  }
+  return `<span class="art cover cover-${p.slug}">${face}</span>`;
 }
 const caption = p => `<span class="caption"><strong>${p.title}</strong><span>${esc(p.category)}</span></span>`;
 const button = (dir,name) => `<button class="round ${dir}" type="button" aria-label="${name}">${svg('M9 6l6 6-6 6')}</button>`;
@@ -111,18 +116,17 @@ const intro = (label,copy,cta='') => `<div class="intro">
    <p data-rise style="--dy:24px;--delay:65ms">${copy}</p>
    ${cta}
  </div>`;
-const board = (extra=false)=>experiments.map((exp,i)=>{
-  const shot=extra?exp.other:exp.key;
-  return `<a href="${exp.url}" target="_blank" rel="noopener noreferrer" class="demo ${exp.key} ${extra?'alternate':''}" aria-label="Open ${exp.title} concept${extra?', '+exp.second:''}" ${extra?'tabindex="-1" aria-hidden="true"':''}>
-    ${image(shot,extra?exp.second:exp.alt)}
-    ${extra?'':`<span class="demo-name"><strong>${exp.title}</strong><span>Concept ${external}</span></span>`}
-  </a>`;
-}).join('\n');
+const board = () => experiments.map(exp=>`
+  <a href="${exp.url}" target="_blank" rel="noopener noreferrer" class="demo ${exp.key}" aria-label="Open ${exp.title} concept">
+    <span class="demo-screen">${image(exp.key,exp.alt)}${exp.key==='maison-dusk'?image('maison-home',''):''}</span>
+    <span class="demo-name"><strong>${exp.title}</strong><span>Concept ${external}</span></span>
+  </a>`).join('');
+const viewable=[...experiments,{title:sela.title,key:'sela',url:sela.links[0][1],alt:sela.figures[0][1]}];
 const showButton=`<button type="button" class="expand icon" aria-label="Expand playground" aria-controls="viewer" aria-haspopup="dialog">${svg('M14 4h6v6m0-6-6.5 6.5M10 20H4v-6m0 6 6.5-6.5')}</button>`;
 const viewer=`<dialog id="viewer" aria-label="Playground projects">
   <div class="viewer-head"><strong>Playground</strong><button type="button" autofocus class="icon close" aria-label="Close gallery">${cross}</button></div>
   <div class="showcase">
-  ${experiments.map(e=>`<figure hidden>${image(e.key,e.alt)}<figcaption>${visit(e.url,e.title)}<span>Concept</span></figcaption></figure>`).join('')}
+  ${viewable.map(e=>`<figure hidden>${image(e.key,e.alt)}<figcaption>${visit(e.url,e.title)}<span>Concept</span></figcaption></figure>`).join('')}
   </div><div class="viewer-controls">${button('prev','Previous concept')}<span aria-live="polite"></span>${button('next','Next concept')}</div>
 </dialog>`;
 const reviewSource=profiles.find(([name])=>name==='Fiverr')[1]+'#reviews_header_as_seller';
@@ -154,10 +158,10 @@ const sellerProof = `<dl class="seller-proof" data-rise aria-label="Fiverr selle
 page('','Product design & websites',heading+' '+heroDetail,`
   <section class="hero wrap">
     <h1 data-headline>Good websites make the next step obvious.<br> I design and build them.</h1>
-    <p class="hero-detail" data-rise>${heroDetail}</p>
+    <p class="hero-detail" data-rise style="--delay:460ms;--dy:12px">${heroDetail}</p>
     <a class="secondary" href="/Avi-Yansah-CV.pdf" download="Avi-Yansah-CV.pdf">${down}<span>Download résumé</span></a>
   </section>
-  ${carousel(projects.map((p,i)=>({name:p.title,url:'/work/'+p.slug+'/',media:cover(p.slug,'',i>1)+caption(p)})),'Selected case studies','featured')}
+  ${carousel(projects.map((p,i)=>({name:p.title,url:'/work/'+p.slug+'/',media:cover(p,i>1,i===0)+caption(p)})),'Selected case studies','featured')}
   <section class="wrap block" id="notes">
     ${intro('Design Notes','Working notes on the small decisions behind websites and digital products.', '<a data-rise style="--delay:130ms;--dy:10px" class="pill" href="/notes/">Explore</a>')}
     <div class="rows">${notes.map((n,i)=>`
@@ -165,8 +169,15 @@ page('','Product design & websites',heading+' '+heroDetail,`
     </div>
   </section>
   <section class="wrap block playground" id="playground">
-    ${intro('Playground','Three experiments in motion, from a bottle of soda to a city block.')}
-    <div class="board" data-rise>${board()}${board(true)}${showButton}</div>
+    ${intro('Playground','Four experiments in motion, from a bottle of soda to a city block.')}
+    <div class="play-collection" data-rise>
+      <a class="demo featured-concept" href="/work/sela-residences/">
+        ${cover(sela)}
+        <span class="demo-name"><strong>${sela.title}</strong><span>Concept · Case study ${arrow}</span></span>
+      </a>
+      <div class="board">${board()}</div>
+      ${showButton}
+    </div>
     ${viewer}
   </section>
   <section class="wrap block testimonials" id="testimonials">
@@ -192,63 +203,94 @@ page('','Product design & websites',heading+' '+heroDetail,`
 `,'home');
 
 const industries = {
+  'sela-residences':'Residential design',
   selectcom:'Telecommunications', panorama:'Commercial real estate', quran:'Digital publishing',
   enkai:'Retail & e-commerce', metom:'Interior design & build', 'fiverr-web':'Software as a service'
 };
 const clientNames = {selectcom:'Selectcom Telecom',panorama:'Panorama Advisory',quran:'Liputan6 / KLY',enkai:'Enkai Indonesia',metom:'Metom Design'};
 const caseOutcomes = {
+  'sela-residences':['Three balconies lead to three different floor plans.','Visitors can compare day and night views, then explore individual rooms in the live demo.'],
   selectcom:['The bilingual site moved to Cloudflare Pages.','The review covered responsive layouts, language switching and paths into enquiry forms.'],
   panorama:['The English and French homepages are live.','Both languages offer direct routes into brokerage and advisory.'],
   quran:['Readers can search chapters or jump straight to a verse.','The published reader includes a return-to-reading shortcut and verse audio.'],
   enkai:['The storefront redesign included a responsive WooCommerce implementation.','The checkout work simplified destination fields and added another way to sign in.'],
   metom:['The published website brings services and completed interiors together.','Visitors can move from browsing projects to requesting a consultation.'],
-  'fiverr-web':['The design shows the product interface early, followed by features, pricing and questions.','The public Fiverr sample shows the design, not a live product release.']
+  'fiverr-web':['The design shows the product interface early, followed by features, pricing and questions.','The complete landing page is available as a design sample on Fiverr.']
 };
-const compositionNames=['hero','alternate','detail'];
-function caseArtwork(id, alt, slug, style, lazy){
-  const imgs = image(id,alt,lazy,lazy?false:'case');
-  return `<div class="art case-art case-art-${slug} composition-${style}">
-   <div class="case-art-light" aria-hidden="true"></div>
-   <div class="case-art-screen">${imgs}</div>
-  </div>`;
+const portraitViews = {
+  'sela-cutaway':'sela-plan-mobile','sela-interior':'sela-room-mobile',
+  'quran-site':'quran-directory','quran-reader':'quran-passage'
+};
+function screen(id,alt,lazy=true){
+  if (!portraitViews[id]) return image(id,alt,lazy,false);
+  return `<picture><source media="(max-width:800px)" srcset="/thumbs/${portraitViews[id]}.webp">${image(id,alt,lazy,false)}</picture>`;
 }
-function caseGallery(p){
-  const visual = p.slug === 'panorama' ? [p.figures[1],p.figures[2],p.figures[0]]
-    : p.slug === 'quran' ? [p.figures[0],p.figures[2],p.figures[1]]
-    : p.figures.length > 1 ? p.figures : [p.figures[0],[p.figures[0][0],p.figures[0][1]+' (detail)']];
-  return carousel(visual.map(([id,alt],i)=>({name:alt,media:caseArtwork(id,alt,p.slug,compositionNames[i%3],i>0)})),p.title+' project gallery','screens feature-reel');
+function caseGallery(p) {
+  return carousel(p.figures.map(([id,alt],i)=>({
+    name:alt,media:i===0 ? cover(p,false,true) :
+      `<span class="art gallery-shot shot-${id}">${screen(id,alt,i>1)}</span>`
+  })),p.title+' project gallery','screens feature-reel');
 }
-projects.forEach((p,i)=>{
-  const next=projects[(i+1)%projects.length];
-  const evidence=p.figures.slice(1);
+const notesByCase={
+  selectcom:['Language and layout','The review covered the same navigation on wide screens and phones. I checked service pages independently so a visitor could change language without losing the route to an enquiry.'],
+  panorama:['The same choices in French','The longer French labels need room to wrap. The links stay in the same order so the two divisions are easy to find after switching languages.'],
+  quran:['Inside a passage','Once a reader finds the verse, the next controls belong with that verse. The translation, audio and commentary sit together so the reader can stay in context.'],
+  enkai:['At checkout','The checkout review focused on the fields that changed the delivery destination and the information needed to place an order.'],
+  metom:['Finding a service','Someone with a kitchen in mind can go straight to that service. Someone still looking for ideas can start with finished work and come back to the consultation link.'],
+  'fiverr-web':['Comparing plans','The plan names, prices and feature lists line up across the three columns. A visitor can compare one line at a time.'],
+  'sela-residences':['Looking inside','In 07A, the room labels sit directly on the model. Picking the living room opens a view you can drag to look around. The floor selector stays close by.']
+};
+function evidence(p,index){
+  const [key,alt]=p.figures[index];
+  return `<figure class="evidence evidence-${key}" data-rise style="--dy:36px">
+    ${screen(key,alt)}<figcaption>${alt}</figcaption>
+  </figure>`;
+}
+const paragraph=(title,text,extra='')=>`<section class="pair ${extra}">
+  <h2 data-rise>${esc(title)}</h2>
+  <p data-rise style="--delay:65ms;--dy:22px">${esc(text)}</p>
+</section>`;
+[...projects,sela].forEach((p,i)=>{
+  const next=projects[i===projects.length ? 0 : (i+1)%projects.length];
+  const concept=p===sela;
+  const credit=clientNames[p.slug]?['Client / brand',clientNames[p.slug]]:['Source',concept?'Independent concept':'Fiverr portfolio'];
+  const [heading,body]=notesByCase[p.slug];
+  const earlier=p.slug==='enkai'?2:1;
+  const later=['enkai','fiverr-web'].includes(p.slug)?3:2;
   page('work/'+p.slug+'/', p.title,p.summary,`
    <div class="wrap title"><h1 data-headline>${p.title}</h1><p>${p.summary}</p></div>
    ${caseGallery(p)}
-   <article class="wrap case">
-     <div class="pair overview" data-rise>
-       <dl>${[['Year',p.year],['Industry',industries[p.slug]],['Project',p.type]].map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('')}</dl>
-       <div><p class="lead">${p.intro}</p><p>${p.credit}</p></div>
+   <article class="wrap case" aria-label="${p.title} case study">
+     <div class="pair overview">
+       <dl data-rise>${[['Year',p.year],['Industry',industries[p.slug]],['Project',p.type]].map(([a,v])=>`<div><dt>${a}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+       <div><p class="lead" data-rise style="--dy:25px">${esc(p.intro)}</p><p data-rise>${esc(p.credit)}</p>${concept?`<div class="concept-link" data-rise>${visit(p.links[0][1],p.links[0][0])}</div>`:''}</div>
      </div>
-     <section class="pair" data-rise><h2>The problem</h2><p>${p.problem}</p></section>
-     <section class="pair case-decision" data-rise><h2>${p.decision}</h2><p>${p.rationale}</p></section>
-     ${evidence.length ? `<div class="evidence ${p.slug}" data-rise>${evidence.map(([img,alt])=>`<figure>${image(img,alt)}<figcaption>${alt}</figcaption></figure>`).join('')}</div>` : ''}
+     ${paragraph('The problem',p.problem,'case-problem')}
+     ${paragraph(p.decision,p.rationale,'case-decision')}
+     ${evidence(p,earlier)}
+     ${paragraph(heading,body,'case-followup')}
+     ${evidence(p,later)}
+     ${concept?evidence(p,3):''}
      <section class="case-outcome" aria-label="Project outcome">
        <h2 class="case-kicker" data-rise>Outcome</h2>
-       <ol class="outcome-list">${caseOutcomes[p.slug].map((item,n)=>`<li class="outcome-row" data-rise><span aria-hidden="true">${String(n+1).padStart(2,'0')}</span><p>${item}</p></li>`).join('')}</ol>
+       <ol class="outcome-list">${caseOutcomes[p.slug].map((item,n)=>`<li class="outcome-row" data-rise style="--delay:${n*65}ms"><span aria-hidden="true">${String(n+1).padStart(2,'0')}</span><p>${esc(item)}</p></li>`).join('')}</ol>
      </section>
-     <section class="case-project-links" data-rise><h2 class="case-kicker">Project links</h2><div class="sources">${p.links.map(([label,url])=>visit(url,label)).join('')}</div></section>
+     <section class="case-project-links">
+       <h2 class="case-kicker" data-rise>Project links</h2>
+       <div class="sources">${p.links.map(([label,url])=>`<div data-rise>${visit(url,label)}</div>`).join('')}</div>
+     </section>
      <section class="case-credits" data-rise><h2 class="case-kicker">Credits</h2><dl>
-       <div><dt>Role</dt><dd>${p.role}</dd></div><div><dt>By</dt><dd>Avi Yansah</dd></div>
-       <div><dt>${clientNames[p.slug] ? 'Client / brand' : 'Source'}</dt><dd>${clientNames[p.slug] ?? 'Fiverr portfolio'}</dd></div>
+       ${[['By','Avi Yansah'],['Role',p.role],credit].map(([a,v])=>`<div><dt>${a}</dt><dd>${esc(v)}</dd></div>`).join('')}
      </dl></section>
-     <section class="case-closing" aria-label="Work together" data-rise>
-       <div><h2>Work together</h2><p>Have a website or digital product in mind?</p>${contactTrigger('Get in touch','pill case-enquire')}</div>
-       <a class="case-next" href="/work/${next.slug}/">
-         <div class="next-panel-copy"><span>Next case study ${arrow}</span><strong>${next.title}</strong><p>${next.summary}</p></div>
-         <div class="case-next-visual" aria-hidden="true">${cover(next.slug,'',true)}</div>
-       </a>
-     </section>
    </article>
+   <section class="case-closing" aria-label="Work together">
+     <div class="wrap">
+       <div data-rise><h2 class="sr">Work together</h2><p>Have a website or digital product in mind?</p>${contactTrigger('Get in touch','pill case-enquire')}</div>
+       <a data-rise class="case-next" href="/work/${next.slug}/" style="--delay:65ms">
+         <span>Next case study ${arrow}</span><strong>${next.title}</strong><p>${esc(next.summary)}</p>
+       </a>
+     </div>
+   </section>
   `,'work-detail');
 });
 page('notes/','Design Notes','Draft notes from three of my projects.',`
@@ -266,9 +308,9 @@ page('notes/','Design Notes','Draft notes from three of my projects.',`
 page('about/','About','Avi Yansah, product designer and web developer in Malang, Indonesia.',`
   <div class="wrap title"><h1 data-headline>About me</h1></div>
   <div class="wrap about-copy">
-    <div class="pair"><h2>Avi Yansah</h2><div><p class="lead">I’m a product designer and web developer based in Malang, Indonesia.</p>
+    <div class="pair" data-rise><h2>Avi Yansah</h2><div><p class="lead">I’m a product designer and web developer based in Malang, Indonesia.</p>
     <p>I lead a product design team at KapanLagi Youniverse. We work on the tools editors use to publish stories and the ways people read them.</p>
     <p>I also work with businesses and agencies on websites, from the first page structure to front-end development.</p></div></div>
-    <div class="pair"><h2>Get in touch</h2><div>${mail}<div class="sources">${profiles.map(([label,url])=>visit(url,label)).join('')}</div></div></div>
+    <div class="pair" data-rise><h2>Get in touch</h2><div>${mail}<div class="sources">${profiles.map(([label,url])=>visit(url,label)).join('')}</div></div></div>
   </div>
 `);

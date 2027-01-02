@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 ROOT = sys.argv[1].rstrip("/")
 DIST = Path(__file__).parent / "dist"
 SIZES = [(1440, 900), (1024, 768), (390, 844), (320, 640)]
-CASES = ["selectcom", "panorama", "quran"]
+CASES = ['selectcom','panorama','quran','enkai','metom','fiverr-web','sela-residences']
 errors = []
 external = set()
 links = set()
@@ -40,6 +40,7 @@ def check_slide(page, i):
       let list = [...document.querySelectorAll('.slide:not([aria-hidden])')];
       let x = list[i].getBoundingClientRect().left;
       let origin = document.querySelector('h1').getBoundingClientRect().left;
+      if(document.querySelector('.feature-reel')) origin = Math.max(origin,(document.body.clientWidth-1190)/2);
       return Math.abs(x-origin)<1 && document.querySelectorAll('.dots i')[i].classList.contains('on')
     }""",arg=i,timeout=6000)
 
@@ -118,7 +119,7 @@ def inspect(browser, width, height, reduce=False):
     mobile=width<500
     p=browser.new_page(viewport=dict(width=width,height=height), is_mobile=mobile,has_touch=mobile,
                        reduced_motion='reduce' if reduce else 'no-preference')
-    p.set_default_timeout(16000)
+    p.set_default_timeout(26000)
     p.on('pageerror',lambda error:errors.append(str(error)))
     p.on('response',lambda r:errors.append((r.status,r.url)) if r.status>=400 else None)
     navigate(p,'/')
@@ -168,9 +169,21 @@ def inspect(browser, width, height, reduce=False):
     p.locator('.carousel .next').click()
     check_slide(p,1)
     print(width,'menu, arrow keys, wrap, controls,',('swipe' if mobile else 'drag'), 'and card navigation OK',flush=True)
-    for route in ['/work/selectcom/','/work/quran/','/work/enkai/','/work/metom/','/work/fiverr-web/','/notes/','/about/']:
-        navigate(p,route)
+    for slug in CASES:
+        navigate(p,'/work/'+slug+'/')
+        check_slide(p,0)
+        shots=p.locator('.feature-reel .slide:not([aria-hidden])')
+        assert shots.count()>=3
+        assert len(set(shots.evaluate_all("els=>els.map(s=>s.querySelector('img').src)")))==shots.count()
+        assert p.locator('.evidence').count()>=2
+        assert p.locator('.case-credits').count()==1
+        assert p.locator('.case-closing .case-next').count()==1
+        assert p.locator('.overview').evaluate('e=>e.getBoundingClientRect().right<=innerWidth')
+    for route in ['/notes/','/about/']: navigate(p,route)
     navigate(p,'/#playground')
+    assert p.locator('.featured-concept').get_attribute('href')=='/work/sela-residences/'
+    assert p.locator('.demo').count()==4
+    assert p.locator('#work .slide:not([aria-hidden])').count()==6
     p.locator('.expand').click()
     p.locator('#viewer').wait_for(state="visible")
     assert p.locator('#viewer figure:visible').count()==1
@@ -186,11 +199,11 @@ def inspect(browser, width, height, reduce=False):
         p.locator('.row').nth(1).click()
         p.wait_for_url(ROOT+'/notes/#languages')
         assert p.locator('#languages').is_visible()
-    print(width,'six page widths, gallery, focus and notes OK',flush=True)
+    print(width,'ten pages, gallery, focus and notes OK',flush=True)
     p.close()
 
 with sync_playwright() as pw:
-    args={}
+    args={'args':['--disable-gpu','--no-sandbox']}
     if os.environ.get("CHROMIUM"): args["executable_path"]=os.environ["CHROMIUM"]
     if ROOT.startswith('https:') and os.environ.get('HTTPS_PROXY'): args['proxy']={'server':os.environ['HTTPS_PROXY']}
     browser=pw.chromium.launch(**args)

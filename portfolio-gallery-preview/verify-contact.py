@@ -1,19 +1,19 @@
 """Case-study contact smoke test against a local static server on port 4197."""
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse, parse_qs
-from pathlib import Path
+import os
 cases=['selectcom','panorama','quran','enkai','metom','fiverr-web']
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/tmp/chromium')
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--disable-gpu','--no-sandbox'])
  for width in [1440,768,390,320]:
   p=b.new_page(viewport={'width':width,'height':850},reduced_motion='reduce',permissions=['clipboard-read','clipboard-write'])
   origin='http://127.0.0.1:4197'
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
-  for i,slug in enumerate(cases):
+  for i,slug in enumerate(cases+['sela-residences']):
    res=p.goto(origin+'/work/'+slug+'/')
    assert res.ok and p.locator('.case-credits').is_visible()
-   assert p.locator('.case-next').get_attribute('href')=='/work/'+cases[(i+1)%len(cases)]+'/'
+   assert p.locator('.case-next').get_attribute('href')=='/work/'+cases[(i+1)%len(cases) if slug!='sela-residences' else 0]+'/'
   p.goto(origin+'/work/panorama/')
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   p.evaluate('scrollTo(0,1600)')

@@ -7,6 +7,46 @@ const menu = document.querySelector('#navigation');
 const toggle = document.querySelector('.hamburger');
 const themeColor = document.querySelector('meta[name="theme-color"]');
 const home = document.querySelector('.home');
+
+// Preserve the chosen screen across a real document navigation. Each side
+// names one visible frame only, even when the carousel is showing a mirror.
+let selection;
+document.addEventListener('click',event=>{
+  selection=event.target.closest('a.project,a.featured-concept');
+  if (selection) history.replaceState({...history.state,project:selection.pathname},'');
+},true);
+function sharedFrame(transition,otherURL,entering) {
+  if (!transition) return;
+  if (reduced.matches || !otherURL) {transition.skipTransition();return}
+  const other=new URL(otherURL);
+  let frame;
+  if (home && other.pathname.startsWith('/work/')) {
+    const links=[...document.querySelectorAll('a.project,a.featured-concept')];
+    const visible=link=>{
+      if (!link || link.pathname!==other.pathname) return false;
+      const b=link.getBoundingClientRect();
+      return b.right>0 && b.left<innerWidth && b.top<innerHeight && b.bottom>0;
+    };
+    const link=visible(selection)?selection:links.find(visible);
+    frame=link?.querySelector('.cover');
+  } else if (other.pathname==='/' && document.body.classList.contains('work-detail')) {
+    frame=document.querySelector('.feature-reel .slide:not([aria-hidden]) .cover');
+    if (frame && !entering && frame.getBoundingClientRect().bottom<0) frame=null;
+  }
+  if (!frame) {transition.skipTransition();return}
+  frame.style.viewTransitionName='work-frame';
+  // Let a shared screen replace the entrance once. Clearing this after the
+  // transition would restart the delayed gallery reveal, flashing white.
+  if (entering && !home) root.classList.add('arrived');
+  const clean=()=>{
+    frame.style.removeProperty('view-transition-name');
+    selection=null;
+  };
+  transition.finished.then(clean,clean);
+}
+addEventListener('pageswap',e=>sharedFrame(e.viewTransition,e.activation?.entry?.url,false));
+addEventListener('pagereveal',e=>sharedFrame(e.viewTransition,window.navigation?.activation?.from?.url,true));
+
 let lastY = Math.max(0, scrollY);
 let direction = 0;
 let startY = lastY;
@@ -141,11 +181,19 @@ function setupCarousel(region) {
   const dots=[...region.querySelectorAll('.dots i')];
   const status=region.querySelector('[data-status]');
   let index=0, position=n, pointer=null, blockUntil=0, fallback;
+  if (region.id==='work' && history.state?.project) {
+    const restored=originals.findIndex(item=>item.querySelector('a')?.pathname===history.state.project);
+    if (restored>=0) {index=restored;position=n+index}
+  }
   // Mirrors let the adjacent card stay visible through both ends. Only the
   // originals participate in keyboard navigation and the accessibility tree.
   function mirror(slide) {
     const clone=slide.cloneNode(true);
     clone.setAttribute('aria-hidden','true');
+    for(const pic of clone.querySelectorAll('img')){
+      pic.loading='lazy';
+      pic.removeAttribute('fetchpriority');
+    }
     clone.querySelector('a')?.setAttribute('tabindex','-1');
     return clone;
   }
@@ -398,11 +446,23 @@ if (caseContact) {
     caseContact.showModal();
     form.elements.namedItem('name').focus({preventScroll:true});
   });
-  caseContact.querySelector('[data-case-dismiss]').addEventListener('click',()=>caseContact.close());
+  function dismissContact() {
+    if (!caseContact.open || caseContact.classList.contains('closing')) return;
+    caseContact.classList.add('closing');
+    const close=()=>{
+      caseContact.close();
+      caseContact.classList.remove('closing');
+    };
+    const exit=caseContact.getAnimations().find(a=>a.animationName==='contact-in');
+    if (reduced.matches || !exit) close();
+    else exit.finished.then(close,close);
+  }
+  caseContact.querySelector('[data-case-dismiss]').addEventListener('click',dismissContact);
+  caseContact.addEventListener('cancel',e=>{e.preventDefault();dismissContact()});
   caseContact.addEventListener('click', e => {
     if (e.target !== caseContact) return;
     const r = caseContact.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) caseContact.close();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dismissContact();
   });
   caseContact.addEventListener('close', () => {
     opener?.setAttribute('aria-expanded','false');

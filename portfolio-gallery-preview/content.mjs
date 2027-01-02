@@ -59,9 +59,9 @@ export const projects = [
     rationale: 'I used a separate preview to check both languages on desktop and mobile. I followed service links from the navigation, checked the layouts at narrow widths and tested the paths into the enquiry forms. The client team handled confirmation on their side.',
     result: 'I moved the site to Cloudflare Pages. These screens show the review build. Selectcom has since updated the live homepage.',
     figures: [
-      ['selectcom', 'The original desktop homepage in the review build'],
-      ['selectcom-services', 'The services introduction in the desktop layout'],
-      ['selectcom-mobile', 'Selectcom’s compact mobile navigation and homepage']
+      ['telecom-city', 'Selectcom’s city skyline homepage in the migration preview'],
+      ['selectcom-services', 'The service introduction and cycling photograph in the review build'],
+      ['telecom-engineering', 'A second scene from the homepage video with the same navigation']
     ],
     links: [['Visit Selectcom', 'https://selectcomtelecom.ca/'], ['View review build', 'https://selectcom-staging.selectcom-telecom-main-account.workers.dev/']]
   },
@@ -76,9 +76,9 @@ export const projects = [
     rationale: 'I placed brokerage and advisory next to short descriptions of what each team does. Both choices sit near the top of the page, with the same order and visual hierarchy in each language. On small screens, the two links stack.',
     result: 'The French and English homepages are live. Each gives visitors a direct route to either division, alongside separate links for public sector work and contact.',
     figures: [
-      ['panorama', 'Architectural model from the Panorama Advisory project'],
-      ['panorama-en', 'Panorama homepage showing both divisions in English'],
-      ['panorama-fr', 'The same service choices on the French homepage']
+      ['panorama-site', 'Panorama’s English homepage with two paths into the business'],
+      ['panorama-fr', 'The same two service choices in French'],
+      ['panorama-mobile', 'Brokerage and advisory links stacked in the mobile layout']
     ],
     links: [['English site', 'https://panoramaadvisory.ca/en/'], ['French site', 'https://panoramaadvisory.ca/'], ['Original project', 'https://portfolio.avi-yansah.workers.dev/work/panorama.html']]
   },
@@ -93,9 +93,9 @@ export const projects = [
     rationale: 'I put a single search field above the chapter list. Its example shows two ways to search, by name or by a reference such as 2:255. The next row offers a return to the last passage. Inside the reader, audio and commentary are available at the verse.',
     result: 'The live reader supports search, a shortcut back to the last passage, and audio controls for individual verses. These screens show the published product.',
     figures: [
-      ['quran', 'Liputan6 Quran search and Continue Reading shortcut'],
-      ['quran-search', 'Search and the chapter directory'],
-      ['quran-reader', 'Al-Fatihah reader with audio, translation and verse controls']
+      ['quran-directory', 'Mobile search above the chapter directory and the last passage'],
+      ['quran-site', 'The search field, example queries and shortcut to the last passage'],
+      ['quran-reader', 'The Al-Fatihah reader with verse controls and translation']
     ],
     links: [['Open the reader', 'https://www.liputan6.com/quran'], ['Original project', 'https://portfolio.avi-yansah.workers.dev/work/quran.html']]
   },
@@ -107,9 +107,14 @@ export const projects = [
     credit: 'I worked on the storefront and mobile UX, then implemented the redesign in WordPress and WooCommerce.',
     problem: 'The shopping experience had to stay clear across product discovery, account access and checkout, especially on a phone.',
     decision: 'Keep the path to purchase clear',
-    rationale: 'I revised the homepage hierarchy, simplified destination and checkout fields, and made sign-in easier with Google sign-in. Each step was designed to ask for what shoppers needed to provide at that point.',
-    result: 'The work covered the responsive storefront and checkout flow. The cover shows the redesign published in my Fiverr portfolio.',
-    figures: [['enkai', 'Enkai storefront redesign, shown on desktop and mobile']],
+    rationale: 'I put product categories closer to the top of the store. At checkout I simplified the destination fields and gave returning customers the option to sign in with Google.',
+    result: 'The redesigned WooCommerce store is live. The review boards document the shopping and checkout flows as they were designed.',
+    figures: [
+      ['enkai-field', 'Football boots featured on the Enkai storefront'],
+      ['enkai-running', 'The running collection in the same storefront'],
+      ['enkai-store', 'Enkai’s storefront before and after the redesign'],
+      ['enkai-checkout', 'The original and revised checkout forms']
+    ],
     links: [['Visit Enkai.id', 'https://enkai.id/'], ['View redesign on Fiverr', 'https://www.fiverr.com/users/aviyansah/portfolio/NmE4ZTZhYWQxMjE5ZmMxYzdkMjQ1Zjhm']]
   },
   {
@@ -122,7 +127,11 @@ export const projects = [
     decision: 'Give the work and services their own paths',
     rationale: 'The site puts project examples and service information within easy reach. The navigation, service links and consultation entry points help visitors go from browsing to an enquiry.',
     result: 'Metom’s live site brings together the studio’s services, portfolio and consultation options.',
-    figures: [['metom', 'Metom Design’s public homepage']],
+    figures: [
+      ['metom-home', 'Metom’s homepage, with consultation and project links'],
+      ['metom-projects', 'The project index with photography of completed work'],
+      ['metom-services', 'Residential and commercial services grouped by type of space']
+    ],
     links: [['Visit Metom.id', 'https://metom.id/']]
   },
   {
@@ -134,16 +143,41 @@ export const projects = [
     problem: 'A SaaS landing page has to explain the product before asking visitors to compare plans or take the next step.',
     decision: 'Show the product early',
     rationale: 'I put the dashboard preview close to the opening message. The following sections explain the features, plans and common questions in that order.',
-    result: 'The published portfolio sample shows the landing page design. It is presented as design work, not as a live product launch.',
-    figures: [['fiverr-web', 'Dynamic SaaS landing page artwork from Avi’s public Fiverr portfolio']],
+    result: 'The final design is available in my public Fiverr portfolio.',
+    figures: [
+      ['dynamic-design', 'The original Dynamic SaaS landing page presentation'],
+      ['dynamic-dashboard', 'The opening product dashboard and trial links'],
+      ['dynamic-structure', 'Feature groups on the landing page'],
+      ['dynamic-plans', 'Three side-by-side plans on the design']
+    ],
     links: [['View on Fiverr', 'https://www.fiverr.com/users/aviyansah/portfolio/NjY0YWQ5Zjg0N2YwMGMwMDAxNTZiMzIz']]
   }
 ];
 
+// A self-directed project with its own case study, separate from the client reel.
+export const sela = {
+  slug: 'sela-residences', title: 'SELA Residences', category: 'Interactive concept',
+  summary: 'An interactive way to explore a building, one apartment at a time.',
+  role: 'Interaction design and development', type: 'Independent concept', year: '2027',
+  intro: 'SELA is a concept for exploring three apartments in one building, from the street to the living room.',
+  credit: 'I designed and built the interactive prototype. The building and residences are fictional. The demo uses architectural visualizations and sample floor plans.',
+  problem: 'A floor plan explains the rooms, but it can be hard to picture where the apartment sits on the building. I wanted to keep that connection visible as visitors explored.',
+  decision: 'Start at the balcony',
+  rationale: 'Each marker on the façade corresponds to a residence in the floor selector. Choosing 07A opens a cutaway of that apartment. From there, visitors can look around the rooms or return to the building and pick another floor.',
+  result: 'The live concept connects three floors, an interactive plan and room views. The day and night switch lets visitors compare the same façade in different light.',
+  figures: [
+    ['sela', 'SELA Residences with three selectable balconies in daylight'],
+    ['sela-cutaway', 'A cutaway of residence 07A showing the two bedrooms and living area'],
+    ['sela-interior', 'The room view for apartment 07A'],
+    ['sela-night', 'The building after dark with the same residence selector']
+  ],
+  links: [['Explore the live concept', 'https://sela-residences.avi-yansah.workers.dev/']]
+};
+
 export const experiments = [
-  { title:'Tiga Lereng', key:'tiga', other:'tiga-flavor', url:'https://tiga-lereng.avi-yansah.workers.dev/', alt:'A strawberry and basil soda with floating botanical ingredients', second:'The flavor introduction' },
-  { title:'Maison Veyra', key:'maison-home', other:'maison-plan', url:'https://quiet-courtyard.avi-yansah.workers.dev/', alt:'The finished house at dusk', second:'Floor plan and front elevation' },
-  { title:'District Lens', key:'district', other:'district-bridge', url:'https://district-lens.avi-yansah.workers.dev/', alt:'Blue three-dimensional model of two districts', second:'A bridge between two highlighted blocks' }
+  { title:'Tiga Lereng', key:'tiga-hero', other:'tiga-flavor', url:'https://tiga-lereng.avi-yansah.workers.dev/', alt:'A strawberry and basil soda with floating botanical ingredients', second:'The flavor introduction' },
+  { title:'Maison Veyra', key:'maison-dusk', other:'maison-plan', url:'https://quiet-courtyard.avi-yansah.workers.dev/', alt:'The finished house at dusk', second:'Floor plan and front elevation' },
+  { title:'District Lens', key:'district-map', other:'district-bridge', url:'https://district-lens.avi-yansah.workers.dev/', alt:'Blue three-dimensional model of two districts', second:'A bridge between two highlighted blocks' }
 ];
 
 export const notes = [
