@@ -117,7 +117,7 @@ export function Inquiry({ selected, close }: Close & { selected: Home }) {
             <select name="residence" defaultValue={selected.code}>
               {homes.map((h) => (
                 <option key={h.code} value={h.code}>
-                  {h.code} · Floor {h.floor} · {h.beds} bedroom{h.beds > 1 ? 's' : ''}
+                  {h.code} · {h.beds} bedroom{h.beds > 1 ? 's' : ''}
                 </option>
               ))}
             </select>
