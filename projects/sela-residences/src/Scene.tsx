@@ -1,158 +1,72 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, Suspense, lazy } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, Suspense, lazy, memo, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { PerspectiveCamera, OrthographicCamera } from '@react-three/drei'
+import { PerspectiveCamera } from '@react-three/drei'
 import * as T from 'three'
-import { buildExterior, exteriorPose } from './exterior'
-import { cutFrame, homes, type Home } from './homes'
+import { buildExterior } from './exterior'
+import { cutFrame, south } from './homes'
 import type { State } from './state'
 import { disposeModel, sky } from './world'
 import { lighting } from './lights'
 const Suite = lazy(() => import('./Suite'))
+type ElementRef = RefObject<HTMLDivElement | null>
 type Props = {
   s: State
   low: boolean
   reduced: boolean
-  room: (id: string) => void
+  root: ElementRef
+  plate: ElementRef
   ready: () => void
   fail: () => void
 }
+
 export function Model({ group }: { group: T.Group }) {
   useEffect(() => () => disposeModel(group), [group])
   return <primitive object={group} />
 }
-function Tower({ s }: { s: State }) {
-  const group = useMemo(() => buildExterior(s.night), [s.night])
-  const u = s.home
-  return (
-    <>
-      <Model group={group} />
-      {s.mode === 'floor' && (
-        <group position={[u.x + u.width / 2, u.level + 1.52, 10.51]}>
-          <mesh>
-            <planeGeometry args={[u.width, 3.12]} />
-            <meshBasicMaterial color="#fff3a7" opacity={0.36} transparent depthWrite={false} />
-          </mesh>
-          {[-1, 1].map((d) => (
-            <group key={d}>
-              <mesh position={[0, 1.55 * d, 0.01]}>
-                <boxGeometry args={[u.width, 0.075, 0.08]} />
-                <meshBasicMaterial color="#fff5be" />
-              </mesh>
-              <mesh position={[(d * u.width) / 2, 0, 0.01]}>
-                <boxGeometry args={[0.075, 3.12, 0.08]} />
-                <meshBasicMaterial color="#fff5be" />
-              </mesh>
-            </group>
-          ))}
-        </group>
-      )}
-    </>
-  )
+function Shell({ night }: { night: boolean }) {
+  const model = useMemo(() => buildExterior(night, true), [night])
+  return <Model group={model} />
 }
-function showPin(h: Home, camera: T.Camera) {
-  const el = document.getElementById('pin-' + h.code)
-  if (el) {
-    const p = new T.Vector3(h.x + h.width / 2, h.level + 1.61, 10.65).project(camera)
-    el.style.left = (p.x + 1) * 50 + '%'
-    el.style.top = (1 - p.y) * 50 + '%'
-  }
-}
-function Camera({ s, reduced, ready }: Pick<Props, 's' | 'reduced' | 'ready'>) {
-  const { size, invalidate } = useThree()
-  const lens = useRef<T.PerspectiveCamera>(null),
-    ortho = useRef<T.OrthographicCamera>(null)
-  const cut = s.mode === 'plan',
-    inside = s.mode === 'unit',
-    u = s.home
-  const current = useRef<{ eye: T.Vector3; aim: T.Vector3; fov: number } | null>(null)
-  const target = useMemo(() => {
-    const p = inside ? u.cameras[s.view] : exteriorPose(s.mode === 'building' ? undefined : u, s.entering)
-    return { eye: new T.Vector3(...p.eye), aim: new T.Vector3(...p.aim), fov: p.fov }
-  }, [s.view, s.mode, u, s.entering, inside])
-  const tween = useRef(0),
-    start = useRef(current.current)
-  useLayoutEffect(() => {
-    if (!current.current || reduced || inside || cut) current.current = target
-    start.current = current.current
-    tween.current = performance.now()
-    invalidate()
-  }, [target, cut, reduced, inside, invalidate])
-  useEffect(() => {
-    if (inside || cut) current.current = null
-  }, [inside, cut])
-  const signalled = useRef(false)
-  useFrame(() => {
-    if (cut && ortho.current) {
-      const cam = ortho.current
-      const f = cutFrame(u)
-      cam.position.set(...f.eye)
-      cam.lookAt(...f.aim)
-      cam.zoom = Math.min(size.width / f.spanX, size.height / f.spanY)
-      cam.updateProjectionMatrix()
-    } else if (lens.current && start.current) {
-      const cam = lens.current,
-        t =
-          reduced || inside || start.current === target
-            ? 1
-            : Math.min(1, (performance.now() - tween.current) / (s.entering ? 530 : 650))
-      const k = 1 - (1 - t) ** 3,
-        from = start.current
-      const v = {
-        eye: from.eye.clone().lerp(target.eye, k),
-        aim: from.aim.clone().lerp(target.aim, k),
-        fov: T.MathUtils.lerp(from.fov, target.fov, k),
-      }
-      current.current = v
-      cam.position.copy(v.eye)
-      cam.lookAt(v.aim)
-      cam.fov =
-        v.fov +
-        (inside
-          ? Math.max(0, 1.33 - size.width / size.height) * 14
-          : Math.max(0, 1.13 - size.width / size.height) * 29)
-      cam.updateProjectionMatrix()
-      cam.updateMatrixWorld()
-      if (!inside) homes.forEach((h) => showPin(h, cam))
-      if (t < 1) invalidate()
-    }
-    if (!signalled.current) {
-      signalled.current = true
-      requestAnimationFrame(ready)
-    }
-  })
-  return cut ? (
-    <OrthographicCamera makeDefault near={0.1} far={80} ref={ortho} />
-  ) : (
-    <PerspectiveCamera makeDefault near={0.055} far={350} ref={lens} />
-  )
-}
-function Stage(p: Props) {
-  const { s, fail, low } = p
+const smooth = (from: number, to: number, x: number) => T.MathUtils.smoothstep(x, from, to)
+const mix = T.MathUtils.lerp
+type Shot = 'street' | 'cut' | 'paper' | 'inside' | 'balcony'
+function Stage({ s, low, reduced, root, plate, ready, fail }: Props) {
   const gl = useThree((g) => g.gl)
-  const cut = s.mode === 'plan',
-    inside = s.mode === 'unit' || cut
-  const lights = useMemo(() => lighting(s.night, inside, cut, !low), [inside, s.night, cut, low])
-  const back = useMemo(
-    () => (cut ? new T.Color(s.night ? '#393b36' : '#e9e6dc') : sky(s.night, inside)),
-    [s.night, inside, cut],
-  )
+  const invalidate = useThree((g) => g.invalidate)
+  const u = s.home,
+    inside = s.mode === 'unit'
+  const shot: Shot = s.entering
+    ? 'balcony'
+    : inside
+      ? 'inside'
+      : s.mode === 'plan'
+        ? s.cut
+          ? 'cut'
+          : 'paper'
+        : 'street'
+  const lights = useMemo(() => lighting(s.night, true, !inside, !low, u), [inside, s.night, low, u])
+  const back = useMemo(() => (inside ? sky(s.night, true) : null), [inside, s.night])
+  const cam = useRef<T.PerspectiveCamera>(null)
+  const tower = useRef<T.Group>(null)
+  const suite = useRef<T.Group>(null)
+  const signalled = useRef(false)
+  const frame = useRef({ w: 0, x: 0, y: 0 })
+  const everSelected = useRef(shot !== 'street')
+  const previous = useRef({ shot, u })
+  const progress = useRef(shot === 'street' ? 0 : 1)
+  const motion = useRef({ from: progress.current, to: progress.current, time: -1, ms: 0, swap: 0 })
+  useEffect(() => () => back?.dispose(), [back])
   useEffect(
-    () => () => {
-      if (back instanceof T.Texture) back.dispose()
-    },
-    [back],
-  )
-  useEffect(
-    () => () => {
+    () => () =>
       lights.traverse((l) => {
         if (l instanceof T.DirectionalLight) l.shadow.dispose()
-      })
-    },
+      }),
     [lights],
   )
   useLayoutEffect(() => {
     gl.toneMappingExposure = s.night ? 1.1 : 1.02
-  }, [gl, s.night])
+    invalidate()
+  }, [gl, s.night, s.view, invalidate])
   useEffect(() => {
     const canvas = gl.domElement
     const onLoss = (e: Event) => {
@@ -162,24 +76,150 @@ function Stage(p: Props) {
     canvas.addEventListener('webglcontextlost', onLoss)
     return () => canvas.removeEventListener('webglcontextlost', onLoss)
   }, [gl, fail])
+  useLayoutEffect(() => {
+    const box = root.current!,
+      map = plate.current!
+    const measure = () => {
+      const bounds = box.getBoundingClientRect(),
+        rect = map.getBoundingClientRect()
+      frame.current = {
+        w: rect.width,
+        x: rect.left + rect.width / 2 - bounds.left - bounds.width / 2,
+        y: rect.top + rect.height / 2 - bounds.top - bounds.height / 2,
+      }
+      invalidate()
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(box)
+    observer.observe(map)
+    measure()
+    return () => observer.disconnect()
+  }, [root, plate, invalidate, shot])
+  // Transitions start from the last frame, including a reversal during extraction.
+  useLayoutEffect(() => {
+    const last = previous.current
+    const swap =
+      last.u !== u && last.shot === 'cut' && shot === 'cut' ? (u.level > last.u.level ? 1 : -1) : 0
+    const to = shot === 'street' ? 0 : shot === 'balcony' ? (last.shot === 'street' ? 0.37 : 0.535) : 1
+    const from = progress.current
+    const jump =
+      reduced ||
+      shot === 'inside' ||
+      shot === 'paper' ||
+      last.shot === 'inside' ||
+      (last.shot === 'paper' && shot === 'cut') ||
+      !signalled.current
+    const ms = jump
+      ? 0
+      : swap
+        ? 780
+        : shot === 'balcony'
+          ? 765
+          : Math.round((to === 0 ? 1330 : 1740) * Math.abs(to - from))
+    motion.current = { from, to, time: -1, ms, swap: jump ? 0 : swap }
+    if (shot !== 'street') everSelected.current = true
+    previous.current = { shot, u }
+    if (root.current) root.current.dataset.flight = ms ? (swap ? 'switch' : 'move') : 'idle'
+    invalidate()
+  }, [shot, u, reduced, invalidate, root])
+  useFrame(({ size }) => {
+    const lens = cam.current,
+      shell = tower.current,
+      home = suite.current,
+      viewer = root.current
+    if (!lens || !shell || !home || !viewer || frame.current.w === 0) return
+    const m = motion.current
+    const now = performance.now()
+    if (m.time < 0) m.time = now
+    const t = m.ms ? Math.min(1, (now - m.time) / m.ms) : 1
+    const k = t * t * (3 - 2 * t)
+    const p = m.swap ? 1 : mix(m.from, m.to, k)
+    progress.current = p
+    const W = size.width,
+      H = size.height
+    lens.clearViewOffset()
+    lens.aspect = W / H
+    if (inside) {
+      shell.visible = false
+      home.visible = true
+      const pose = u.cameras[s.view]
+      lens.position.set(...pose.eye)
+      lens.lookAt(...pose.aim)
+      lens.fov = pose.fov + Math.max(0, 1.33 - W / H) * 14
+      if (H > W) lens.setViewOffset(W, H, 0, H * 0.1, W, H)
+      lens.updateProjectionMatrix()
+    } else {
+      const { aim, spanX } = cutFrame(u)
+      const { x, y, w } = frame.current
+      // Shift the building back in the residence's coordinate frame. The front
+      // face begins at the real balcony and releases the furnished floor plate.
+      const pull = smooth(0.25, 0.81, p)
+      const travel = (u.depth + 14) * pull
+      shell.position.set(-u.x, -u.level, u.depth - south - travel)
+      shell.visible = p > 0.08 && p < 0.84 && !m.swap
+      home.visible = p > 0.25 && shot !== 'paper'
+      const climb = smooth(0.33, 0.98, p)
+      const approach = smooth(0, 0.41, p)
+      const shift = m.swap * (1 - k)
+      const yaw = -0.53 + 0.86 * smooth(0.26, 0.76, p) - 0.33 * smooth(0.76, 1, p) + shift * 0.38
+      const startAngle = Math.atan2(9 - u.level - 1.5, 61)
+      const elevation =
+        mix(mix(startAngle, 0.09, approach), Math.PI / 2 - 0.00001, climb) - Math.abs(shift) * 0.3
+      const focus = new T.Vector3(
+        aim[0],
+        1.5 * (1 - climb),
+        mix(u.depth + 2, aim[2], smooth(0.29, 0.72, p)),
+      )
+      const fit = (spanX * H) / w
+      const mid = Math.max(11.2, (u.width * 1.4 * H) / W)
+      const span =
+        Math.exp(mix(mix(Math.log(54), Math.log(mid), approach), Math.log(fit), smooth(0.43, 1, p))) *
+        (1 + Math.abs(shift) * 0.52)
+      lens.fov = mix(45, 17, climb)
+      const distance = (span * 0.5) / Math.tan(T.MathUtils.degToRad(lens.fov / 2))
+      lens.position.setFromSphericalCoords(distance, Math.PI / 2 - elevation, yaw).add(focus)
+      lens.lookAt(focus)
+      const center = smooth(0.35, 0.93, p)
+      lens.setViewOffset(W, H, -x * center - shift * w * 0.76, -y * center + shift * w * 0.35, W, H)
+      // The street poster stays above the mesh until its camera starts to rise.
+      const alpha = 1 - smooth(0.19, 0.28, p)
+      viewer.style.setProperty('--street-alpha', String(alpha))
+      viewer.style.setProperty('--street-zoom', String(1 + 2.2 * approach))
+      viewer.style.setProperty('--recenter', String(smooth(0.02, 0.29, p)))
+      viewer.style.setProperty('--garden-zoom', String(1 + 0.62 * (1 - climb) + Math.abs(shift) * 0.17))
+      viewer.style.setProperty('--garden-rotate', (1 - climb) * -11 + shift * 5 + 'deg')
+      viewer.style.setProperty('--haze', String(1 - smooth(0.27, 0.63, p)))
+    }
+    if (t < 1) invalidate()
+    else {
+      if (viewer.dataset.flight !== 'idle') viewer.dataset.flight = 'idle'
+      const rendered = [u.code, shot, s.view, s.night ? 'night' : 'day'].join('/')
+      if (viewer.dataset.scene !== rendered) viewer.dataset.scene = rendered
+    }
+    if (!signalled.current) {
+      signalled.current = true
+      requestAnimationFrame(ready)
+    }
+  })
   return (
     <>
-      <primitive attach="background" object={back} />
+      {back && <primitive object={back} attach="background" />}
       <primitive object={lights} />
-      <Camera {...p} />
-      {inside ? <Suite s={s} room={p.room} /> : <Tower s={s} />}
+      <PerspectiveCamera makeDefault ref={cam} near={0.045} far={380} />
+      <group ref={tower}>{!inside && <Shell night={s.night} />}</group>
+      <group ref={suite}>{(shot !== 'street' || everSelected.current) && <Suite s={s} />}</group>
     </>
   )
 }
-export default function Scene(p: Props) {
+function Scene(p: Props) {
   return (
     <Canvas
       frameloop="demand"
       shadows={p.low ? false : 'soft'}
-      dpr={p.low ? [0.7, 1] : [1, 1.5]}
+      dpr={p.low ? [0.8, 1] : [1, 1.6]}
       gl={{
         antialias: !p.low,
-        alpha: false,
+        alpha: true,
         powerPreference: p.low ? 'low-power' : 'high-performance',
         toneMapping: T.ACESFilmicToneMapping,
       }}
@@ -191,3 +231,4 @@ export default function Scene(p: Props) {
     </Canvas>
   )
 }
+export default memo(Scene)

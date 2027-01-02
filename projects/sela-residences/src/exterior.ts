@@ -19,7 +19,7 @@ export function screen(w: World, x: number, y: number, z: number, width: number)
   b(x, y + 0.07, z, width, 0.065, 0.07, metal)
   for (let i = -width / 2; i < width / 2; i += 1.22) b(x + i, y + 0.57, z, 0.038, 1.08, 0.04, metal)
 }
-export function buildExterior(night: boolean) {
+export function buildExterior(night: boolean, facadeOnly = false) {
   const w = new World(night),
     b = w.box.bind(w),
     r = w.random
@@ -106,6 +106,7 @@ export function buildExterior(night: boolean) {
   b(-12.36, roof - 0.02, 2.12, 1.9, 0.51, 16.54, stone, 'stone')
   b(0, roof + 0.31, 0.64, 24.41, 0.18, 18.73, '#c6aa83', 'stone')
   // Recessed lobby and planted terrace plinth
+  if (facadeOnly) return w.finish()
   b(0, -0.16, 0, 340, 0.3, 320, '#686865')
   b(0, 0.07, 0, 52, 0.25, 37, '#c5bca8', 'stone')
   b(0, 0.22, 0, 37, 0.2, 27, '#dccdb2', 'stone')

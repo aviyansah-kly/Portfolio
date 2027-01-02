@@ -3,14 +3,14 @@ import { cutFrame, homes } from '../src/homes'
 import { buildInterior } from '../src/interior'
 import { lighting } from '../src/lights'
 import { disposeModel } from '../src/world'
-const gl = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
-gl.setSize(900, 900)
+const gl = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
+gl.setSize(1152, 1152)
 gl.shadowMap.enabled = true
 gl.shadowMap.type = T.PCFSoftShadowMap
 gl.toneMapping = T.ACESFilmicToneMapping
 Object.assign(window, {
   renderCut: (code: string, night: boolean) => {
-    gl.setSize(900, 900)
+    gl.setSize(1152, 1152)
     const home = homes.find((h) => h.code === code)!
     const { eye, aim, spanX, spanY } = cutFrame(home)
     const r = Math.max(spanX, spanY) * 0.5
@@ -19,8 +19,8 @@ Object.assign(window, {
     camera.lookAt(...aim)
     const scene = new T.Scene()
     const suite = buildInterior(home, night, true)
-    const lights = lighting(night, true, true, true)
-    scene.background = new T.Color(night ? '#393b36' : '#e9e6dc')
+    const lights = lighting(night, true, true, true, home)
+    scene.background = null
     scene.add(suite, lights)
     gl.toneMappingExposure = night ? 1.1 : 1.02
     gl.render(scene, camera)

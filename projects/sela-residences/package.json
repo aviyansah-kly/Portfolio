@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
-    "qa": "node qa/screen.mjs",
+    "qa": "node qa/screen.mjs && node qa/check.mjs",
     "geometry": "node --experimental-strip-types qa/geometry.mjs",
     "posters": "node qa/posters.mjs"
   },

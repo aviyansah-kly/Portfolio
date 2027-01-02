@@ -16,7 +16,7 @@ export function buildInterior(u: Home, night: boolean, cut: boolean) {
   const D = u.depth,
     W = u.width,
     L = u.livingWidth,
-    H = cut ? 1.08 : 3.01
+    H = cut ? 1.37 : 3.01
   const glow = night ? '#ffda92' : '#faf0cf'
   function vase(x: number, y: number, z: number, s: number) {
     c(x, y + s * 0.17, z, s * 0.28, s * 0.34, '#bba485', 'stone')
@@ -60,6 +60,10 @@ export function buildInterior(u: Home, night: boolean, cut: boolean) {
       b(X, y, Z, along ? len : t, height, along ? t : len, col, mat)
     }
     if (kind === 'wall') {
+      if (cut) {
+        w.shade(X, Z, along ? len * 1.82 : 1.26, along ? 1.26 : len * 1.82, 0.047)
+        strip(H + 0.01, 0.026, 0.142, night ? '#a38b70' : '#ffefd6', 'plain')
+      }
       strip(H / 2, H, 0.13, milk, 'stone')
       strip(0.067, 0.132, 0.151, oak, 'oak')
     } else if (kind === 'door') {
@@ -256,6 +260,27 @@ export function buildInterior(u: Home, night: boolean, cut: boolean) {
         b(x + rw - 0.13, 1.94, cz, 0.04, 0.73, 1.09, '#dbd2b6', 'linen')
         a('ball', 'plain', '#a06547', [x + rw - 0.16, 1.94, cz], [0.04, 0.57, 0.6])
       }
+    }
+  }
+  if (cut) {
+    // Contact shadows are also available without shadow maps.
+    for (const room of u.rooms) {
+      const { x, z, w: rx, d, id } = room
+      if (id === 'kitchen') w.shade(x + rx / 2, z + d - 0.95, 2.25, 2.35)
+      if (id.startsWith('bed')) w.shade(x + rx - 1.33, z + d * 0.55, 3.7, 3.24, 0.05)
+      if (id === 'living') w.shade(x + 1.12, center, 2.85, 4.38, 0.06)
+      if (!night) continue
+      const glow = (x: number, z: number, s: number) =>
+        a('plane', 'pool', '#fff2dd', [x, 0.072, z], [s, s, 1], [-Math.PI / 2, 0, 0])
+      if (id.startsWith('bed')) {
+        for (const f of [-1, 1]) glow(x + rx - 0.71, z + d * 0.55 + f * (id === 'bed1' ? 1.28 : 1.06), 2.75)
+      } else if (id === 'terrace') {
+        glow(1.47, z + 1.05, 2.63)
+        glow(rx - 1.45, z + 1.05, 2.35)
+      } else if (id === 'living') {
+        glow(x + 0.99, center - 1.85, 3.96)
+        glow(rx - 0.78, center, 3.64)
+      } else glow(x + rx / 2, z + d * 0.38, Math.min(rx, d) * 1.46)
     }
   }
   return w.finish()

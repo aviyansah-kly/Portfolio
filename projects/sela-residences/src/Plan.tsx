@@ -1,4 +1,4 @@
-import { cutFrame, cutVector, type Room } from './homes'
+import { type Room } from './homes'
 import type { State, Action } from './state'
 import { useEffect, useRef } from 'react'
 function Symbols({ r, l, d, flip }: { r: Room; l: number; d: number; flip: boolean }) {
@@ -77,7 +77,7 @@ export function Plan({ s, send }: { s: State; send: (a: Action) => void }) {
     el.scrollTop = (el.scrollHeight * (focus.z + focus.d / 2)) / D - el.clientHeight / 2
   }, [s.zoom, u])
   return (
-    <div className="drawing" ref={ref}>
+    <div className={s.zoom > 1 ? 'drawing enlarged' : 'drawing'} ref={ref}>
       <svg
         aria-label={`Floor plan for ${u.code}. North is up. Select a room.`}
         style={{ width: s.zoom * 100 + '%', height: s.zoom * 100 + '%' }}
@@ -195,51 +195,5 @@ export function Plan({ s, send }: { s: State; send: (a: Action) => void }) {
         </g>
       </svg>
     </div>
-  )
-}
-
-// The same orthographic projection as the WebGL model. The image under the
-// hit targets is a local render from qa/posters.mjs, never a generated plan.
-export function CutPoster({ s, send }: { s: State; send: (a: Action) => void }) {
-  const { spanX, spanY, aim } = cutFrame(s.home)
-  const size = Math.max(spanX, spanY)
-  const [ax, ay, az] = cutVector,
-    flat = Math.hypot(ax, az),
-    len = Math.hypot(flat, ay)
-  const point = (x: number, z: number) => {
-    x -= aim[0]
-    z -= aim[2]
-    const X = (az * x - ax * z) / flat
-    const Y = ((ax * x + az * z) * ay) / (len * flat) - (flat * 0.8) / len
-    return [size / 2 + X, size / 2 + Y].join(',')
-  }
-  return (
-    <svg className="cut-poster" aria-label={'Cutaway of ' + s.home.code} viewBox={`0 0 ${size} ${size}`}>
-      <image
-        width={size}
-        height={size}
-        href={`/images/cut-${s.home.code}-${s.night ? 'night' : 'day'}.webp`}
-      />
-      {s.home.rooms.map(({ x, z, w, d, id, name }) => (
-        <polygon
-          role="button"
-          aria-label={name}
-          className="room"
-          tabIndex={0}
-          key={id}
-          fill="#bdd288"
-          fillOpacity={id === s.room ? 0.54 : 0}
-          aria-pressed={id === s.room}
-          points={[point(x, z), point(x + w, z), point(x + w, z + d), point(x, z + d)].join(' ')}
-          onClick={() => send({ type: 'room', room: id })}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              send({ type: 'room', room: id })
-            }
-          }}
-        />
-      ))}
-    </svg>
   )
 }

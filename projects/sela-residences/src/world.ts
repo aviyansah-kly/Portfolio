@@ -3,7 +3,18 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import type { Pos } from './homes'
 type Shape = 'cube' | 'round' | 'ball' | 'pot' | 'leaf' | 'plane'
 type Finish =
-  'stone' | 'oak' | 'linen' | 'metal' | 'window' | 'clear' | 'plain' | 'light' | 'tree' | 'shadow' | 'leaf'
+  | 'pool'
+  | 'stone'
+  | 'oak'
+  | 'linen'
+  | 'metal'
+  | 'window'
+  | 'clear'
+  | 'plain'
+  | 'light'
+  | 'tree'
+  | 'shadow'
+  | 'leaf'
 type Batch = { shape: Shape; finish: Finish; matrices: T.Matrix4[]; colors: T.Color[] }
 export function rng(seed: number) {
   return () => {
@@ -23,6 +34,15 @@ function texture(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => 
 }
 function textureFor(kind: Finish) {
   const rnd = rng(441)
+  if (kind === 'pool')
+    return texture(128, 128, (c) => {
+      const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
+      g.addColorStop(0, '#ffbc60dd')
+      g.addColorStop(0.3, '#f4933d8a')
+      g.addColorStop(1, '#e7873600')
+      c.fillStyle = g
+      c.fillRect(0, 0, 128, 128)
+    })
   if (kind === 'shadow')
     return texture(64, 64, (c) => {
       const g = c.createRadialGradient(32, 32, 0, 32, 32, 32)
@@ -181,7 +201,14 @@ export class World {
       let mat = mats.get(finish)
       if (!mat) {
         const map = textureFor(finish)
-        if (finish === 'light' || finish === 'shadow' || finish === 'window')
+        if (finish === 'pool')
+          mat = new T.MeshBasicMaterial({
+            map,
+            transparent: true,
+            blending: T.AdditiveBlending,
+            depthWrite: false,
+          })
+        else if (finish === 'light' || finish === 'shadow' || finish === 'window')
           mat = new T.MeshBasicMaterial({
             map,
             transparent: finish === 'shadow',
@@ -200,7 +227,7 @@ export class World {
         mats.set(finish, mat)
       }
       const mesh = new T.InstancedMesh(geo, mat, matrices.length)
-      mesh.castShadow = !['light', 'clear', 'shadow'].includes(finish)
+      mesh.castShadow = !['light', 'clear', 'shadow', 'pool'].includes(finish)
       mesh.receiveShadow = true
       matrices.forEach((m, i) => {
         mesh.setMatrixAt(i, m)

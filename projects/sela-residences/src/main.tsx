@@ -4,22 +4,32 @@ import {
   ArrowUpRight,
   ArrowRight,
   ArrowLeft,
-  ChevronRight,
   Copy,
   X,
-  Check,
+  ChevronDown,
+  Sun,
+  Moon,
   Scan,
+  Box,
 } from 'lucide-react'
 import '@fontsource/instrument-serif/latin-400.css'
 import '@fontsource/instrument-serif/latin-400-italic.css'
 import './style.css'
 import { Viewer, type Controls } from './Viewer'
-import { homes, type Home } from './homes'
+import { homes, area, type Home } from './homes'
+import { useChapters } from './chapters'
 import { initial, reducer, syncURL, views } from './state'
-
-function Brand() {
+function Brand({ home }: { home: () => void }) {
   return (
-    <div className="brand" aria-label="Sela Residences">
+    <a
+      className="brand"
+      href="#top"
+      onClick={(e) => {
+        e.preventDefault()
+        home()
+      }}
+      aria-label="Sela Residences home"
+    >
       <svg
         viewBox="0 0 48 52"
         width="46"
@@ -37,7 +47,7 @@ function Brand() {
       <span>
         SELA<small>RESIDENCES</small>
       </span>
-    </div>
+    </a>
   )
 }
 function Inquiry({ selected, close }: { selected: Home; close: () => void }) {
@@ -117,294 +127,382 @@ function Inquiry({ selected, close }: { selected: Home; close: () => void }) {
     </dialog>
   )
 }
-function Facts({ u }: { u: Home }) {
+
+function Header({ s, send, open, design }: Controls & { open: () => void; design: () => void }) {
+  const street = s.mode === 'building' || s.mode === 'floor'
   return (
-    <dl>
-      <div>
-        <dt>Bedrooms</dt>
-        <dd>
-          {u.beds}
-          {u.corner ? ' · Corner' : ''}
-        </dd>
-      </div>
-      <div>
-        <dt>Area incl. balcony</dt>
-        <dd>{u.area} m²</dd>
-      </div>
-      <div>
-        <dt>Orientation</dt>
-        <dd>{u.orientation}</dd>
-      </div>
-    </dl>
-  )
-}
-function Panel({ s, send }: Controls) {
-  const u = s.home,
-    plan = s.mode === 'plan',
-    unit = s.mode === 'unit',
-    floor = s.mode === 'floor'
-  const active = u.rooms.find((r) => r.id === s.room)!
-  return (
-    <div className="panel">
-      <div className="crumbs" aria-label="Explorer steps">
+    <header>
+      <Brand home={() => send({ type: 'return' })} />
+      <nav className="modes capsule" aria-label="Residences">
         <button
-          onClick={() => send({ type: 'overview' })}
-          aria-current={s.mode === 'building' ? 'step' : undefined}
+          aria-pressed={street && !s.entering}
+          onClick={() => send({ type: 'return' })}
+          aria-label="Back to building"
         >
           Building
         </button>
-        <ChevronRight />
-        {s.mode === 'building' ? (
-          <span>Floor</span>
-        ) : (
-          <button onClick={() => send({ type: 'return' })} aria-current={floor ? 'step' : undefined}>
-            Floor {u.floor}
-          </button>
-        )}
-        <ChevronRight />
-        <span aria-current={unit || plan ? 'step' : undefined}>Residence</span>
-      </div>
-      <div aria-live="polite" className="panel-title">
-        <h2>{s.mode === 'building' ? 'Choose a floor' : plan ? 'Floor plan' : `Residence ${u.code}`}</h2>
-        {plan && (
-          <p>
-            {u.code} · {u.area} m² including balcony
-          </p>
-        )}
-      </div>
-      {(unit || plan) && (
-        <label className="tour-unit">
-          <span>Switch residence</span>
-          <select aria-label="Switch residence" value={u.code} onChange={(e) => {
-            const home = homes.find((h) => h.code === e.target.value)
-            if (home) send({ type: 'switch-home', home })
-          }}>
-            {homes.map((h) => (
-              <option key={h.code} value={h.code}>{h.code} · {h.beds} bed{h.beds > 1 ? 's' : ''}</option>
-            ))}
-          </select>
-        </label>
-      )}
-      {!unit && !plan && (
-        <>
-          <div className={'floors ' + (floor ? 'compact' : '')} aria-label="Choose a floor">
-            {homes.map((h) => (
-              <button
-                key={h.code}
-                aria-label={'Floor ' + h.floor + ', Residence ' + h.code}
-                aria-pressed={floor && h === u}
-                onClick={() => send({ type: 'select', home: h })}
-              >
-                <span>Floor {h.floor}</span>
-                {!floor && (
-                  <>
-                    <span>
-                      {h.code} · {h.corner ? `${h.beds}-bedroom corner` : `${h.beds} bedroom${h.beds > 1 ? 's' : ''}`}
-                    </span>
-                    <ArrowUpRight />
-                  </>
-                )}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-      {(floor || unit) && (
-        <>
-          {floor && <Facts u={u} />}
-          {unit && (
-            <div className="cameras" role="group" aria-label="Camera position">
-              {views.map((v) => (
-                <button
-                  key={v}
-                  aria-pressed={s.view === v}
-                  onClick={() => send({ type: 'camera', view: v })}
-                >
-                  {v}
-                  {s.view === v ? <Check /> : <ArrowRight />}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="actions">
-            {floor && (
-              <button className="primary" onClick={() => send({ type: 'approach' })} disabled={s.entering}>
-                Step inside <ArrowRight />
-              </button>
-            )}
-            <button className={unit ? 'primary' : 'flat'} onClick={() => send({ type: 'plan' })}>
-              View floor plan <Scan />
-            </button>
-          </div>
-        </>
-      )}
-      {plan && (
-        <>
-          <div className="dimensions">
-            <label>
-              Selected room
-              <select
-                aria-label="Selected room"
-                value={active.id}
-                onChange={(e) => send({ type: 'room', room: e.target.value })}
-              >
-                {u.rooms.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p aria-live="polite">
-              {active.w} × {active.d} m · {+(active.w * active.d).toFixed(1)} m²
-            </p>
-          </div>
-          <button className="primary" onClick={() => send({ type: 'close' })}>
-            View interior <ArrowRight />
-          </button>
-        </>
-      )}
-      {(plan || unit) && (
-        <button className="flat" onClick={() => send({ type: 'return' })}>
-          <ArrowLeft />
-          Back to building
+        <button
+          aria-pressed={s.mode === 'plan' && !s.entering}
+          onClick={() => send({ type: 'cut', cut: true })}
+        >
+          {s.mode === 'plan' && !s.cut ? 'Floor plan' : 'Cutaway'}
         </button>
-      )}
-      <small className="note">Illustrative plans and imagery</small>
+        <button aria-pressed={s.mode === 'unit' || s.entering} onClick={() => send({ type: 'approach' })}>
+          Interior
+        </button>
+      </nav>
+      <div className="links">
+        <button className="design-link" onClick={design}>
+          Design
+        </button>
+        <button className="capsule inquire" onClick={open}>
+          Inquire <ArrowUpRight />
+        </button>
+      </div>
+    </header>
+  )
+}
+function Stack({ index }: { index: number }) {
+  return (
+    <svg className="stack" viewBox="0 0 36 40" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <g
+          key={i}
+          transform={'translate(0 ' + (19 - 8 * i) + ')'}
+          fill="currentColor"
+          opacity={index === i ? 1 : 0.24}
+        >
+          <path d="M2 8 20 1 34 7 16 14Z M2 9.5 16 15.5 34 8.5 34 11 16 18 2 12Z" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+type DockProps = Controls & { hover: Home | null; point: (h: Home | null) => void }
+function Dock({ s, send, hover, point }: DockProps) {
+  return (
+    <div className="dock capsule">
+      <div className="floors" role="group" aria-label="Choose a floor and residence">
+        {homes.map((h, i) => {
+          const active = s.mode !== 'building' && s.home === h
+          return (
+            <button
+              key={h.code}
+              aria-label={
+                'Floor ' +
+                h.floor +
+                ', Residence ' +
+                h.code +
+                ', ' +
+                h.beds +
+                ' bedroom' +
+                (h.beds > 1 ? 's' : '') +
+                ', ' +
+                h.area +
+                ' square metres'
+              }
+              aria-pressed={active}
+              className={hover === h ? 'peek' : ''}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && point(h)}
+              onPointerLeave={() => point(null)}
+              onFocus={(e) => e.currentTarget.matches(':focus-visible') && point(h)}
+              onBlur={() => point(null)}
+              onClick={() => {
+                point(null)
+                send({ type: 'select', home: h })
+              }}
+            >
+              <Stack index={i} />
+              <span>
+                <b>{h.code}</b>
+                <small>
+                  <span>Floor {h.floor} · </span>
+                  {h.area} m²
+                </small>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      <div className="light" role="group" aria-label="Time of day">
+        <button
+          aria-label="Day"
+          title="Day"
+          aria-pressed={!s.night}
+          onClick={() => send({ type: 'light', night: false })}
+        >
+          <Sun />
+        </button>
+        <button
+          aria-label="Night"
+          title="Night"
+          aria-pressed={s.night}
+          onClick={() => send({ type: 'light', night: true })}
+        >
+          <Moon />
+        </button>
+      </div>
     </div>
   )
 }
-const chapters = ['Building', 'Interior', 'Floor plan'] as const
+function Panel({ s, send, pointed, point }: Controls & { pointed: string; point: (id: string) => void }) {
+  const u = s.home,
+    inside = s.mode === 'unit',
+    plan = s.mode === 'plan' && !s.cut
+  const chosen = u.rooms.find((r) => r.id === (pointed || s.room))
+  const terrace = u.rooms.find((r) => r.id === 'terrace')!
+  return (
+    <aside className={'panel capsule ' + (inside ? 'tour' : '')} aria-label="Residence details">
+      <div className="panel-title">
+        <div aria-live="polite">
+          <h2>Residence {u.code}</h2>
+          <p>
+            Floor {u.floor} · {u.beds} bedroom{u.beds > 1 ? 's' : ''}
+            {u.corner ? ' corner' : ''} · {u.orientation}
+          </p>
+        </div>
+        <button
+          aria-label="Close residence"
+          title="Back to building"
+          className="round"
+          onClick={() => send({ type: 'return' })}
+        >
+          <X />
+        </button>
+      </div>
+      {!inside ? (
+        <>
+          <dl>
+            <div>
+              <dd>{+(u.area - area(terrace)).toFixed(1)} m²</dd>
+              <dt>Inside</dt>
+            </div>
+            <div>
+              <dd>{area(terrace)} m²</dd>
+              <dt>Balcony</dt>
+            </div>
+            <div>
+              <dd>{u.area} m²</dd>
+              <dt>Total</dt>
+            </div>
+          </dl>
+          <div className="spaces" aria-label="Rooms" onPointerLeave={() => point('')}>
+            {u.rooms.map((r) => (
+              <button
+                key={r.id}
+                aria-pressed={s.room === r.id}
+                className={pointed === r.id ? 'preview' : ''}
+                onFocus={() => point(r.id)}
+                onBlur={() => point('')}
+                onPointerMove={(e) => e.pointerType === 'mouse' && point(r.id)}
+                onClick={() => send({ type: 'room', room: r.id })}
+              >
+                <span>{r.name}</span>
+                <span>{area(r)} m²</span>
+              </button>
+            ))}
+          </div>
+          <label className="room-choice">
+            <span>
+              {chosen ? chosen.name + ' · ' + area(chosen) + ' m²' : 'Rooms · ' + u.area + ' m² total'}
+            </span>
+            <ChevronDown />
+            <select
+              aria-label="Selected room"
+              value={s.room}
+              onChange={(e) => send({ type: 'room', room: e.target.value })}
+            >
+              <option value="">All rooms</option>
+              {u.rooms.map((r) => (
+                <option value={r.id} key={r.id}>
+                  {r.name} · {r.w} × {r.d} m
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      ) : (
+        <div className="cameras" role="group" aria-label="Camera position">
+          {views.map((v) => (
+            <button key={v} aria-pressed={s.view === v} onClick={() => send({ type: 'camera', view: v })}>
+              {v}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="actions">
+        {!inside && (
+          <button className="action" onClick={() => send({ type: 'approach' })} disabled={s.entering}>
+            Step inside <ArrowRight />
+          </button>
+        )}
+        <button
+          className={inside ? 'action' : 'secondary'}
+          onClick={() => send(plan ? { type: 'cut', cut: true } : { type: 'plan' })}
+        >
+          {plan ? 'Cutaway' : 'View floor plan'}
+          {plan ? <Box /> : <Scan />}
+        </button>
+        {inside && (
+          <button className="secondary" onClick={() => send({ type: 'return' })}>
+            <ArrowLeft />
+            Back to building
+          </button>
+        )}
+      </div>
+    </aside>
+  )
+}
 
 function App() {
   const [s, send] = useReducer(reducer, undefined, initial)
   const [inquiry, setInquiry] = useState(false)
+  const [design, setDesign] = useState(false)
+  const details = useRef<HTMLDialogElement>(null)
+  const [hover, point] = useState<Home | null>(null)
+  const [room, focusRoom] = useState('')
   const [reduced, setReduced] = useState(matchMedia('(prefers-reduced-motion:reduce)').matches)
+  const open = () => setInquiry(true)
   const explorer = useRef<HTMLElement>(null)
-  const step = s.mode === 'plan' ? 2 : s.mode === 'unit' ? 1 : 0
-  const input = useRef({ step, zoom: s.zoom, inquiry })
+  const scroller = useChapters(s, send, design || inquiry)
   useLayoutEffect(() => {
-    input.current = { step, zoom: s.zoom, inquiry }
-  }, [step, s.zoom, inquiry])
-
-  function go(next: number) {
-    if (next >= 0 && next <= 2 && next !== input.current.step)
-      send({ type: 'chapter', index: next })
-  }
-
+    const node = details.current
+    if (!design || !node) return
+    node.showModal()
+    return () => node.close()
+  }, [design])
+  const street = s.mode === 'building' || s.mode === 'floor'
+  const plot = s.mode === 'plan' && !s.cut
   useEffect(() => {
     const q = matchMedia('(prefers-reduced-motion:reduce)')
-    const handle = () => setReduced(q.matches)
-    q.addEventListener('change', handle)
-    return () => q.removeEventListener('change', handle)
+    const changed = () => setReduced(q.matches)
+    q.addEventListener('change', changed)
+    return () => q.removeEventListener('change', changed)
   }, [])
-  useEffect(() => { syncURL(s) }, [s])
+  useEffect(() => syncURL(s), [s])
   useEffect(() => {
     if (!s.entering) return
-    const id = setTimeout(() => send({ type: 'enter' }), reduced ? 0 : 720)
+    const id = setTimeout(() => send({ type: 'enter' }), reduced ? 0 : 860)
     return () => clearTimeout(id)
-  }, [s.entering, reduced, s.home])
-
-  useEffect(() => {
-    const node = explorer.current!
-    let last = 0, direction = 0, distance = 0, consumed = false
-    let finger: { x: number; y: number; id: number } | null = null
-    const keepGesture = (target: EventTarget | null) => {
-      if (!(target instanceof Element)) return false
-      if (target.closest('dialog, select, input, textarea, [contenteditable]')) return true
-      if (target.closest('.drawing') && input.current.zoom > 1) return true
-      const panel = target.closest('.panel')
-      return !!panel && panel.scrollHeight > panel.clientHeight + 2
-    }
-    function wheel(e: WheelEvent) {
-      if (input.current.inquiry || e.ctrlKey || e.metaKey || keepGesture(e.target)) return
-      const { deltaX: x, deltaY: y, deltaMode: mode } = e
-      if (!y || Math.abs(x) >= Math.abs(y)) return
-      e.preventDefault()
-      const now = performance.now()
-      const sign = Math.sign(y)
-      if (now - last > 260 || sign !== direction) { consumed = false; distance = 0 }
-      direction = sign
-      last = now
-      if (consumed) return
-      distance += Math.abs(y) * (mode === 1 ? 16 : mode === 2 ? innerHeight : 1)
-      if (distance < 36) return
-      consumed = true
-      go(input.current.step + sign)
-    }
-    function touchStart(e: TouchEvent) {
-      const t = e.touches[0]
-      finger = !input.current.inquiry && e.touches.length === 1 && !keepGesture(e.target)
-        ? { x: t.clientX, y: t.clientY, id: t.identifier } : null
-    }
-    function touchEnd(e: TouchEvent) {
-      if (!finger) return
-      const t = Array.from(e.changedTouches).find((item) => item.identifier === finger?.id)
-      const start = finger
-      finger = null
-      if (!t) return
-      const y = start.y - t.clientY
-      if (Math.abs(y) > 44 && Math.abs(y) > 1.25 * Math.abs(t.clientX - start.x))
-        go(input.current.step + Math.sign(y))
-    }
-    function touchCancel() { finger = null }
-    function key(e: KeyboardEvent) {
-      if (input.current.inquiry || e.altKey || e.ctrlKey || e.metaKey || keepGesture(e.target)) return
-      if (e.target instanceof Element && e.target.closest('button, a, [role="button"]')) return
-      const advance = ['ArrowDown', 'PageDown'].includes(e.key)
-      const back = ['ArrowUp', 'PageUp'].includes(e.key)
-      if (advance || back) {
-        e.preventDefault()
-        if (!e.repeat) go(input.current.step + (advance ? 1 : -1))
-      }
-    }
-    node.addEventListener('wheel', wheel, { passive: false })
-    node.addEventListener('touchstart', touchStart, { passive: true })
-    node.addEventListener('touchend', touchEnd, { passive: true })
-    node.addEventListener('touchcancel', touchCancel, { passive: true })
-    window.addEventListener('keydown', key)
-    return () => {
-      node.removeEventListener('wheel', wheel)
-      node.removeEventListener('touchstart', touchStart)
-      node.removeEventListener('touchend', touchEnd)
-      node.removeEventListener('touchcancel', touchCancel)
-      window.removeEventListener('keydown', key)
-    }
-  }, [])
-
-  const previous = useRef(s.mode)
+  }, [s.entering, s.home, reduced])
   useLayoutEffect(() => {
-    if (previous.current !== s.mode && document.activeElement === document.body)
+    focusRoom('')
+    point(null)
+    if (document.activeElement === document.body && location.hash !== '#design')
       explorer.current?.focus({ preventScroll: true })
-    previous.current = s.mode
-  }, [s.mode])
+  }, [s.mode, s.home, s.cut])
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !inquiry && !design && !(e.target instanceof HTMLSelectElement))
+        send({ type: 'return' })
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [inquiry, design])
   return (
     <>
-      <main id="residences" className="experience" aria-label="Residence explorer" ref={explorer} tabIndex={-1}>
-        <header className="tour-header">
-          <Brand />
-          <span className="tour-header-label">Residence explorer</span>
-          <button className="outline" onClick={() => setInquiry(true)}>
-            Inquire <ArrowUpRight />
-          </button>
-        </header>
-        <div className="explorer" data-mode={s.mode}>
-          <Viewer s={s} send={send} reduced={reduced} />
-          <Panel s={s} send={send} />
-        </div>
-        <footer className="tour-footer">
-          <div className="tour-steps" role="group" aria-label="Tour chapters">
-            {chapters.map((label, i) => (
-              <button key={label} aria-current={step === i ? 'step' : undefined} onClick={() => go(i)}>
-                <span className="chapter-no">0{i + 1}</span>{label}
+      <main id="top" ref={scroller} tabIndex={-1} aria-label="Residences">
+        <section
+          className={
+            'hero ' +
+            (s.night ? 'night ' : '') +
+            (street ? 'street' : plot ? 'blueprint' : s.mode === 'unit' ? 'inside' : 'cut') +
+            (s.entering ? ' entering' : '')
+          }
+          aria-label="Residence explorer"
+          id="residences"
+          ref={explorer}
+          tabIndex={-1}
+        >
+          <Header design={() => setDesign(true)} s={s} send={send} open={open} />
+          <Viewer
+            s={s}
+            send={send}
+            hover={hover}
+            point={point}
+            focused={room}
+            focusRoom={focusRoom}
+            reduced={reduced}
+          />
+          {street ? (
+            <div className="intro">
+              <h1>
+                Find your place
+                <br />
+                in the <em>city.</em>
+              </h1>
+              <p>
+                Three residences on three floors.
+                <br />
+                Select a balcony to look inside.
+              </p>
+              <button className="explore" onClick={() => send({ type: 'select', home: s.home })}>
+                Explore residences <ArrowRight />
               </button>
-            ))}
-          </div>
-          <span className="tour-hint">
-            {step === 2 ? 'Scroll up to revisit' : 'Scroll or swipe to explore'}
-          </span>
-        </footer>
+            </div>
+          ) : (
+            <Panel s={s} send={send} pointed={room} point={focusRoom} />
+          )}
+          <Dock s={s} send={send} hover={hover} point={point} />
+          <small className="credit">Illustrative plans and imagery</small>
+        </section>
       </main>
+      {design && (
+        <dialog
+          ref={details}
+          className="design-dialog"
+          aria-label="Architecture and design"
+          onCancel={() => setDesign(false)}
+          onClick={(e) => {
+            if (e.target === details.current) setDesign(false)
+          }}
+        >
+          <button className="cross capsule" aria-label="Close design" onClick={() => setDesign(false)}>
+            <X />
+          </button>
+          <section id="design">
+            <div className="designCopy">
+              <h2>
+                Life on the <em>balcony.</em>
+              </h2>
+              <p>
+                Two metres deep, each balcony has room for a table, a pair of chairs and a garden at the
+                edge. Bronze fins shade the glass, while the oak ceiling brings a softer light indoors.
+              </p>
+            </div>
+            <figure>
+              <img
+                src="/images/balcony.webp"
+                loading="lazy"
+                width="1122"
+                height="1402"
+                alt="Stone table and timber chairs on the planted terrace"
+              />
+            </figure>
+            <figure>
+              <img
+                src="/images/lounge.webp"
+                loading="lazy"
+                width="1448"
+                height="1086"
+                alt="Corner living room with a view through the balcony doors"
+              />
+            </figure>
+          </section>
+          <section className="end">
+            <h2>Residence {s.home.code}</h2>
+            <button
+              className="primary"
+              onClick={() => {
+                setDesign(false)
+                open()
+              }}
+            >
+              Enquire about this residence <ArrowUpRight />
+            </button>
+          </section>
+        </dialog>
+      )}
       {inquiry && <Inquiry selected={s.home} close={() => setInquiry(false)} />}
     </>
   )

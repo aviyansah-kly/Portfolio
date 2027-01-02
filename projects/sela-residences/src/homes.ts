@@ -185,10 +185,21 @@ export const ten = home({
   },
 })
 export const homes = [four, seven, ten]
-// Shared calibration for the live cutaway, its orthographic poster and pointer overlay.
-export const cutVector: Pos = [3, 26, 10]
+// Normalised north-up projection, shared by GPU, HTML targets and transparent fallback.
+export const cutExtent = (u: Home) => Math.max(u.width, u.depth + balcony) * 1.07
 export function cutFrame(u: Home) {
-  const aim: Pos = [u.width / 2, 0, u.depth / 2 + 1]
-  const eye: Pos = [aim[0] + cutVector[0], cutVector[1], aim[2] + cutVector[2]]
-  return { aim, eye, spanX: u.width + 3.7, spanY: u.depth + 5.7 }
+  const aim: Pos = [u.width / 2, 0, (u.depth + balcony) / 2]
+  const spanX = cutExtent(u)
+  const eye: Pos = [aim[0], 36, aim[2] + 0.0001]
+  return { eye, aim, spanX, spanY: spanX }
 }
+export function region(u: Home, r: Room) {
+  const px = 100 / cutExtent(u)
+  return {
+    left: 50 + (r.x - u.width / 2) * px + '%',
+    top: 50 + (r.z - (u.depth + balcony) / 2) * px + '%',
+    width: r.w * px + '%',
+    height: r.d * px + '%',
+  }
+}
+export const area = (r: Room) => +(r.w * r.d).toFixed(1)

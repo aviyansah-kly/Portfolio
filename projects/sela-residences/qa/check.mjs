@@ -59,154 +59,171 @@ async function test([width, height], fallback, reduced) {
     })
   }
   const fit = async () => {
-    const problems = await p.evaluate(() => {
-      const issues = []
-      if (document.documentElement.scrollWidth > window.innerWidth + 1) issues.push('page overflow')
-      for (const btn of document.querySelectorAll('button,a,select')) {
-        const r = btn.getBoundingClientRect()
-        if (!r.width || !r.height) continue
-        if (r.width < 43.9 || r.height < 43.9 || r.left < -0.6 || r.right > innerWidth + 0.6)
-          issues.push([btn.id || btn.innerText, r.x, r.width, r.height])
+    const issues = await p.evaluate(() => {
+      const failures = []
+      if (
+        document.documentElement.scrollWidth > innerWidth ||
+        document.documentElement.scrollHeight > innerHeight
+      )
+        failures.push('document overflow')
+      const h = document.querySelector('.hero').getBoundingClientRect()
+      if (h.y !== 0 || h.height !== innerHeight) failures.push(['stage', h.y, h.height])
+      for (const b of document.querySelectorAll('button,a,select')) {
+        const r = b.getBoundingClientRect()
+        if (
+          !r.width ||
+          !r.height ||
+          getComputedStyle(b).visibility === 'hidden' ||
+          b.closest('dialog,.spaces')
+        )
+          continue
+        if (
+          r.width < 43.9 ||
+          r.height < 43.9 ||
+          r.x < -0.6 ||
+          r.right > innerWidth + 0.6 ||
+          r.top < -0.6 ||
+          r.bottom > innerHeight + 0.6
+        )
+          failures.push([b.className, b.innerText, r.width, r.height, r.x, r.y])
       }
-      return issues
+      const plate = document.querySelector('.plate').getBoundingClientRect()
+      const panel = document.querySelector('.panel')?.getBoundingClientRect()
+      const dock = document.querySelector('.dock').getBoundingClientRect()
+      if (panel && panel.bottom > dock.top && panel.right > dock.left) failures.push('obstructed dock')
+      if (
+        panel &&
+        document.querySelector('.labels,.paper') &&
+        panel.top < plate.bottom &&
+        panel.right > plate.left
+      )
+        failures.push(['obstructed plan', panel.top, plate.bottom])
+      return failures
     })
-    assert.deepEqual(problems, [], name + ' ' + p.url() + ' ' + JSON.stringify(problems))
+    assert.deepEqual(issues, [], name + ' ' + p.url() + ' ' + JSON.stringify(issues))
   }
-  const checkMode = async (mode) => {
-    await p.waitForFunction((v) => new URL(location.href).searchParams.get('view') === v, mode)
+  const idle = async (cls) => {
+    await el('.hero.' + cls).waitFor()
+    await p.waitForFunction((cls) => {
+      const viewer = document.querySelector('.viewer')
+      if (viewer?.dataset.render === 'fallback') return true
+      if (viewer?.dataset.flight !== 'idle') return false
+      const query = new URLSearchParams(location.search)
+      const view = cls === 'blueprint' ? 'paper' : cls
+      const position = ['Living room', 'Balcony', 'Bedroom'][Number(query.get('camera') || 0)]
+      return (
+        viewer.dataset.scene === [query.get('unit'), view, position, query.get('light') || 'day'].join('/')
+      )
+    }, cls)
+    await p.evaluate(async () => {
+      await Promise.allSettled(
+        [...document.querySelectorAll('.panel,.intro')]
+          .flatMap((el) => el.getAnimations())
+          .map((a) => a.finished),
+      )
+    })
+    await wait(80)
   }
   try {
     await p.goto(url)
-    await el('h1').waitFor()
+    await p.waitForSelector('.viewer[data-render="' + (fallback ? 'fallback' : 'webgl') + '"]')
     await p.evaluate(() => document.querySelector('.daytime').decode())
-    await snap('day')
     await fit()
-    await click('.hero .light button:last-child')
+    await snap('day')
+    await click('.light button:last-child')
     await p.evaluate(() => document.querySelector('.nighttime').decode())
     await snap('night')
-    await click('.hero .light button:first-child')
-    await click('.hero-copy a')
-    await p.waitForSelector('.viewer[data-render="' + (fallback ? 'fallback' : 'webgl') + '"]')
-    await wait(reduced ? 150 : 1100)
-    await snap('exterior')
-    await fit()
+    await click('.light button:first-child')
     assert.equal(await p.locator('.pin').count(), 3)
     for (const code of ['07A', '04B', '10A']) {
       const floor = code.slice(0, 2)
       await click('.floors [aria-label^="Floor ' + floor + '"]')
-      await wait(reduced ? 180 : 850)
+      await idle('cut')
       assert.equal(query('unit'), code)
-      assert.ok((await el('.panel-title h2').innerText()).includes(code))
+      assert.match(await el('.panel h2').innerText(), new RegExp(code))
+      assert.equal(await p.locator('.region').count(), { '04B': 6, '07A': 7, '10A': 9 }[code])
       await fit()
-      await snap(code + '-selected')
-      await click('.actions button.primary')
-      await checkMode('inside')
-      await wait(550)
+      if (width > 768) await p.mouse.move(4, 160)
+      if (code === '07A') await snap(code + '-cut')
+      await click('.actions .action')
+      await idle('inside')
       await fit()
-      await snap(code + '-living')
       await click('.cameras button:nth-child(2)')
       assert.equal(query('camera'), '1')
-      await click('.stage .light button:last-child')
-      assert.equal(query('light'), 'night')
+      await idle('inside')
+      await click('.light button:last-child')
       assert.equal(query('camera'), '1')
+      assert.equal(query('light'), 'night')
       await click('.cameras button:nth-child(3)')
       assert.equal(query('camera'), '2')
+      await idle('inside')
       await click('.cameras button:first-child')
-      await wait(280)
+      await idle('inside')
       if (code === '07A') await snap('living-night')
-      await click('.actions button.primary')
-      await checkMode('plan')
+      await click('.actions .action')
+      await idle('blueprint')
       await fit()
-      assert.equal(await p.locator('.room').count(), { '04B': 6, '07A': 7, '10A': 9 }[code])
-      await snap(code + '-plan')
+      if (code === '07A') await snap(code + '-plan')
       await click('[aria-label="Zoom in"]')
       assert.ok(await el('.drawing').evaluate((el) => el.scrollWidth > el.clientWidth))
       await click('[aria-label="Zoom out"]')
       await click('.room[aria-label="Kitchen"]')
-      await click('.switch button:last-child')
+      await click('.actions .secondary')
+      await idle('cut')
       assert.equal(query('room'), 'kitchen')
-      assert.equal(query('cut'), '1')
-      if (fallback) {
-        await el('.cut-poster').waitFor()
-        await wait(230)
-        await snap(code + '-cut')
-      }
-      if (!fallback) {
-        await el('.realtime canvas').waitFor()
-        await wait(750)
-        await snap(code + '-cut')
-        const canvas = el('.realtime canvas')
-        const box = await canvas.boundingBox()
-        await canvas.click({ position: { x: box.width * 0.43, y: box.height * 0.56 } })
-        await p.waitForFunction(() => new URL(location.href).searchParams.get('room') === 'living', null, {
-          timeout: 5700,
-        })
-      } else await click('.room[aria-label="Living room"]')
-      await click('.switch button:first-child')
+      assert.equal(await el('.region[aria-label="Kitchen"]').getAttribute('aria-pressed'), 'true')
+      await click('.region[aria-label="Living room"]')
+      assert.equal(query('room'), 'living')
+      if (code === '07A') await snap(code + '-night')
+      await click('.actions .secondary')
+      await idle('blueprint')
       assert.equal(await el('.room[aria-label="Living room"]').getAttribute('aria-pressed'), 'true')
-      await click('.panel .flat')
-      await checkMode(null)
+      await click('.modes button:first-child')
+      await idle('street')
       assert.equal(query('unit'), code)
+      assert.equal(query('view'), 'building')
       assert.equal(query('light'), 'night')
-      await wait(400)
-      await click('.stage .light button:first-child')
-      console.log('PASS', name, code)
+      await click('.light button:first-child')
+      console.log('PASS', name, code, 'cutaway, 3 cameras, light, zoom, room sync and return')
     }
-    await click('.end button')
+    await click('.inquire')
     assert.equal(await el('dialog select').inputValue(), '10A')
     assert.match(await el('dialog p').innerText(), /Nothing is sent/)
-    await snap('inquiry')
     await p.keyboard.press('Escape')
     await p.goto(url + '?unit=07A')
-    await el('.compact').waitFor()
-    assert.equal(await el('.floors [aria-pressed=true]').innerText(), 'Floor 07')
-    await p.waitForSelector('.viewer[data-render="' + (fallback ? 'fallback' : 'webgl') + '"]')
-    await wait(500)
+    await idle('cut')
+    assert.equal(query('unit'), '07A')
+    await click('.round')
+    await idle('street')
     await click('#pin-04B')
-    assert.equal(query('unit'), '04B')
+    await p.waitForFunction(() => location.href.includes('unit=04B'))
     await p.evaluate(() => {
       for (const i of [2, 0, 2, 1]) document.querySelectorAll('.floors button')[i].click()
     })
-    await wait(180)
+    await idle('cut')
     assert.equal(query('unit'), '07A')
-    await p.evaluate(() => {
-      document.querySelector('.actions button').click()
-    })
-    await wait(45)
-    await p.evaluate(() => document.querySelector('.compact button:last-child')?.click())
-    await wait(910)
-    if (!reduced) {
-      assert.equal(query('unit'), '10A')
-      assert.equal(query('view'), null)
-    }
-    await p.goto(url + '?unit=07A&view=inside&light=night')
-    await el('[aria-label="Switch residence"]').selectOption('04B')
-    await checkMode('inside')
-    assert.equal(query('unit'), '04B')
-    assert.equal(query('light'), 'night')
-    await click('[aria-label="Plan view"]')
-    await checkMode('plan')
-    await el('[aria-label="Switch residence"]').selectOption('10A')
+    await click('.actions .action')
+    await click('.floors button:last-child')
+    await wait(940)
     assert.equal(query('unit'), '10A')
-    assert.equal(query('view'), 'plan')
-    assert.equal(await p.locator('.room').count(), 9)
-    await click('[aria-label="Interior view"]')
-    await checkMode('inside')
-    await click('[aria-label="Building view"]')
-    await checkMode(null)
-    assert.equal(query('unit'), '10A')
-    await click('.enter-scene')
-    await checkMode('inside')
-    await fit()
-    await p.goto(url + '?unit=BAD')
-    await el('.floors:not(.compact)').waitFor()
-    assert.equal(query('unit'), null)
+    if (!reduced) assert.equal(query('view'), null)
     if (reduced)
       assert.equal(
         await p.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior),
         'auto',
       )
-    console.log('PASS', name, 'inquiry, deep links, rapid inputs')
+    if (!fallback) {
+      await el('canvas').evaluate((c) =>
+        c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(),
+      )
+      await p.waitForSelector('.viewer[data-render="fallback"]')
+      await click('.modes button:nth-child(2)')
+      await el('.cut-poster').waitFor()
+    }
+    await p.goto(url + '?unit=BAD')
+    await el('.hero.street').waitFor()
+    await p.waitForFunction(() => !location.search.includes('BAD'))
+    console.log('PASS', name, 'inquiry, deep links, hotspots and rapid switching')
   } catch (e) {
     console.log('FAIL', name, p.url(), String(e).slice(0, 980))
     await snap('failure').catch(() => {})
