@@ -11,7 +11,9 @@ import {
   type CSSProperties,
 } from 'react'
 import { Minus, Plus } from 'lucide-react'
-import { homes, region, area, type Home } from './homes'
+import { useTurn } from './turn'
+import { project, neutral } from './projection'
+import { homes, area, type Home } from './homes'
 import { type State, type Action, views } from './state'
 import { Plan } from './Plan'
 const Scene = lazy(() => import('./Scene'))
@@ -176,6 +178,13 @@ export function Viewer(p: Props) {
   }, [plan, inside, s.cut, show, reduced])
   const mode = s.night ? 'night' : 'day'
   const u = s.home
+  const { angle, controls } = useTurn(
+    root,
+    s,
+    !!show && !s.entering && (inside || (plan && s.cut)),
+    reduced,
+  )
+  const projection = project(u, show ? angle : neutral)
   const selected = focused || s.room
   const selectedRoom = u.rooms.find((r) => r.id === selected)
   const x = facade[u.code]
@@ -214,6 +223,7 @@ export function Viewer(p: Props) {
       {inside && (
         <img
           className="indoor-poster"
+          draggable={false}
           alt={u.code + ' ' + s.view}
           src={'/images/' + u.code + '-' + views.indexOf(s.view) + '-' + mode + '.webp'}
         />
@@ -224,6 +234,7 @@ export function Viewer(p: Props) {
             <Suspense fallback={null}>
               <Scene
                 s={s}
+                angle={angle}
                 low={gpu === 'low'}
                 root={root}
                 plate={plate}
@@ -247,11 +258,23 @@ export function Viewer(p: Props) {
                   src={'/images/cut-' + u.code + '-' + mode + '.webp'}
                 />
               )}
+              <svg className="overlays" aria-hidden="true" viewBox="0 0 100 100">
+                {u.rooms.map((r) => (
+                  <polygon
+                    key={r.id}
+                    points={projection.region(r).polygon}
+                    className={r.id === selected ? 'lit' : ''}
+                    onPointerMove={(e) => e.pointerType === 'mouse' && focusRoom(r.id)}
+                    onPointerLeave={() => focusRoom('')}
+                    onClick={() => send({ type: 'room', room: r.id === s.room ? '' : r.id })}
+                  />
+                ))}
+              </svg>
               {u.rooms.map((r) => (
                 <button
                   key={r.id}
                   className={'region ' + (selected === r.id ? 'lit ' : '') + (r.w < 1.7 ? 'narrow' : '')}
-                  style={region(u, r)}
+                  style={projection.region(r).style}
                   onPointerMove={(e) => e.pointerType === 'mouse' && focusRoom(r.id)}
                   onPointerLeave={() => focusRoom('')}
                   aria-pressed={s.room === r.id}
@@ -289,6 +312,7 @@ export function Viewer(p: Props) {
           )}
         </div>
       </div>
+      {controls}
       {plan && selectedRoom && (
         <div role="status" className="sr">
           {selectedRoom.name}, {selectedRoom.w} by {selectedRoom.d} metres. {area(selectedRoom)} square

@@ -1946,3 +1946,387 @@ body,
     right: -8px;
   }
 }
+/* Camera navigation is outside the floor's hit map. */
+.viewer[data-render='webgl']:has(.perspective) {
+  cursor: grab;
+  user-select: none;
+}
+.indoor-poster {
+  pointer-events: none;
+}
+.viewer[data-dragging] {
+  cursor: grabbing !important;
+}
+.viewer[data-dragging] .labels .region span {
+  opacity: 0.12;
+}
+.perspective {
+  position: absolute;
+  right: var(--gap);
+  bottom: calc(var(--gap) + 14px);
+  z-index: 3;
+  display: flex;
+  padding: 3px;
+  font-size: 13px;
+  font-weight: 570;
+  cursor: auto;
+}
+.perspective button {
+  border-radius: 999px;
+  gap: 7px;
+  letter-spacing: -0.022em;
+}
+.perspective button:hover {
+  background: var(--tint);
+}
+.perspective .switch-projection {
+  padding: 0 8px;
+  min-width: 104px;
+}
+.perspective .switch-projection svg {
+  width: 17px;
+}
+.viewer:not([data-flight='idle']) .perspective {
+  visibility: hidden;
+}
+.labels .overlays {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.overlays polygon {
+  fill: transparent;
+  pointer-events: all;
+  cursor: pointer;
+  stroke-width: 0.24;
+  transition: fill 0.2s;
+}
+.overlays polygon.lit {
+  fill: #fff6b94a;
+  stroke: #fff9da;
+}
+.night .overlays polygon.lit {
+  fill: #ffd76640;
+  stroke: #ffe671;
+}
+.labels .region,
+.labels .region.lit,
+.night .labels .region.lit {
+  transform: translate(-50%, -50%);
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+  min-width: 44px;
+  min-height: 44px;
+}
+.labels .region span {
+  pointer-events: auto;
+  position: relative;
+  flex: none;
+}
+.labels .region span::after {
+  content: '';
+  position: absolute;
+  inset: -9px -4px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.labels .region:focus-visible {
+  outline: none;
+}
+.labels .region:focus-visible span {
+  outline: 3px solid #d18826;
+  outline-offset: 3px;
+}
+.cut .garden img {
+  filter: brightness(0.61) saturate(0.78) blur(3px);
+  transform: scale(1.025);
+}
+.viewer[data-flight='idle'] .realtime {
+  filter: drop-shadow(0 19px 17px #0c09065e);
+}
+.inside .viewer[data-flight='idle'] .realtime {
+  filter: none;
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 660px) {
+  .perspective {
+    right: 50%;
+    transform: translateX(50%);
+    padding: 2px;
+  }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  .cut .viewer[data-render='webgl'] .track {
+    top: 117px;
+  }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+  .perspective {
+    right: 9px;
+    bottom: 80px;
+    flex-direction: column;
+    transform: none;
+  }
+  .perspective .switch-projection {
+    font-size: 0;
+    gap: 0;
+    min-width: 44px;
+  }
+  .cut .track {
+    right: 55px;
+  }
+}
+@container (max-width: 450px) {
+  .labels .region:not(.lit):not(:focus-visible) span {
+    font-size: 0;
+    min-width: 13px;
+    min-height: 13px;
+    padding: 0;
+    opacity: 1;
+    background: #fffef6;
+    box-shadow:
+      0 0 0 5px #4d40354a,
+      0 1px 6px #251f17a6;
+    border: 1px solid #ffffffad;
+    transform: none;
+  }
+  .labels .region span::after {
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+  }
+  .labels .region.narrow.lit span {
+    transform: none;
+  }
+}
+/* Glass and controls */
+.optics {
+  position: absolute;
+  pointer-events: none;
+}
+.hero {
+  --glass: rgba(27, 31, 25, 0.4);
+  --gloss: #ffffff86;
+  --glass-label: #fffef8;
+  --lens-fill: linear-gradient(153deg, #fffef9f5, #fffdf1cb 65%, #fffde9e3);
+  --lens-ink: #17201b;
+}
+.hero.night {
+  --glass: rgba(13, 23, 36, 0.52);
+  --gloss: #e8f3ff7d;
+  --lens-fill: linear-gradient(155deg, #fff3c7f2, #ffda78ed 65%, #f9cf71ec);
+  --lens-ink: #201e16;
+}
+.hero :is(.modes, .dock, .inquire, .perspective, .panel) {
+  --glint: 27%;
+  -webkit-backdrop-filter: blur(18px) saturate(168%);
+  backdrop-filter: blur(18px) saturate(168%);
+  color: var(--glass-label);
+  background:
+    radial-gradient(ellipse 94px 29px at var(--glint) -3%, #ffffff46, transparent),
+    linear-gradient(155deg, #fff2 0%, #ffffff0a 32%, #fff0 63%, #fff1), var(--glass);
+  box-shadow:
+    inset 1px 1px 1px var(--gloss),
+    inset -1px -0.7px 1px #fff6,
+    inset 0 -1px 1px #fff2,
+    inset 0 2px 7px #ffffff19,
+    0 4px 13px #060c0b1c,
+    0 10px 33px -13px #0305004d;
+}
+.hero :is(.modes, .dock, .inquire, .perspective)[style*='--lens'] {
+  backdrop-filter: var(--lens) blur(13px) saturate(175%);
+}
+.hero .inquire {
+  background:
+    radial-gradient(ellipse 80px 38px at var(--glint) -5%, #ffffffb8, transparent),
+    linear-gradient(155deg, #fff9, #fff6), #fff9;
+  color: #1b221f;
+}
+.hero.night .inquire {
+  color: white;
+  background: linear-gradient(155deg, #ffffff38, #fff1), #1524346e;
+}
+.hero .panel {
+  color: var(--fg);
+  --glass-label: var(--fg);
+  --glass: rgba(251, 250, 243, 0.79);
+  --lens-fill: linear-gradient(160deg, #fdfdfbe0, #fffffff5);
+  --lens-ink: #17201b;
+  background:
+    radial-gradient(ellipse 160px 84px at var(--glint) -16px, #fffa, transparent),
+    linear-gradient(144deg, #ffffff5e, #ffffff10), var(--glass);
+  -webkit-backdrop-filter: blur(25px) saturate(147%);
+  backdrop-filter: blur(25px) saturate(147%);
+  --muted: #44493d;
+}
+.hero.night .panel {
+  --muted: #e8e8e2;
+  --glass: #0f1727c2;
+  --lens-fill: linear-gradient(155deg, #fff0c9, #ffda72);
+  background: linear-gradient(157deg, #ffffff12, #ffffff02), var(--glass);
+}
+.hero .modes,
+.hero .dock {
+  padding: 5px;
+}
+.hero .modes button {
+  color: inherit;
+  font-weight: 570;
+}
+.modes,
+.floors,
+.light,
+.cameras {
+  isolation: isolate;
+}
+.floors,
+.light,
+.cameras {
+  position: relative;
+}
+.hero :is(.modes, .dock, .cameras) button {
+  color: var(--glass-label);
+  background: none;
+  transition:
+    color 0.24s,
+    transform 0.32s cubic-bezier(0.23, 1, 0.32, 1),
+    text-shadow 0.23s;
+  text-shadow: 0 1px 7px #0d110e57;
+}
+.hero .cameras button {
+  text-shadow: none;
+}
+.hero .dock button small {
+  opacity: 0.94;
+}
+.hero :is(.modes, .cameras, .light) button[aria-pressed='true'],
+.hero .floors:not(:has(.peek)) button[aria-pressed='true'],
+.hero .dock button.peek {
+  color: var(--lens-ink);
+  text-shadow: none;
+}
+.hero .dock:has(.peek) .floors button:not(.peek) {
+  color: var(--glass-label);
+}
+.hero .light::before {
+  background: #ffffff63;
+}
+:is(.modes, .floors, .light, .cameras)::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  border-radius: 999px;
+  left: 0;
+  top: 0;
+  width: var(--pill-w, 0);
+  height: var(--pill-h, 0);
+  opacity: var(--show, 0);
+  transform: translate3d(var(--pill-x, 0), var(--pill-y, 0), 0);
+  background: var(--lens-fill);
+  box-shadow:
+    inset 1px 1px 1px #fff,
+    inset 0 0 3px #fff7,
+    inset -1px -1px 1px #fffa,
+    0 1px 2px #080e0b21,
+    0 4px 10px #0e130e15;
+  transition:
+    transform 0.47s cubic-bezier(0.2, 1.23, 0.26, 1),
+    width 0.36s ease,
+    height 0.3s ease,
+    opacity 0.25s;
+}
+.hero :is(.modes, .dock, .cameras, .perspective) button:not(:disabled):hover {
+  transform: scale(1.027);
+}
+.hero :is(.modes, .dock, .cameras, .perspective) button:not(:disabled):active {
+  transform: scale(0.935);
+}
+.hero .perspective button:hover {
+  background: #fff2;
+}
+.hero .cameras {
+  background: #464c4010;
+  padding: 3px;
+  border-radius: 23px;
+}
+.hero .cameras button {
+  letter-spacing: -0.026em;
+}
+.hero .action {
+  box-shadow:
+    inset 1px 1px 1px #fff4,
+    0 3px 7px #22191014;
+}
+.hero :is(.modes, .dock, .cameras, .perspective) button:focus-visible {
+  outline-offset: 0;
+}
+@media (min-width: 901px) and (orientation: landscape) {
+  .cut .plate {
+    width: min(112cqh, 100cqw);
+  }
+  .perspective {
+    bottom: calc(var(--gap) + 35px);
+  }
+}
+@media (max-width: 720px) {
+  .hero .modes {
+    padding: 3px;
+  }
+  .hero .cameras {
+    padding: 1.5px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .hero :is(.modes, .dock, .perspective) {
+    background: #28332b;
+    backdrop-filter: none;
+  }
+  .hero .panel {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hero {
+    --glass: #263127ed;
+  }
+  .hero .panel {
+    background: var(--surface);
+  }
+}
+.hero .perspective {
+  white-space: nowrap;
+  --glass: #14181599;
+}
+.hero .modes {
+  --glass: rgba(25, 31, 26, 0.54);
+}
+.hero.night .modes,
+.hero.night .perspective {
+  --glass: rgba(14, 22, 30, 0.53);
+}
+.inside .viewer:after {
+  background: linear-gradient(#241d148f, transparent 23%, transparent 68%, #100f0b70);
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 660px) and (min-height: 571px) {
+  .viewer .perspective,
+  .inside .viewer .perspective {
+    bottom: calc(var(--info-space, 280px) + 10px);
+  }
+  .cut .viewer[data-render='webgl'] .track {
+    bottom: calc(var(--info-space, 280px) + 62px);
+  }
+  .cut .viewer:not([data-render='webgl']) .track,
+  .blueprint .viewer .track {
+    bottom: calc(var(--info-space, 280px) + 10px);
+  }
+  .hero .dock {
+    padding: 4px;
+  }
+}

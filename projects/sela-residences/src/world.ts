@@ -244,8 +244,8 @@ export function disposeModel(root: T.Group) {
   root.traverse((n) => {
     if (n instanceof T.Mesh) {
       unique.add(n.geometry)
-      unique.add(n.material)
-      if (n.material.map) unique.add(n.material.map)
+      for (const mat of Array.isArray(n.material) ? n.material : [n.material]) unique.add(mat)
+      if (n.material.map instanceof T.Texture) unique.add(n.material.map)
       if (n instanceof T.InstancedMesh) unique.add(n)
     }
   })

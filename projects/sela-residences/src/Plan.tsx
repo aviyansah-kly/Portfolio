@@ -38,7 +38,7 @@ function Symbols({ r, l, d, flip }: { r: Room; l: number; d: number; flip: boole
         ))}
         <circle cx={Math.max(2.47, l * 0.41)} r=".59" />
         <rect x={l - 0.64} y="-.47" width=".57" height="2.4" />
-        {l > 5 && <circle cx={l - 0.96} cy="1.49" r=".39" />}
+        {l > 5 && <circle cx={l - 1.54} cy="1.19" r=".39" />}
       </g>
     )
   if (id === 'terrace')
@@ -46,9 +46,9 @@ function Symbols({ r, l, d, flip }: { r: Room; l: number; d: number; flip: boole
       <>
         <rect x=".33" y="1.53" width="2.67" height=".47" />
         <rect x={w - 2.75} y="1.53" width="2.67" height=".47" />
-        <circle cx={l * 0.65} cy="1" r=".37" />
-        <circle cx={l * 0.65 - 0.71} cy="1" r=".24" />
-        <circle cx={l * 0.65 + 0.71} cy="1" r=".24" />
+        <circle cx={l * 0.66} cy="1" r=".37" />
+        <circle cx={l * 0.66 - 0.72} cy="1" r=".24" />
+        <circle cx={l * 0.66 + 0.72} cy="1" r=".24" />
         <rect x={l - 0.14} width=".28" height="2" />
       </>
     )

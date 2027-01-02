@@ -112,8 +112,8 @@ export const seven = home({
   ],
   cameras: {
     'Living room': { eye: [5.85, 1.5, 3.51], aim: [2.25, 1.22, 6.7], fov: 61 },
-    Balcony: { eye: [5.86, 1.54, 8.42], aim: [1.94, 1.18, 9.48], fov: 65 },
-    Bedroom: { eye: [6.93, 1.48, 4.49], aim: [9, 1.16, 6.75], fov: 70 },
+    Balcony: { eye: [6.17, 1.575, 8.34], aim: [2.06, 1.01, 9.78], fov: 65 },
+    Bedroom: { eye: [6.73, 1.51, 4.29], aim: [9.23, 0.98, 6.51], fov: 70 },
   },
 })
 export const four = home({
@@ -140,8 +140,8 @@ export const four = home({
   ],
   cameras: {
     'Living room': { eye: [3.93, 1.49, 3.11], aim: [1.8, 1.18, 6.2], fov: 66 },
-    Balcony: { eye: [4.02, 1.52, 7.81], aim: [0.66, 1.11, 9.15], fov: 69 },
-    Bedroom: { eye: [4.91, 1.48, 3.48], aim: [7.39, 1.15, 5.68], fov: 62 },
+    Balcony: { eye: [4.235, 1.55, 7.77], aim: [1.09, 0.87, 9.23], fov: 69 },
+    Bedroom: { eye: [4.79, 1.49, 3.24], aim: [7.47, 0.974, 5.54], fov: 62 },
   },
 })
 export const ten = home({
@@ -180,26 +180,9 @@ export const ten = home({
   ],
   cameras: {
     'Living room': { eye: [5.83, 1.5, 4.78], aim: [1.68, 1.13, 8.17], fov: 56 },
-    Balcony: { eye: [5.76, 1.55, 10.39], aim: [1.5, 1.22, 11.78], fov: 65 },
+    Balcony: { eye: [6.171, 1.56, 10.34], aim: [1.55, 0.96, 11.93], fov: 65 },
     Bedroom: { eye: [7.27, 1.47, 5.78], aim: [10.66, 1.04, 8.47], fov: 58 },
   },
 })
 export const homes = [four, seven, ten]
-// Normalised north-up projection, shared by GPU, HTML targets and transparent fallback.
-export const cutExtent = (u: Home) => Math.max(u.width, u.depth + balcony) * 1.07
-export function cutFrame(u: Home) {
-  const aim: Pos = [u.width / 2, 0, (u.depth + balcony) / 2]
-  const spanX = cutExtent(u)
-  const eye: Pos = [aim[0], 36, aim[2] + 0.0001]
-  return { eye, aim, spanX, spanY: spanX }
-}
-export function region(u: Home, r: Room) {
-  const px = 100 / cutExtent(u)
-  return {
-    left: 50 + (r.x - u.width / 2) * px + '%',
-    top: 50 + (r.z - (u.depth + balcony) / 2) * px + '%',
-    width: r.w * px + '%',
-    height: r.d * px + '%',
-  }
-}
 export const area = (r: Room) => +(r.w * r.d).toFixed(1)

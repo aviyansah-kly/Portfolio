@@ -1,6 +1,5 @@
 import * as T from 'three'
-import type { Home } from './homes'
-export function lighting(night: boolean, inside: boolean, cut: boolean, quality: boolean, home?: Home) {
+export function lighting(night: boolean, inside: boolean, quality: boolean) {
   const g = new T.Group()
   const hemi = new T.HemisphereLight(
     night ? '#a6c8fb' : '#fff9ec',
@@ -19,25 +18,7 @@ export function lighting(night: boolean, inside: boolean, cut: boolean, quality:
   sun.shadow.normalBias = inside ? 0.014 : 0.053
   sun.shadow.bias = -0.00018
   g.add(hemi, sun, sun.target)
-  if (cut && home) {
-    // Soft skylight and individual pools of light in the furnished cutaway.
-    hemi.intensity = night ? 0.53 : 1.2
-    sun.intensity = night ? 0.39 : 2.46
-    sun.position.set(-26, 24, 23)
-    if (night) {
-      for (const r of home.rooms) {
-        if (r.id === 'entry' || r.id === 'hall') continue
-        const lamp = new T.PointLight(
-          r.id === 'bath' ? '#ffe1b4' : '#ffb057',
-          r.id === 'living' ? 11 : r.id === 'terrace' ? 4 : 7,
-          r.id === 'living' ? 5.5 : 4.35,
-          1.85,
-        )
-        lamp.position.set(r.x + r.w * (r.id.startsWith('bed') ? 0.81 : 0.32), 1.65, r.z + r.d * 0.52)
-        g.add(lamp)
-      }
-    }
-  } else if (night || inside) {
+  if (night || inside) {
     const points = inside
       ? [
           [2, 2.51, 5],

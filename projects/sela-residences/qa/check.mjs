@@ -202,11 +202,18 @@ async function test([width, height], fallback, reduced) {
     })
     await idle('cut')
     assert.equal(query('unit'), '07A')
-    await click('.actions .action')
-    await click('.floors button:last-child')
+    // Dispatch both actions inside the approach window. A second Playwright
+    // round trip on a busy GPU can land after the entire 860 ms transition.
+    await p.evaluate(async () => {
+      document.querySelector('.actions .action').click()
+      await Promise.resolve()
+      if (!document.querySelector('.hero.entering')) throw Error('Approach did not start')
+      document.querySelector('.floors button:last-child').click()
+    })
     await wait(940)
+    await idle('cut')
     assert.equal(query('unit'), '10A')
-    if (!reduced) assert.equal(query('view'), null)
+    assert.equal(query('view'), null)
     if (reduced)
       assert.equal(
         await p.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior),

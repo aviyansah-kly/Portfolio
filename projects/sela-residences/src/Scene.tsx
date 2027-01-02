@@ -3,13 +3,15 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerspectiveCamera } from '@react-three/drei'
 import * as T from 'three'
 import { buildExterior } from './exterior'
-import { cutFrame, south } from './homes'
+import { south } from './homes'
+import { project, type Angle } from './projection'
 import type { State } from './state'
-import { disposeModel, sky } from './world'
+import { disposeModel } from './world'
 import { lighting } from './lights'
 const Suite = lazy(() => import('./Suite'))
 type ElementRef = RefObject<HTMLDivElement | null>
 type Props = {
+  angle: Angle
   s: State
   low: boolean
   reduced: boolean
@@ -30,7 +32,7 @@ function Shell({ night }: { night: boolean }) {
 const smooth = (from: number, to: number, x: number) => T.MathUtils.smoothstep(x, from, to)
 const mix = T.MathUtils.lerp
 type Shot = 'street' | 'cut' | 'paper' | 'inside' | 'balcony'
-function Stage({ s, low, reduced, root, plate, ready, fail }: Props) {
+function Stage({ s, angle, reduced, root, plate, ready, fail }: Props) {
   const gl = useThree((g) => g.gl)
   const invalidate = useThree((g) => g.invalidate)
   const u = s.home,
@@ -44,8 +46,7 @@ function Stage({ s, low, reduced, root, plate, ready, fail }: Props) {
           ? 'cut'
           : 'paper'
         : 'street'
-  const lights = useMemo(() => lighting(s.night, true, !inside, !low, u), [inside, s.night, low, u])
-  const back = useMemo(() => (inside ? sky(s.night, true) : null), [inside, s.night])
+  const lights = useMemo(() => lighting(s.night, true, false), [s.night])
   const cam = useRef<T.PerspectiveCamera>(null)
   const tower = useRef<T.Group>(null)
   const suite = useRef<T.Group>(null)
@@ -53,9 +54,13 @@ function Stage({ s, low, reduced, root, plate, ready, fail }: Props) {
   const frame = useRef({ w: 0, x: 0, y: 0 })
   const everSelected = useRef(shot !== 'street')
   const previous = useRef({ shot, u })
+  const settled = useRef(0)
+  useLayoutEffect(() => {
+    settled.current = inside && !reduced ? performance.now() + 680 : 0
+    invalidate()
+  }, [inside, u, s.view, reduced, invalidate])
   const progress = useRef(shot === 'street' ? 0 : 1)
   const motion = useRef({ from: progress.current, to: progress.current, time: -1, ms: 0, swap: 0 })
-  useEffect(() => () => back?.dispose(), [back])
   useEffect(
     () => () =>
       lights.traverse((l) => {
@@ -66,7 +71,7 @@ function Stage({ s, low, reduced, root, plate, ready, fail }: Props) {
   useLayoutEffect(() => {
     gl.toneMappingExposure = s.night ? 1.1 : 1.02
     invalidate()
-  }, [gl, s.night, s.view, invalidate])
+  }, [gl, s.night, s.view, angle, invalidate])
   useEffect(() => {
     const canvas = gl.domElement
     const onLoss = (e: Event) => {
@@ -143,13 +148,39 @@ function Stage({ s, low, reduced, root, plate, ready, fail }: Props) {
       shell.visible = false
       home.visible = true
       const pose = u.cameras[s.view]
-      lens.position.set(...pose.eye)
-      lens.lookAt(...pose.aim)
-      lens.fov = pose.fov + Math.max(0, 1.33 - W / H) * 14
-      if (H > W) lens.setViewOffset(W, H, 0, H * 0.1, W, H)
+      const forward = new T.Vector3(...pose.aim).sub(new T.Vector3(...pose.eye)).normalize()
+      const yaw = Math.atan2(forward.x, forward.z) + angle.turn
+      const pitch = Math.asin(forward.y) + angle.tilt
+      const remain = Math.max(0, (settled.current - now) / 680)
+      const lean = 0.24 * Math.sin(angle.turn)
+      if (remain > 0) invalidate()
+      lens.position
+        .set(...pose.eye)
+        .add(new T.Vector3(forward.z * lean, 0.036 * Math.sin(angle.tilt), -forward.x * lean))
+      lens.position.addScaledVector(forward, 0.165 * remain ** 3)
+      lens.lookAt(
+        lens.position
+          .clone()
+          .add(
+            new T.Vector3(
+              Math.sin(yaw) * Math.cos(pitch),
+              Math.sin(pitch),
+              Math.cos(yaw) * Math.cos(pitch),
+            ),
+          ),
+      )
+      const portrait = T.MathUtils.clamp((1.12 - W / H) * 1.6, 0, 1)
+      lens.fov = pose.fov + portrait * (s.view === 'Bedroom' ? 18 : 24)
+      if (H > W) lens.setViewOffset(W, H, 0, H * 0.114, W, H)
       lens.updateProjectionMatrix()
     } else {
-      const { aim, spanX } = cutFrame(u)
+      const {
+        focus: aim,
+        span: spanX,
+        yaw: endYaw,
+        elevation: endElevation,
+        distance: radius,
+      } = project(u, angle)
       const { x, y, w } = frame.current
       // Shift the building back in the residence's coordinate frame. The front
       // face begins at the real balcony and releases the furnished floor plate.
@@ -161,13 +192,12 @@ function Stage({ s, low, reduced, root, plate, ready, fail }: Props) {
       const climb = smooth(0.33, 0.98, p)
       const approach = smooth(0, 0.41, p)
       const shift = m.swap * (1 - k)
-      const yaw = -0.53 + 0.86 * smooth(0.26, 0.76, p) - 0.33 * smooth(0.76, 1, p) + shift * 0.38
+      const yaw = -0.53 + 0.86 * smooth(0.26, 0.76, p) + (endYaw - 0.33) * smooth(0.68, 1, p) + shift * 0.38
       const startAngle = Math.atan2(9 - u.level - 1.5, 61)
-      const elevation =
-        mix(mix(startAngle, 0.09, approach), Math.PI / 2 - 0.00001, climb) - Math.abs(shift) * 0.3
+      const elevation = mix(mix(startAngle, 0.09, approach), endElevation, climb) - Math.abs(shift) * 0.3
       const focus = new T.Vector3(
         aim[0],
-        1.5 * (1 - climb),
+        mix(1.5, aim[1], climb),
         mix(u.depth + 2, aim[2], smooth(0.29, 0.72, p)),
       )
       const fit = (spanX * H) / w
@@ -175,7 +205,7 @@ function Stage({ s, low, reduced, root, plate, ready, fail }: Props) {
       const span =
         Math.exp(mix(mix(Math.log(54), Math.log(mid), approach), Math.log(fit), smooth(0.43, 1, p))) *
         (1 + Math.abs(shift) * 0.52)
-      lens.fov = mix(45, 17, climb)
+      lens.fov = mix(45, T.MathUtils.radToDeg(2 * Math.atan((fit * 0.5) / radius)), climb)
       const distance = (span * 0.5) / Math.tan(T.MathUtils.degToRad(lens.fov / 2))
       lens.position.setFromSphericalCoords(distance, Math.PI / 2 - elevation, yaw).add(focus)
       lens.lookAt(focus)
@@ -203,7 +233,6 @@ function Stage({ s, low, reduced, root, plate, ready, fail }: Props) {
   })
   return (
     <>
-      {back && <primitive object={back} attach="background" />}
       <primitive object={lights} />
       <PerspectiveCamera makeDefault ref={cam} near={0.045} far={380} />
       <group ref={tower}>{!inside && <Shell night={s.night} />}</group>
@@ -218,7 +247,7 @@ function Scene(p: Props) {
       shadows={p.low ? false : 'soft'}
       dpr={p.low ? [0.8, 1] : [1, 1.6]}
       gl={{
-        antialias: !p.low,
+        antialias: true,
         alpha: true,
         powerPreference: p.low ? 'low-power' : 'high-performance',
         toneMapping: T.ACESFilmicToneMapping,

@@ -1,3 +1,4 @@
+import { Glass } from './Glass'
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -373,6 +374,17 @@ function App() {
   }, [design])
   const street = s.mode === 'building' || s.mode === 'floor'
   const plot = s.mode === 'plan' && !s.cut
+  useLayoutEffect(() => {
+    const scene = explorer.current!
+    const info = scene.querySelector<HTMLElement>('.panel')
+    if (!info) return
+    const size = new ResizeObserver(() =>
+      scene.style.setProperty('--info-space', scene.offsetHeight - info.offsetTop + 'px'),
+    )
+    size.observe(info)
+    size.observe(scene)
+    return () => size.disconnect()
+  }, [street, plot, s.mode])
   useEffect(() => {
     const q = matchMedia('(prefers-reduced-motion:reduce)')
     const changed = () => setReduced(q.matches)
@@ -414,6 +426,7 @@ function App() {
           ref={explorer}
           tabIndex={-1}
         >
+          <Glass stage={street ? 'street' : plot ? 'paper' : s.mode} />
           <Header design={() => setDesign(true)} s={s} send={send} open={open} />
           <Viewer
             s={s}

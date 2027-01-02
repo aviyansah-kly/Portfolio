@@ -1,63 +1,55 @@
 import * as T from 'three'
-import { cutFrame, homes } from '../src/homes'
+import { homes } from '../src/homes'
+import { project } from '../src/projection'
 import { buildInterior } from '../src/interior'
+import { shadeLayout, paths } from '../src/materials'
 import { lighting } from '../src/lights'
-import { disposeModel } from '../src/world'
-const gl = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
-gl.setSize(1152, 1152)
-gl.shadowMap.enabled = true
-gl.shadowMap.type = T.PCFSoftShadowMap
-gl.toneMapping = T.ACESFilmicToneMapping
-Object.assign(window, {
-  renderCut: (code: string, night: boolean) => {
-    gl.setSize(1152, 1152)
-    const home = homes.find((h) => h.code === code)!
-    const { eye, aim, spanX, spanY } = cutFrame(home)
-    const r = Math.max(spanX, spanY) * 0.5
-    const camera = new T.OrthographicCamera(-r, r, r, -r, 0.1, 80)
-    camera.position.set(...eye)
-    camera.lookAt(...aim)
-    const scene = new T.Scene()
-    const suite = buildInterior(home, night, true)
-    const lights = lighting(night, true, true, true, home)
-    scene.background = null
-    scene.add(suite, lights)
-    gl.toneMappingExposure = night ? 1.1 : 1.02
-    gl.render(scene, camera)
-    const data = gl.domElement.toDataURL('image/webp', 0.78)
-    disposeModel(suite)
-    lights.traverse((l) => {
-      if (l instanceof T.DirectionalLight) l.shadow.dispose()
-    })
-    return data.split(',')[1]
-  },
-})
+import { disposeModel, sky } from '../src/world'
 import { buildExterior, street } from '../src/exterior'
-import { sky } from '../src/world'
 import { views } from '../src/state'
-Object.assign(window, {
-  renderView: (code: string, night: boolean, i: number) => {
-    const home = homes.find((h) => h.code === code)
-    const scene = new T.Scene(),
-      pose = home ? home.cameras[views[i]] : street
-    const width = home ? 1040 : 1250,
-      height = home ? 820 : 1000
-    const camera = new T.PerspectiveCamera(pose.fov, width / height, 0.055, 350)
+const gl = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
+gl.toneMapping = T.ACESFilmicToneMapping
+gl.shadowMap.type = T.PCFSoftShadowMap
+const loader = new T.TextureLoader()
+async function renderView(code: string, night: boolean, i: number) {
+  const home = homes.find((h) => h.code === code)
+  const scene = new T.Scene()
+  const cut = i === -1
+  const width = cut ? 1152 : home ? 1460 : 1250,
+    height = cut ? 1152 : home ? 1080 : 1000
+  gl.setSize(width, height)
+  gl.shadowMap.enabled = !home
+  gl.toneMappingExposure = night ? 1.1 : 1.02
+  const camera = new T.PerspectiveCamera(60, width / height, 0.045, 380)
+  if (home && cut) {
+    const { eye, focus, distance, span } = project(home)
+    camera.fov = T.MathUtils.radToDeg(2 * Math.atan((span * 0.5) / distance))
+    camera.position.set(...eye)
+    camera.lookAt(...focus)
+  } else {
+    const pose = home ? home.cameras[views[i]] : street
     camera.position.set(...pose.eye)
     camera.lookAt(...pose.aim)
-    gl.setSize(width, height)
-    gl.toneMappingExposure = night ? 1.1 : 1.02
-    scene.background = sky(night, !!home)
-    const model = home ? buildInterior(home, night, false) : buildExterior(night)
-    const lights = lighting(night, !!home, false, true)
-    scene.add(model, lights)
-    gl.render(scene, camera)
-    const data = gl.domElement.toDataURL('image/webp', 0.76)
-    disposeModel(model)
-    scene.background.dispose()
-    lights.traverse((l) => {
-      if (l instanceof T.DirectionalLight) l.shadow.dispose()
-    })
-    return data.split(',')[1]
-  },
-})
+    camera.fov = pose.fov
+  }
+  camera.updateProjectionMatrix()
+  const textures = home
+    ? await Promise.all(paths(home, cut, night).map((url) => loader.loadAsync(url)))
+    : []
+  const model = home
+    ? shadeLayout(buildInterior(home, cut), home, cut, night, textures)
+    : buildExterior(night)
+  scene.add(model)
+  if (!home) scene.add(lighting(night, false, true))
+  if (!home) scene.background = sky(night, false)
+  gl.render(scene, camera)
+  const data = gl.domElement.toDataURL('image/webp', 0.835)
+  disposeModel(model)
+  textures.forEach((t) => t.dispose())
+  if (scene.background instanceof T.Texture) scene.background.dispose()
+  scene.traverse((l) => {
+    if (l instanceof T.DirectionalLight) l.shadow.dispose()
+  })
+  return data.split(',')[1]
+}
+Object.assign(window, { renderView })
