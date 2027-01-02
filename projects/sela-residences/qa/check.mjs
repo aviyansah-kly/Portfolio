@@ -188,7 +188,9 @@ async function test([width, height], fallback, reduced) {
     }
     await click('.inquire')
     assert.equal(await el('dialog select').inputValue(), '10A')
-    assert.match(await el('dialog p').innerText(), /Nothing is sent/)
+    assert.match(await el('dialog .delivery').innerText(), /your email app/)
+    assert.equal(await el('dialog form').evaluate((form) => form.checkValidity()), false)
+    assert.match(await el('dialog button[type=submit]').innerText(), /Contact Avi Yansah/)
     await p.keyboard.press('Escape')
     await p.goto(url + '?unit=07A')
     await idle('cut')

@@ -32,10 +32,16 @@ type Shape =
   | 'rod'
   | 'drape'
   | 'cloth'
+  | 'wool'
   | 'ring'
   | 'seat'
   | 'flute'
-  | 'curve'
+  | 'snug'
+  | 'upholstery'
+  | 'throw'
+  | 'handle'
+  | 'rim'
+  | 'cup'
 type Part = { shape: Shape; kind: Finish; rgb: T.Color; p: Pos; d: Pos; rot: Pos }
 type Tile = { start: number; count: number; w: number; h: number; x: number; y: number }
 export type Emitter = [number, number, number, number, number]
@@ -60,9 +66,62 @@ function surface(shape: Shape) {
     case 'shade':
       g = new T.CylinderGeometry(0.32, 0.5, 1, 40, 1, true)
       break
-    case 'seat':
-      g = new T.CylinderGeometry(0.5, 0.5, 1, 27, 1, true, -1.38, 2.76)
+    // Bend the full chair shell, including its ends, around the cushion.
+    case 'snug':
+    case 'seat': {
+      const lounge = shape === 'snug'
+      g = new T.BoxGeometry(1, 1, 1, 28, 6, 3)
+      const a = g.getAttribute('position')
+      for (let i = 0; i < a.count; i++) {
+        const x = a.getX(i),
+          y = a.getY(i),
+          z = a.getZ(i)
+        const r = 0.5 + (lounge ? 0.16 : 0.043) * z + 0.032 * y - 0.037 * Math.pow(2 * y, 6)
+        const theta = x * (lounge ? 3.7 : 2.65) * (1 - 0.06 * Math.pow(2 * y, 4))
+        const dip = (lounge ? 0.62 : 0.16) * Math.pow(2 * x, 2) * (y + 0.5)
+        a.setXYZ(i, Math.sin(theta) * r, y - dip, Math.cos(theta) * r)
+      }
+      g.computeVertexNormals()
       break
+    }
+    case 'handle':
+      g = new T.TorusGeometry(0.37, 0.085, 8, 20)
+      break
+    case 'cup':
+    case 'rim': {
+      const profile =
+        shape === 'cup'
+          ? [
+              [0, -0.5],
+              [0.31, -0.5],
+              [0.394, -0.417],
+              [0.45, -0.21],
+              [0.499, 0.46],
+              [0.49, 0.5],
+              [0.452, 0.5],
+              [0.448, 0.455],
+              [0.389, -0.28],
+              [0, -0.28],
+            ]
+          : [
+              [0, -0.5],
+              [0.385, -0.5],
+              [0.444, -0.478],
+              [0.48, -0.382],
+              [0.496, -0.23],
+              [0.5, 0.1],
+              [0.488, 0.284],
+              [0.465, 0.41],
+              [0.406, 0.478],
+              [0.21, 0.5],
+              [0, 0.5],
+            ]
+      g = new T.LatheGeometry(
+        profile.map(([x, y]) => new T.Vector2(x, y)),
+        36,
+      )
+      break
+    }
     case 'ball':
       g = new T.SphereGeometry(0.5, 20, 12)
       break
@@ -89,16 +148,45 @@ function surface(shape: Shape) {
     case 'flute':
       g = new T.CylinderGeometry(0.5, 0.43, 1, 40, 1, true)
       break
+    // Bias seams inward and gather the upholstery around them. These changes
+    // affect the actual outline and the indirect light, even in the plan view.
+    case 'upholstery':
     case 'pillow': {
-      g = new T.SphereGeometry(0.5, 32, 20)
+      const pillow = shape === 'pillow'
+      g = new T.SphereGeometry(0.5, pillow ? 36 : 28, pillow ? 24 : 16)
       const a = g.getAttribute('position')
-      const squash = (n: number) => 0.5 * Math.sign(n) * Math.pow(Math.abs(n * 2), 0.52)
+      const squash = (n: number, power: number) => 0.5 * Math.sign(n) * Math.pow(Math.abs(n * 2), power)
       for (let i = 0; i < a.count; i++) {
-        const x = squash(a.getX(i)),
-          y = squash(a.getY(i)),
-          z = squash(a.getZ(i))
-        const fold = 0.055 * Math.cos(y * 18 + z * 21) + 0.066 * Math.sin(z * 38 - y * 16)
-        a.setXYZ(i, x * (1 + fold - 0.6 * Math.exp(-16 * Math.abs(x))), y + 0.015 * Math.sin(z * 9), z)
+        const x = squash(a.getX(i), pillow ? 0.73 : 0.38),
+          y = squash(a.getY(i), pillow ? 0.48 : 0.54),
+          z = squash(a.getZ(i), pillow ? 0.49 : 0.38)
+        if (pillow) {
+          const crease = Math.pow(Math.abs(y * 2), 6) + Math.pow(Math.abs(2 * z), 6)
+          const gather =
+            (0.041 * Math.sin(42 * z + 11 * x) +
+              0.028 * Math.sin(37 * y - 14 * x) +
+              0.026 * Math.sin(52 * z + 6 * y)) *
+            crease
+          const flute = 0.2 * Math.exp(-190 * x * x)
+          const billow = 0.035 * Math.sin(8 * z + 1.75 * y) + 0.038 * Math.cos(5 * y - 4 * z)
+          const edge = Math.exp(-190 * x * x)
+          a.setXYZ(
+            i,
+            x * (1.01 + gather + billow - flute) + 0.037 * Math.sin(4 * z + 2 * y),
+            y * (1 + 0.15 * z * z + 0.07 * edge) +
+              0.016 * Math.sin(9 * z + 2 * x) -
+              0.06 * Math.exp(-90 * (z + 0.08) ** 2) * Math.max(y, 0),
+            z * (1 + 0.064 * edge + 0.23 * y * y) + 0.011 * Math.cos(11 * y + 3 * x),
+          )
+        } else {
+          const stitch = 0.017 * Math.exp(-320 * (Math.abs(y) - 0.266) ** 2)
+          a.setXYZ(
+            i,
+            x * (1 - stitch),
+            y * (1 - 0.036 * Math.cos(6 * x) * Math.cos(7 * z) + 0.017 * Math.sin(18 * x + 6 * z)),
+            z * (1 - stitch),
+          )
+        }
       }
       g.computeVertexNormals()
       break
@@ -106,12 +194,12 @@ function surface(shape: Shape) {
     default: {
       const leaf = shape === 'blade',
         drape = shape === 'drape',
-        cloth = shape === 'cloth'
+        cloth = shape === 'cloth' || shape === 'wool'
       g = new T.PlaneGeometry(
         1,
         1,
-        leaf ? 2 : drape ? 72 : cloth ? 27 : 10,
-        leaf ? 5 : drape ? 8 : cloth ? 32 : 1,
+        leaf ? 4 : drape ? 72 : cloth ? 33 : 38,
+        leaf ? 6 : drape ? 9 : cloth ? 44 : 34,
       )
       const a = g.getAttribute('position')
       for (let i = 0; i < a.count; i++) {
@@ -121,28 +209,66 @@ function surface(shape: Shape) {
         if (leaf)
           a.setXYZ(
             i,
-            x * (0.011 + Math.pow(Math.sin(v * Math.PI), 0.75)),
-            y - 0.4 * v * v * v,
-            0.58 * v * v + Math.abs(x) * 0.19 * v,
+            x * (0.005 + Math.pow(Math.max(0, Math.sin(Math.pow(v, 0.85) * Math.PI)), 0.78)) +
+              0.056 * v * v,
+            y - 0.48 * v * v * v + x * v * 0.082,
+            0.61 * v * v + Math.abs(x) * 0.15 * Math.sin(v * Math.PI) + 0.036 * x * Math.cos(16 * v),
           )
         if (drape)
           a.setXYZ(
             i,
             x * (1 - 0.26 * v),
             y + 0.004 * Math.cos(45 * x),
-            (0.42 * Math.sin(42 * x + 0.65 * v) + 0.08 * Math.sin(83 * x + v)) * (1.1 - 0.31 * v),
+            (0.42 * Math.sin(42 * x + 0.65 * v + 0.47 * Math.cos(17 * x + 3 * v)) +
+              0.08 * Math.sin(83 * x + v)) *
+              (1.1 - 0.31 * v),
           )
-        if (cloth)
+        if (cloth) {
+          const wool = shape === 'wool'
+          const across = Math.abs(y)
+          const roll = Math.max(0, across - 0.35)
+          const curl = Math.min(1, roll / 0.087)
+          const edge = 0.35 + 0.068 * Math.sin(curl * Math.PI * 0.5)
+          const seam = 0.03 * Math.exp(-3100 * (Math.abs(x) - 0.468) ** 2)
+          const ridges =
+            0.045 * Math.sin(x * 26 + 3 * y) +
+            0.041 * Math.sin(y * 21 + Math.cos(x * 17)) +
+            0.042 * Math.sin(x * 17 - y * 8) +
+            0.019 * Math.sin(41 * x + 13 * y) +
+            0.013 * Math.sin(54 * y - 9 * x)
+          const hem = Math.pow(Math.max(0, Math.abs(x) - 0.418) / 0.082, 2)
+          const folds = wool
+            ? 0.054 * Math.sin(x * 18 + 1.83 * y) + 0.29 * ridges + 0.019 * Math.cos(49 * x + 3 * y)
+            : ridges * 0.49
           a.setXYZ(
             i,
-            x,
-            0.024 * Math.sin(x * 35 + 3 * y) +
-              0.034 * Math.sin(y * 29 + Math.cos(x * 17)) +
-              0.035 * Math.sin(x * 21 - y * 17) -
-              Math.max(0, Math.abs(y) - 0.392) * 6.8,
-            Math.max(-0.418, Math.min(0.418, -y)) + 0.005 * Math.sin(x * 21 + y),
+            x + 0.011 * Math.sin(y * 17 + x * 5) + 0.013 * Math.cos(9 * y + 6 * x),
+            folds +
+              seam -
+              (roll * roll * 32 + roll * 1.34) -
+              0.017 * Math.cos(11 * x + 3 * y) -
+              hem * (wool ? 0.071 : 0.105),
+            -Math.sign(y) * (across < 0.35 ? across : edge + 0.012 * Math.sin(x * 17 + 2 * y) * curl),
           )
-        if (shape === 'curve') a.setXYZ(i, Math.sin(2.8 * x) * 0.5, y, (Math.cos(2.8 * x) - 0.35) * 0.5)
+        }
+        if (shape === 'throw') {
+          // A knitted throw turns over the front edge of the sofa.
+          const t = Math.max(0, v - 0.44)
+          const f =
+            0.019 * Math.sin(23 * x + 4 * v) +
+            0.012 * Math.cos(48 * x - 2 * v) +
+            0.009 * Math.sin(17 * x - 6 * v)
+          const angle = Math.min(1, t / 0.16) * Math.PI * 0.5
+          a.setXYZ(
+            i,
+            Math.min(0.44, v) + 0.14 * Math.sin(angle) + f * Math.sin(angle) + 0.021 * Math.sin(5 * x),
+            f * Math.cos(angle) -
+              0.1 * (1 - Math.cos(angle)) -
+              Math.max(0, t - 0.16) * 0.76 +
+              0.024 * Math.sin(9 * x + 3 * v),
+            x + 0.064 * Math.cos(4 * v + x) + 0.012 * Math.sin(12 * v + 9 * x),
+          )
+        }
       }
       g.computeVertexNormals()
       break
@@ -233,16 +359,40 @@ export class Studio {
         const { start, count } = groups[face]
         let w = x,
           h = y
-        if (shape === 'cube' || shape === 'round') {
-          if (face < 2) w = z
+        if (shape === 'cube' || shape === 'round' || shape === 'seat' || shape === 'snug') {
+          if (shape === 'snug' || shape === 'seat') {
+            w = face < 2 ? 0.1 : x * 1.65
+            if (face === 2 || face === 3) h = 0.1
+          } else if (face < 2) w = z
           else if (face < 4) h = z
         } else if (
-          ['pot', 'rod', 'shade', 'flute', 'ball', 'seat', 'vessel', 'ring', 'pillow'].includes(shape)
+          [
+            'pot',
+            'rod',
+            'shade',
+            'flute',
+            'ball',
+            'cup',
+            'rim',
+            'handle',
+            'vessel',
+            'ring',
+            'pillow',
+            'upholstery',
+          ].includes(shape)
         ) {
           if (!face) {
             w = 2.8 * Math.max(x, z)
             h = y * 1.25
           } else h = z
+        }
+        if (shape === 'cloth' || shape === 'wool') {
+          w = x
+          h = z
+        }
+        if (shape === 'throw') {
+          w = z
+          h = x + y * 0.44
         }
         const density =
           shape === 'rod' || shape === 'blade' ? 12 : kind === 'linen' || kind === 'silk' ? 50 : 42
@@ -265,8 +415,8 @@ export class Studio {
             v = uv.getY(i)
           data[j + 6] = u
           data[j + 7] = v
-          data[j + 8] = u * w + jitter * 6
-          data[j + 9] = v * h + jitter * 4
+          data[j + 8] = shape === 'blade' ? u : u * w + jitter * 6
+          data[j + 9] = shape === 'blade' ? v : v * h + jitter * 4
           rgb.toArray(data, j + 10)
           data[j + 13] = value
         }

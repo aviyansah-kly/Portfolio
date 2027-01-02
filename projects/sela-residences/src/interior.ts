@@ -94,10 +94,10 @@ export function buildInterior(u: Home, cut: boolean) {
       for (const j of [-1, 1])
         w.rod(v(i * 0.193, 0.015, j * 0.19), v(i * 0.144, 0.411, j * 0.155), 0.041, walnut)
     c(x, 0.394, z, 0.48 * scale, 0.056, walnut, 'oak')
-    c(x, 0.452, z, 0.506 * scale, 0.087, '#c3a581', 'linen')
+    a('rim', 'linen', '#9b945d', [x, 0.448, z], [0.49 * scale, 0.085, 0.49 * scale])
     for (const i of [-1, 1]) w.rod(v(i * 0.205, 0.392, 0.101), v(i * 0.214, 0.837, 0.145), 0.034, walnut)
     a('seat', 'oak', walnut, v(0, 0.766, 0.006), [0.54 * scale, 0.186, 0.52 * scale], [0, turn, 0])
-    a('seat', 'linen', '#bca17b', v(0, 0.765, 0), [0.519 * scale, 0.162, 0.49 * scale], [0, turn, 0])
+    a('seat', 'linen', '#a49171', v(0, 0.762, -0.012), [0.504 * scale, 0.142, 0.466 * scale], [0, turn, 0])
   }
   b(W / 2, -0.14, (D + 2) / 2, W, 0.25, D + 2, '#c7aa83', 'stone')
   // Stagger the boards. The seams are in the material, so the light map is continuous.
@@ -181,6 +181,28 @@ export function buildInterior(u: Home, cut: boolean) {
     b(x, 0.29, D + 1.84, 2.67, 0.58, 0.59, '#c7b698', 'stone')
     for (let j = 0; j < 13; j++) w.shrub(x - 1.15 + j * 0.19, 0.56, D + 1.84, 0.38 + r() * 0.52, 18)
   }
+  // Intermittent, trailing foliage in front of the stone trough.
+  for (let i = 0; i < 8; i++) {
+    const x = 0.48 + i * 0.296 + 0.068 * Math.sin(32 * i)
+    for (let j = 0; j < 3 + ((i * 3) % 6); j++) {
+      const t = j * 0.94 + i * 7.28
+      const y = 0.618 - j * 0.058
+      w.rod(
+        [x + 0.03 * Math.cos(t), y, D + 1.515],
+        [x + 0.03 * Math.cos(t + 0.73), y - 0.058, D + 1.512],
+        0.004,
+        '#52602c',
+      )
+      a(
+        'blade',
+        'leaf',
+        j % 2 ? '#68803b' : '#abb350',
+        [x + 0.03 * Math.cos(t), y - 0.042, D + 1.494],
+        [0.077, 0.147, 0.12],
+        [Math.PI + 0.39, t, 1.08 * Math.sin(t)],
+      )
+    }
+  }
   vase(0.49, 0, D + 0.53, 1.87)
   // A compact bistro set at the living-room end
   const tx = L * 0.66
@@ -191,9 +213,18 @@ export function buildInterior(u: Home, cut: boolean) {
   vase(tx + 0.1, 0.711, D + 1.1, 0.32)
   for (const dir of [-1, 1]) {
     seat(tx + dir * 0.72, D + 0.96, dir * 1.66, 1.08)
-    c(tx + dir * 0.19, 0.719, D + 0.88, 0.141, 0.014, '#dcc3a2', 'ceramic')
-    c(tx + dir * 0.19, 0.765, D + 0.88, 0.078, 0.08, milk, 'ceramic')
-    c(tx + dir * 0.19, 0.806, D + 0.88, 0.069, 0.004, '#4e311f')
+    const px = tx + dir * 0.19
+    a('rim', 'ceramic', '#dfd4c3', [px, 0.719, D + 0.88], [0.156, 0.014, 0.156])
+    a('cup', 'ceramic', milk, [px, 0.768, D + 0.88], [0.094, 0.088, 0.094])
+    a(
+      'handle',
+      'ceramic',
+      milk,
+      [px + dir * 0.021, 0.769, D + 0.837],
+      [0.058, 0.063, 0.048],
+      [0, dir * 1.11, 0],
+    )
+    c(px, 0.801, D + 0.88, 0.082, 0.004, '#492917')
   }
   for (const room of u.rooms) {
     const { x, z, w: rw, d, id } = room
@@ -223,23 +254,37 @@ export function buildInterior(u: Home, cut: boolean) {
     b(rx, 0.047, center + 1.62 * i, rugWidth - 0.04, 0.004, 0.023, '#775f46', 'linen')
     b(rx, 0.047, center + 1.55 * i, rugWidth - 0.04, 0.004, 0.055, '#e1cdb2', 'linen')
   }
-  b(1.122, 0.154, center, 0.976, 0.184, 2.95, walnut, 'oak')
-  a('round', 'linen', '#e2d4bf', [1.158, 0.284, center], [1.147, 0.243, 3.046])
-  a('round', 'linen', '#d0be9d', [0.658, 0.612, center], [0.29, 0.776, 3.06])
+  a('round', 'oak', walnut, [1.089, 0.111, center], [0.908, 0.125, 2.69])
+  a('round', 'linen', '#d7c5af', [1.138, 0.245, center], [1.143, 0.228, 3.114])
+  a('round', 'linen', '#d9c5a5', [0.658, 0.562, center], [0.303, 0.775, 3.066])
   for (const f of [-1, 1])
-    a('round', 'linen', '#e1d2bb', [1.14, 0.494, center + f * 1.404], [1.157, 0.54, 0.247])
+    a(
+      'upholstery',
+      'linen',
+      '#e6d9c6',
+      [1.122, 0.511, center + f * 1.406],
+      [1.229, 0.652, 0.34],
+      [0, 0, -0.112],
+    )
   for (let i = -1; i <= 1; i++) {
     const z = center + i * 0.853
-    a('round', 'linen', '#f3e9d8', [1.25, 0.438, z], [1.001, 0.201, 0.849])
-    a('pillow', 'linen', '#efe3cd', [0.933, 0.755, z], [0.418, 0.718, 0.966], [0, 0, 0.228])
+    a('upholstery', 'linen', '#efe2ce', [1.245, 0.431, z], [1.009, 0.235, 0.896])
+    a(
+      'pillow',
+      'linen',
+      '#efe3cd',
+      [0.923, 0.744, z],
+      [0.442, 0.718, 0.897],
+      [i * 0.073, -i * 0.041, 0.25 + i * 0.045],
+    )
     if (i) {
       a(
         'pillow',
         'linen',
-        i === 1 ? '#79764b' : '#9f5336',
-        [1.247, 0.751, z + i * 0.086],
+        i === 1 ? '#938268' : '#a45934',
+        [1.22, 0.74, z + i * 0.089],
         [0.305, 0.556, 0.583],
-        [0.27, i * 0.28, 0.29],
+        [0.18 * i, i * 0.29, 0.385],
       )
       a(
         'pillow',
@@ -251,6 +296,7 @@ export function buildInterior(u: Home, cut: boolean) {
       )
     }
   }
+  a('throw', 'rug', '#928163', [1.183, 0.564, center + 0.692], [1, 0.97, 0.56])
   lamp(0.82, 0, center - 1.91, 1.47)
   vase(0.74, 0, D - 0.61, 1.76)
   c(rx, 0.213, center, 0.685, 0.348, walnut, 'oak')
@@ -258,27 +304,46 @@ export function buildInterior(u: Home, cut: boolean) {
     const f = (2 * Math.PI * i) / 42
     b(rx + 0.345 * Math.sin(f), 0.228, center + 0.345 * Math.cos(f), 0.033, 0.313, 0.026, oak, 'oak', f)
   }
-  c(rx, 0.401, center, 1.149, 0.051, walnut, 'oak')
-  c(rx, 0.45, center, 1.161, 0.053, '#d3b895', 'stone')
-  for (let i = 0; i < 3; i++)
+  c(rx, 0.392, center, 1.073, 0.031, walnut, 'oak')
+  c(rx, 0.441, center, 1.16, 0.074, '#d4be9f', 'stone')
+  c(rx, 0.404, center, 1.132, 0.012, brass, 'metal')
+  for (let i = 0; i < 3; i++) {
+    const y = 0.498 + i * 0.04,
+      turn = 0.19 * i - 0.12
+    const cover = [walnut, milk, olive][i]
+    for (const f of [-1, 1])
+      b(
+        rx - 0.14,
+        y + f * 0.017,
+        center - 0.11,
+        0.332 - i * 0.018,
+        0.006,
+        0.235 - i * 0.014,
+        cover,
+        'linen',
+        turn,
+      )
+    b(rx - 0.14, y, center - 0.11, 0.317 - i * 0.018, 0.029, 0.225 - i * 0.014, '#ebdfc2', 'plain', turn)
     b(
-      rx - 0.14,
-      0.49 + 0.042 * i,
-      center - 0.11,
-      0.32,
-      0.038,
-      0.23,
-      i === 1 ? milk : olive,
+      rx - 0.14 - Math.sin(turn) * (0.112 - i * 0.007),
+      y,
+      center - 0.11 - Math.cos(turn) * (0.112 - i * 0.007),
+      0.33 - i * 0.018,
+      0.037,
+      0.009,
+      cover,
       'linen',
-      0.21 * i,
+      turn,
     )
+  }
   vase(rx + 0.21, 0.477, center + 0.06, 0.49)
   if (L > 5) {
     const ax = L - 1.54,
       az = D - 1.06
-    c(ax, 0.16, az, 0.57, 0.299, walnut, 'oak')
-    c(ax, 0.386, az, 0.805, 0.217, olive, 'linen')
-    a('seat', 'linen', olive, [ax, 0.599, az], [0.89, 0.48, 0.89], [0, 0.79, 0])
+    c(ax, 0.111, az, 0.54, 0.215, walnut, 'oak')
+    a('rim', 'linen', olive, [ax, 0.306, az], [0.854, 0.312, 0.854])
+    a('snug', 'linen', olive, [ax, 0.574, az], [0.886, 0.619, 0.886], [0, 0.79, 0])
+    a('rim', 'linen', '#848054', [ax - 0.025, 0.452, az - 0.025], [0.759, 0.166, 0.759])
     a(
       'pillow',
       'linen',
@@ -340,8 +405,8 @@ export function buildInterior(u: Home, cut: boolean) {
         bw = id === 'bed1' ? 1.76 : 1.37
       const cx = x + rw - 1.24
       b(cx - 0.217, 0.025, cz, 2.78, 0.039, bw + 1.13, '#a48e71', 'rug')
-      b(cx, 0.198, cz, 2.151, 0.286, bw + 0.105, walnut, 'oak')
-      a('round', 'linen', '#b69473', [cx, 0.335, cz], [2.19, 0.305, bw + 0.094])
+      b(cx, 0.139, cz, 1.886, 0.172, bw - 0.128, walnut, 'oak')
+      a('round', 'linen', '#b69473', [cx, 0.321, cz], [2.158, 0.307, bw + 0.098])
       if (!cut) {
         b(x + rw - 0.11, 1.505, cz, 0.082, 2.99, Math.min(d - 0.62, bw + 1.52), walnut, 'oak')
         for (const f of [-1, 1]) {
@@ -358,15 +423,23 @@ export function buildInterior(u: Home, cut: boolean) {
           [0.183, 1.285, (bw + 0.28) / 7 - 0.006],
         )
       a('round', 'linen', '#fff8ee', [cx, 0.525, cz], [2.054, 0.296, bw])
-      a('round', 'linen', '#faf2e4', [cx - 0.299, 0.665, cz], [1.563, 0.172, bw + 0.073])
-      a('cloth', 'linen', '#eae2d9', [cx - 0.281, 0.773, cz], [1.556, 0.203, (bw + 0.086) / 0.836])
+      a('upholstery', 'linen', '#f6ecdd', [cx - 0.312, 0.622, cz], [1.608, 0.235, bw + 0.12])
+      a('cloth', 'linen', '#faf2e6', [cx - 0.297, 0.755, cz], [1.535, 0.324, (bw + 0.142) / 0.836])
       a(
         'cloth',
+        'linen',
+        '#eee5d7',
+        [cx + 0.069, 0.788, cz],
+        [0.333, 0.254, (bw + 0.16) / 0.836],
+        [0, 0.009, 0],
+      )
+      a(
+        'wool',
         'rug',
         '#686649',
-        [cx - 0.694, 0.845, cz],
-        [0.602, 0.404, (bw + 0.18) / 0.836],
-        [0, -0.028, 0],
+        [cx - 0.67, 0.816, cz],
+        [0.613, 0.499, (bw + 0.235) / 0.836],
+        [0, -0.017, 0],
       )
       for (const f of [-1, 1]) {
         a(
@@ -374,7 +447,7 @@ export function buildInterior(u: Home, cut: boolean) {
           'linen',
           '#f9f0dd',
           [cx + 0.608, 0.889, cz + f * bw * 0.233],
-          [0.324, 0.561, bw * 0.52],
+          [0.327, 0.565, bw * 0.519],
           [f * 0.035, 0, -0.317],
         )
         a(
@@ -382,14 +455,14 @@ export function buildInterior(u: Home, cut: boolean) {
           'linen',
           '#c3ac91',
           [cx + 0.365, 0.877, cz + f * bw * 0.212],
-          [0.283, 0.44, bw * 0.479],
+          [0.285, 0.467, bw * 0.463],
           [f * 0.038, 0, -0.39],
         )
         c(x + rw - 0.543, 0.294, cz + f * (bw / 2 + 0.425), 0.485, 0.57, walnut, 'oak')
         c(x + rw - 0.543, 0.579, cz + f * (bw / 2 + 0.425), 0.525, 0.041, '#d4b48e', 'stone')
         lamp(x + rw - 0.543, 0.605, cz + f * (bw / 2 + 0.425), 0.399)
       }
-      a('pillow', 'linen', '#915536', [cx + 0.212, 0.837, cz], [0.196, 0.278, bw * 0.496], [0, 0, -0.218])
+      a('pillow', 'linen', '#915536', [cx + 0.212, 0.837, cz], [0.204, 0.29, bw * 0.51], [0, 0, -0.218])
       if (!cut) {
         b(x + rw - 0.194, 1.975, cz, 0.065, 0.845, 1.279, brass, 'metal')
         b(x + rw - 0.235, 1.975, cz, 0.028, 0.801, 1.237, '#e9decb', 'art')

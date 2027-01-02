@@ -44,30 +44,30 @@ function probe() {
     return null
   }
 }
-// Balcony polygons in the street render. Both light studies use the same framing.
-const facade: Record<string, number[][]> = {
-  '04B': [
-    [669, 279],
-    [747, 284],
-    [747, 319],
-    [669, 315],
-  ],
-  '07A': [
-    [518, 154],
-    [630, 171],
-    [630, 204],
-    [518, 193],
-    [497, 207],
-    [497, 173],
-  ],
-  '10A': [
-    [529, 37],
-    [657, 72],
-    [657, 106],
-    [529, 76],
-    [505, 94],
-    [505, 56],
-  ],
+// Polygons follow the edges of the slab returns, in native street-image pixels.
+// Keep separate silhouettes for the two lighting plates. The focus point stays
+// fixed when the time of day changes, including during the camera approach.
+type Balcony = { pin: [number, number]; day: string[]; night: string[] }
+const facade: Record<string, Balcony> = {
+  '04B': {
+    pin: [1218, 537],
+    day: ['1187,505 1248,511 1248,566 1187,561', '1264,516 1336,521 1336,573 1264,568'],
+    night: ['1184,505 1246,510 1246,565 1184,560', '1261,515 1334,520 1334,572 1261,567'],
+  },
+  '07A': {
+    pin: [988, 314],
+    day: ['894,305 937,273 1067,295 1067,355 937,334 894,358'],
+    night: ['891,305 935,273 1065,295 1065,355 935,334 891,358'],
+  },
+  '10A': {
+    pin: [987, 112],
+    day: ['893,106 929,65 1067,103 1067,160 938,127 893,163'],
+    night: ['890,106 927,65 1064,103 1064,160 935,127 890,163'],
+  },
+}
+function focusPoint(code: string) {
+  const [x, y] = facade[code].pin
+  return [(x * 100) / 1586, (y * 100) / 992]
 }
 type Props = Controls & {
   hover: Home | null
@@ -98,9 +98,8 @@ function Street({ s, send, hover, point }: Props) {
         {street && !s.entering && (
           <div className="pins">
             {homes.map((h) => {
-              const pts = facade[h.code]
-              const x = (pts[0][0] + pts[2][0]) / 2,
-                y = (pts[0][1] + pts[2][1]) / 2
+              const plates = facade[h.code][s.night ? 'night' : 'day']
+              const [x, y] = focusPoint(h.code)
               const current = hover === h || (!hover && s.mode === 'floor' && s.home === h)
               const pick = () => {
                 point(null)
@@ -113,13 +112,19 @@ function Street({ s, send, hover, point }: Props) {
                   onPointerEnter={(e) => e.pointerType === 'mouse' && point(h)}
                   onPointerLeave={() => point(null)}
                 >
-                  <svg viewBox="0 0 900 563" preserveAspectRatio="none" aria-hidden="true">
-                    <polygon points={pts.map(([x, y]) => x + ',' + y).join(' ')} onClick={pick} />
+                  <svg
+                    viewBox={s.night ? '0 0 1585 992' : '0 0 1586 992'}
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    {plates.map((points, i) => (
+                      <polygon key={i} points={points} onClick={pick} />
+                    ))}
                   </svg>
                   <button
                     className="pin"
                     id={'pin-' + h.code}
-                    style={{ left: x / 9 + '%', top: y / 5.63 + '%' }}
+                    style={{ left: x + '%', top: y + '%' }}
                     aria-label={'Select residence ' + h.code}
                     onClick={pick}
                     onFocus={(e) => e.currentTarget.matches(':focus-visible') && point(h)}
@@ -187,8 +192,7 @@ export function Viewer(p: Props) {
   const projection = project(u, show ? angle : neutral)
   const selected = focused || s.room
   const selectedRoom = u.rooms.find((r) => r.id === selected)
-  const x = facade[u.code]
-  const origin = [(x[0][0] + x[2][0]) / 18, (x[0][1] + x[2][1]) / 11.26]
+  const origin = focusPoint(u.code)
   useLayoutEffect(() => {
     const viewer = root.current!,
       image = viewer.querySelector<HTMLElement>('.panorama')!

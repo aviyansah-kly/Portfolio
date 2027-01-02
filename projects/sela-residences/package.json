@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
     "qa": "node qa/screen.mjs && node qa/check.mjs",
+    "qa:details": "node qa/details.mjs",
     "qa:camera": "node qa/camera.mjs",
     "lightmaps": "bash qa/bake.sh",
     "geometry": "node --experimental-strip-types qa/geometry.mjs",

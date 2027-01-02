@@ -112,8 +112,13 @@ void main() {
   energy=energy/max(1.-energy,vec3(.035));
   float k=floor(kind+.5);
   if(k==1.){
-    vec4 t=texture2D(grain,st*.64);
-    rgb*=.874+.201*t.g+.077*(fibre.a-.5);
+    vec2 mineral=abs(n.y)>.7 ? P.xz : st;
+    vec4 t=texture2D(grain,mineral*.64);
+    // Pores and fine veins break up table edges and the limestone planters.
+    float pore=smoothstep(.13,.32,fibre.a);
+    float vein=abs(texture2D(grain,mineral*vec2(.41,.67)+.025*t.r).g-.42);
+    rgb*=(.838+.267*t.g+.089*(fibre.a-.5))*(.902+.098*pore);
+    if(P.y<1.01)rgb*=.917+.112*smoothstep(.005,.065,vein)+.06*(fibre.b-.5);
     spec=.021;
   }
   if(k==2.){
@@ -130,17 +135,25 @@ void main() {
       spec=.051;
     } else if(abs(n.y)<.1 && P.y>.095)xy=st.yx;
     float oak=texture2D(grain,xy*vec2(.78,1.34)).r;
-    rgb*=variation*(.697+.65*oak);
+    float figure=texture2D(grain,xy*vec2(.14,.42)).r;
+    rgb*=variation*(.502+.73*oak+.301*figure);
+    spec+=.015*oak;
   }
   if(k==3. || k==7. || k==8.){
     float weave=texture2D(grain,st*(k==7.?1.37:2.58)).b;
-    rgb*=.717+.55*weave+.12*(fibre.g-.5);
+    float slub=texture2D(grain,st*vec2(.29,.48)).b;
+    rgb*=.666+.662*weave+.24*(fibre.g-.5)+.235*(slub-.5);
+    rgb*=vec3(1.)-.076*(1.-smoothstep(.05,.41,fibre.a));
     float rim=pow(1.-abs(dot(v,n)),2.);
-    rgb+=vec3(.042)*rim;
+    rgb+=vec3(.062,.051,.046)*rim;
     spec=.004;
     if(k==7.){
-      float band=sin(174.*P.z+1.12*sin(P.x*12.));
-      rgb*=.96+.076*band+.115*(texture2D(grain,st*.23).b-.5);
+      vec2 loom=st*vec2(175.,286.);
+      float band=cos(loom.x+.64*sin(loom.y*.48));
+      float row=sin(loom.y+1.1*sin(loom.x*.5));
+      float fade=1.-smoothstep(1.75,4.,max(fwidth(loom.x),fwidth(loom.y)));
+      rgb*=.97+(.129*band+.094*row)*fade+.242*(texture2D(grain,st*.23).b-.5);
+      if(P.y<.06)rgb*=.951+.08*smoothstep(.05,.36,abs(sin(62.*P.z)));
     }
     if(k==8.)energy+=mix(vec3(.206,.197,.17),vec3(.028,.038,.065),dusk);
   }
@@ -149,7 +162,12 @@ void main() {
     rgb*=.85+.24*fibre.a;
   }
   if(k==6.){
-    rgb*=.65+fibre.g*.52+fibre.a*.27;
+    float d=abs(st.x-.5);
+    float ribs=sin(59.*st.y-12.*d);
+    float edge=1.-smoothstep(.006,.028,d);
+    float veins=.076*ribs+.198*edge;
+    rgb*=(.64+.52*st.y+veins+.23*(fibre.g-.5)+.13*(fibre.a-.5));
+    rgb+=vec3(.027,.039,.012)*edge;
     energy+=mix(vec3(.142,.174,.092),vec3(.026,.029,.035),dusk);
     spec=.026;
   }
@@ -162,7 +180,10 @@ void main() {
     if(p.y<.235-.11*cos(p.x*5.)+.026*fibre.g)rgb=vec3(.085,.106,.06);
     rgb*=.69+.58*fibre.a;
   }
-  if(k==11.)spec=.11;
+  if(k==11.){
+    spec=.119;
+    rgb*=.947+.092*fibre.g-.215*(1.-smoothstep(.08,.195,fibre.a));
+  }
   // Reflections are evaluated for the viewer's current position, even when stationary lights are baked.
   vec3 env=distant(ref);
   float glint=pow(max(dot(ref,normalize(vec3(-.55,.5,.85))),0.),k==4.?48.:19.);
@@ -170,7 +191,10 @@ void main() {
   float ao=clamp(dot(energy,vec3(.45)),.07,1.);
   vec3 result=energy*rgb;
   result+=spec*(skylight*(.29+fres*2.48)+vec3(1.,.925,.76)*glint*1.44*(1.-dusk))*ao;
-  if(k==5.)result=mix(vec3(1.43,1.198,.837),vec3(4.6,2.12,.706),dusk)*(.814+.17*fibre.b+.13*n.y);
+  if(k==5.){
+    float pleats=.95+.05*cos(st.x*370.);
+    result=mix(vec3(1.12,.967,.687),vec3(3.7,1.97,.706),dusk)*(.79+.21*fibre.b+.13*n.y)*pleats;
+  }
   float opacity=1.;
   if(k==12.){
     opacity=mix(.066,.395,fres)*(opened>.5?1.72:1.);

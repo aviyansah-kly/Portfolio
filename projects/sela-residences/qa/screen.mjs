@@ -93,7 +93,7 @@ try {
       assert.equal(await p.locator('dialog select').inputValue(), '10A')
       await p.keyboard.press('Escape')
       await p.locator('.design-link').click()
-      await p.locator('.design-dialog .end button').click()
+      await p.locator('.design-dialog .project-link').click()
       assert.equal(await p.locator('dialog select').inputValue(), '10A')
       await p.keyboard.press('Escape')
       assert.deepEqual(errors, [])
